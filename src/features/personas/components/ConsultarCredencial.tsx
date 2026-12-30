@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
+import { formatearFecha } from '@/lib/fechas'
+import { normalizarCredencial } from '@/lib/texto'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import type { PersonaCredencial } from '../types'
 import { useConsultarCredencial } from '../usePersonas'
@@ -30,7 +32,7 @@ export function ConsultarCredencial({ onPrestar }: ConsultarCredencialProps) {
 
   const buscar = (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault()
-    const normalizado = entrada.trim().toUpperCase()
+    const normalizado = normalizarCredencial(entrada)
     if (!/^PER-\d{6,}$/.test(normalizado)) {
       setErrorEntrada(
         'Escanea una credencial de persona o escribe su código, por ejemplo PER-000001.',
@@ -128,7 +130,7 @@ export function ConsultarCredencial({ onPrestar }: ConsultarCredencialProps) {
             {resultado.atrasados > 0 && (
               <Alert>
                 Hay préstamos atrasados. El mayor atraso es de {resultado.maxDiasAtraso}{' '}
-                días.
+                {resultado.maxDiasAtraso === 1 ? 'día' : 'días'}.
               </Alert>
             )}
             <Button
@@ -149,9 +151,10 @@ export function ConsultarCredencial({ onPrestar }: ConsultarCredencialProps) {
                         {prestamo.titulo} · {prestamo.codigo}
                       </p>
                       <p>
-                        Límite: {prestamo.fechaLimite ?? 'Sin fecha límite'}.{' '}
+                        Límite: {formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}
+                        .{' '}
                         {prestamo.estaAtrasado
-                          ? `Atrasado ${prestamo.diasAtraso} días.`
+                          ? `Atrasado ${prestamo.diasAtraso} ${prestamo.diasAtraso === 1 ? 'día' : 'días'}.`
                           : 'Sin atraso.'}
                       </p>
                     </div>

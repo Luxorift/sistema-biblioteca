@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
-import { normalizarTexto } from '../normalizacion'
+import { normalizarTexto } from '@/lib/texto'
 import type {
   ContextoImportacion,
   DecisionEquivalencia,

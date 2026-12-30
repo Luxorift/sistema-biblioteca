@@ -1,37 +1,67 @@
 import { fechaBiblioteca } from '@/lib/fechas'
 import { supabase } from '@/lib/supabase'
+import { traerTodo } from '@/lib/traerTodo'
 import type { DevolucionConfirmada, PrestamoPendiente } from './types'
 
 export async function obtenerPrestamosPendientes(): Promise<PrestamoPendiente[]> {
   const [prestamos, ejemplares, materiales, personas, tipos] = await Promise.all([
-    supabase
-      .from('prestamos')
-      .select('id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite')
-      .is('fecha_devolucion', null)
-      .order('fecha_prestamo'),
-    supabase.from('ejemplares').select('id, codigo, material_id'),
-    supabase.from('materiales').select('id, titulo'),
-    supabase
-      .from('personas')
-      .select('id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni'),
-    supabase.from('tipos_persona').select('id, nombre'),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('prestamos')
+        .select('id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite', {
+          count: 'exact',
+        })
+        .is('fecha_devolucion', null)
+        .order('fecha_prestamo')
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('ejemplares')
+        .select('id, codigo, material_id', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('materiales')
+        .select('id, titulo', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('personas')
+        .select('id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni', {
+          count: 'exact',
+        })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('tipos_persona')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
   ])
-  for (const consulta of [prestamos, ejemplares, materiales, personas, tipos])
-    if (consulta.error) throw consulta.error
   const ejemplarPorId = new Map(
-    (
-      (ejemplares.data ?? []) as { id: number; codigo: string; material_id: number }[]
-    ).map((fila) => [fila.id, fila]),
+    (ejemplares as { id: number; codigo: string; material_id: number }[]).map((fila) => [
+      fila.id,
+      fila,
+    ]),
   )
   const tituloPorId = new Map(
-    ((materiales.data ?? []) as { id: number; titulo: string }[]).map((fila) => [
+    (materiales as { id: number; titulo: string }[]).map((fila) => [
       fila.id,
       fila.titulo,
     ]),
   )
   const personaPorId = new Map(
     (
-      (personas.data ?? []) as {
+      personas as {
         id: number
         tipo_persona_id: number
         nombres: string
@@ -42,13 +72,10 @@ export async function obtenerPrestamosPendientes(): Promise<PrestamoPendiente[]>
     ).map((fila) => [fila.id, fila]),
   )
   const tipoPorId = new Map(
-    ((tipos.data ?? []) as { id: number; nombre: string }[]).map((fila) => [
-      fila.id,
-      fila.nombre,
-    ]),
+    (tipos as { id: number; nombre: string }[]).map((fila) => [fila.id, fila.nombre]),
   )
   return (
-    (prestamos.data ?? []) as {
+    prestamos as {
       id: number
       ejemplar_id: number
       persona_id: number

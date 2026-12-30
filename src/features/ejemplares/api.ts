@@ -1,11 +1,54 @@
 import { fechaBiblioteca } from '@/lib/fechas'
 import { supabase } from '@/lib/supabase'
+import { traerTodo } from '@/lib/traerTodo'
 import type {
   DatosActualizarEjemplar,
   EjemplarDetallado,
   EstadoEjemplar,
   PrestamoActivoResumen,
 } from './types'
+
+interface FilaNombre {
+  id: number
+  nombre: string
+}
+interface FilaEjemplar {
+  id: number
+  codigo: string
+  material_id: number
+  ubicacion_id: number | null
+  estado: string
+  observaciones: string | null
+}
+interface FilaMaterial {
+  id: number
+  titulo: string
+  tipo_material_id: number
+}
+interface FilaUbicacion {
+  id: number
+  estante: string
+  nivel: number
+}
+interface FilaAutoria {
+  material_id: number
+  autor_id: number
+}
+interface FilaPrestamo {
+  id: number
+  ejemplar_id: number
+  persona_id: number
+  fecha_prestamo: string
+  fecha_limite: string | null
+}
+interface FilaPersona {
+  id: number
+  tipo_persona_id: number
+  nombres: string
+  apellido_paterno: string
+  apellido_materno: string | null
+  dni: string
+}
 
 export class ErrorEjemplarPrestadoNoDirecto extends Error {
   constructor() {
@@ -26,49 +69,89 @@ export async function obtenerEjemplaresDetallados(): Promise<EjemplarDetallado[]
     personasRes,
     tiposPersonaRes,
   ] = await Promise.all([
-    supabase
-      .from('ejemplares')
-      .select('id, codigo, material_id, ubicacion_id, estado, observaciones')
-      .order('codigo'),
-    supabase.from('materiales').select('id, titulo, tipo_material_id').order('titulo'),
-    supabase.from('ubicaciones').select('id, estante, nivel'),
-    supabase.from('tipos_material').select('id, nombre'),
-    supabase.from('material_autores').select('material_id, autor_id, orden'),
-    supabase.from('autores').select('id, nombre'),
-    supabase
-      .from('prestamos')
-      .select('id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite')
-      .is('fecha_devolucion', null),
-    supabase
-      .from('personas')
-      .select('id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni'),
-    supabase.from('tipos_persona').select('id, nombre'),
+    traerTodo<FilaEjemplar>((desde, hasta) =>
+      supabase
+        .from('ejemplares')
+        .select('id, codigo, material_id, ubicacion_id, estado, observaciones', {
+          count: 'exact',
+        })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaMaterial>((desde, hasta) =>
+      supabase
+        .from('materiales')
+        .select('id, titulo, tipo_material_id', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaUbicacion>((desde, hasta) =>
+      supabase
+        .from('ubicaciones')
+        .select('id, estante, nivel', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaNombre>((desde, hasta) =>
+      supabase
+        .from('tipos_material')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaAutoria>((desde, hasta) =>
+      supabase
+        .from('material_autores')
+        .select('material_id, autor_id, orden', { count: 'exact' })
+        .order('material_id')
+        .order('orden')
+        .order('autor_id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaNombre>((desde, hasta) =>
+      supabase
+        .from('autores')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaPrestamo>((desde, hasta) =>
+      supabase
+        .from('prestamos')
+        .select('id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite', {
+          count: 'exact',
+        })
+        .is('fecha_devolucion', null)
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaPersona>((desde, hasta) =>
+      supabase
+        .from('personas')
+        .select('id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni', {
+          count: 'exact',
+        })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo<FilaNombre>((desde, hasta) =>
+      supabase
+        .from('tipos_persona')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
   ])
 
-  if (ejemplaresRes.error) throw ejemplaresRes.error
-  if (materialesRes.error) throw materialesRes.error
-  if (ubicacionesRes.error) throw ubicacionesRes.error
-  if (tiposRes.error) throw tiposRes.error
-  if (relacionesRes.error) throw relacionesRes.error
-  if (autoresRes.error) throw autoresRes.error
-  if (prestamosRes.error) throw prestamosRes.error
-  if (personasRes.error) throw personasRes.error
-  if (tiposPersonaRes.error) throw tiposPersonaRes.error
-
-  const tiposPorId = new Map((tiposRes.data ?? []).map((t) => [t.id, t.nombre]))
+  const tiposPorId = new Map(tiposRes.map((t) => [t.id, t.nombre]))
   const ubicacionesPorId = new Map(
-    (ubicacionesRes.data ?? []).map((u) => [
-      u.id,
-      `Estante ${u.estante}, Nivel ${u.nivel}`,
-    ]),
+    ubicacionesRes.map((u) => [u.id, `Estante ${u.estante}, Nivel ${u.nivel}`]),
   )
-  const autoresPorId = new Map((autoresRes.data ?? []).map((a) => [a.id, a.nombre]))
-  const tiposPersonaPorId = new Map(
-    (tiposPersonaRes.data ?? []).map((tp) => [tp.id, tp.nombre]),
-  )
+  const autoresPorId = new Map(autoresRes.map((a) => [a.id, a.nombre]))
+  const tiposPersonaPorId = new Map(tiposPersonaRes.map((tp) => [tp.id, tp.nombre]))
 
   const personasPorId = new Map(
-    (personasRes.data ?? []).map((p) => [
+    personasRes.map((p) => [
       p.id,
       {
         nombreCompleto:
@@ -83,7 +166,7 @@ export async function obtenerEjemplaresDetallados(): Promise<EjemplarDetallado[]
   )
 
   const prestamoActivoPorEjemplar = new Map<number, PrestamoActivoResumen>()
-  for (const pr of prestamosRes.data ?? []) {
+  for (const pr of prestamosRes) {
     const persona = personasPorId.get(pr.persona_id)
     if (persona) {
       prestamoActivoPorEjemplar.set(pr.ejemplar_id, {
@@ -98,7 +181,7 @@ export async function obtenerEjemplaresDetallados(): Promise<EjemplarDetallado[]
   }
 
   const autoresPorMaterial = new Map<number, string[]>()
-  for (const rel of relacionesRes.data ?? []) {
+  for (const rel of relacionesRes) {
     const autor = autoresPorId.get(rel.autor_id)
     if (autor) {
       const lista = autoresPorMaterial.get(rel.material_id) ?? []
@@ -108,7 +191,7 @@ export async function obtenerEjemplaresDetallados(): Promise<EjemplarDetallado[]
   }
 
   const materialesPorId = new Map(
-    (materialesRes.data ?? []).map((m) => [
+    materialesRes.map((m) => [
       m.id,
       {
         titulo: m.titulo,
@@ -118,7 +201,7 @@ export async function obtenerEjemplaresDetallados(): Promise<EjemplarDetallado[]
     ]),
   )
 
-  return (ejemplaresRes.data ?? []).flatMap((fila) => {
+  return ejemplaresRes.flatMap((fila) => {
     const mat = materialesPorId.get(fila.material_id)
     if (!mat) return []
     return [

@@ -107,3 +107,49 @@ it('el enlace de credencial filtra el préstamo y exige confirmación antes de d
   await waitFor(() => expect(registrarDevolucion).toHaveBeenCalledTimes(1))
   expect(vi.mocked(registrarDevolucion).mock.calls[0][0].id).toBe(15)
 })
+
+it('permite devolver un segundo libro desde la credencial sin quedarse en el primer resumen', async () => {
+  vi.mocked(registrarDevolucion).mockResolvedValue({
+    codigo: pendiente.codigo,
+    titulo: pendiente.titulo,
+    persona: pendiente.persona,
+    fechaDevolucion: '2026-10-31',
+  })
+  const prestamo = {
+    fechaPrestamo: '2020-01-01',
+    fechaLimite: null,
+    diasAtraso: 0,
+  }
+  vi.mocked(consultarCredencial).mockResolvedValue({
+    persona: {
+      id: 1,
+      codigo: 'PER-000001',
+      nombres: 'Ana',
+      apellidoPaterno: 'Pérez',
+      apellidoMaterno: null,
+      dni: '12345678',
+      tipoPersona: 'Estudiante',
+      activo: true,
+    },
+    pendientes: 2,
+    atrasados: 0,
+    maxDiasAtraso: 0,
+    prestamos: [
+      { ...prestamo, id: 15, codigo: 'BIB-000001', titulo: 'Libro elegido' },
+      { ...prestamo, id: 16, codigo: 'BIB-000002', titulo: 'Otro libro' },
+    ],
+  })
+  montar(<PrestamosPage />)
+  const usuario = userEvent.setup()
+  await usuario.type(screen.getByLabelText('Código de credencial'), "PER'000001{Enter}")
+  expect(vi.mocked(consultarCredencial).mock.calls[0][0]).toBe('PER-000001')
+  await usuario.click(await screen.findByRole('link', { name: /Devolver BIB-000001/ }))
+  await usuario.click(await screen.findByRole('button', { name: 'Registrar devolución' }))
+  await usuario.click(
+    await screen.findByRole('button', { name: 'Sí, registrar devolución' }),
+  )
+  await screen.findByText(/Devolución registrada/)
+  await usuario.click(screen.getByRole('link', { name: /Devolver BIB-000002/ }))
+  expect(await screen.findByRole('button', { name: 'Registrar devolución' })).toBeTruthy()
+  expect(screen.queryByText(/Devolución registrada/)).toBeNull()
+})

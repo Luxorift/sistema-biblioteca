@@ -123,3 +123,14 @@ export interface ResultadoImportacion {
   ya_importado: boolean
 }
 export type DatosExportacion = Record<string, Record<string, unknown>[]>
+
+export const nombresCampos: Record<CampoExcel, string> = {
+  titulo: 'Título',
+  autor: 'Autor',
+  editorial: 'Editorial',
+  cantidad: 'Cantidad',
+  anio: 'Año',
+  ubicacion: 'Ubicación',
+  tipo: 'Tipo',
+  categoria: 'Categoría',
+}

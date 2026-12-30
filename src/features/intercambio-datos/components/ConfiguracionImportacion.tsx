@@ -1,6 +1,11 @@
 import { TextField } from '@/components/ui/TextField'
 import { Select } from '@/components/ui/Select'
-import { camposExcel, type ArchivoInventario, type ConfiguracionHoja } from '../types'
+import {
+  camposExcel,
+  nombresCampos,
+  type ArchivoInventario,
+  type ConfiguracionHoja,
+} from '../types'
 
 interface Props {
   archivo: ArchivoInventario
@@ -97,7 +102,7 @@ export function ConfiguracionImportacion({
                 {camposExcel.map((campo) => (
                   <Select
                     key={campo}
-                    label={`Columna ${campo} (${hoja.nombre})`}
+                    label={`Columna de ${nombresCampos[campo].toLowerCase()} (${hoja.nombre})`}
                     value={ajuste.mapeo[campo]}
                     onChange={(e) =>
                       onCambiar(hoja.nombre, {

@@ -9,7 +9,6 @@ import {
   eliminarUbicacion,
   obtenerCatalogo,
   obtenerCatalogoSimple,
-  obtenerEditoriales,
   obtenerUbicaciones,
 } from './api'
 import type { TipoCatalogo, TipoCatalogoSimple } from './types'
@@ -30,10 +29,12 @@ export function useUbicaciones() {
   })
 }
 
+// Comparte la caché con la pantalla de catálogos; aquí solo se necesitan los nombres.
 export function useEditoriales() {
   return useQuery({
     queryKey: ['catalogos', 'editoriales'],
-    queryFn: obtenerEditoriales,
+    queryFn: () => obtenerCatalogoSimple('editoriales'),
+    select: (editoriales) => editoriales.map(({ nombre }) => nombre),
   })
 }
 

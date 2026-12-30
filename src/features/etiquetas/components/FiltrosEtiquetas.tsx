@@ -39,9 +39,7 @@ export function FiltrosEtiquetas({
         <Select
           label="Formato de la etiqueta"
           value={formato}
-          onChange={(evento) =>
-            onFormatoChange(evento.target.value as FormatoEtiqueta)
-          }
+          onChange={(evento) => onFormatoChange(evento.target.value as FormatoEtiqueta)}
         >
           <option value="ambos">Código de barras y QR (completo)</option>
           <option value="barras">Solo código de barras (Code 128)</option>
@@ -57,19 +55,19 @@ export function FiltrosEtiquetas({
             onClick={onToggleTodas}
             disabled={totalFiltradas === 0}
           >
-            {todasSeleccionadas ? 'Deseleccionar todas' : `Seleccionar todas (${totalFiltradas})`}
+            {todasSeleccionadas
+              ? 'Deseleccionar todas'
+              : `Seleccionar todas (${totalFiltradas})`}
           </Button>
           <span className="text-tinta-suave text-base">
-            {totalSeleccionadas} de {totalFiltradas}{' '}
-            {totalFiltradas === 1 ? 'etiqueta seleccionada' : 'etiquetas seleccionadas'}
+            {totalSeleccionadas}{' '}
+            {totalSeleccionadas === 1
+              ? 'etiqueta seleccionada'
+              : 'etiquetas seleccionadas'}
           </span>
         </div>
 
-        <Button
-          type="button"
-          onClick={onImprimir}
-          disabled={totalSeleccionadas === 0}
-        >
+        <Button type="button" onClick={onImprimir} disabled={totalSeleccionadas === 0}>
           <Printer aria-hidden size={20} />
           Imprimir {totalSeleccionadas > 0 ? `(${totalSeleccionadas})` : ''}
         </Button>

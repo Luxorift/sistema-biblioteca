@@ -1,4 +1,4 @@
-import { useFieldArray, type UseFormReturn } from 'react-hook-form'
+import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
@@ -35,6 +35,9 @@ export function FormularioMaterial({
     formState: { errors },
   } = formulario
   const { fields, append, remove } = useFieldArray({ control, name: 'autores' })
+  // Controlar el valor lo mantiene visible cuando las opciones llegan después.
+  const tipoMaterialId = useWatch({ control, name: 'tipoMaterialId' })
+  const categoriaId = useWatch({ control, name: 'categoriaId' })
   return (
     <form noValidate onSubmit={handleSubmit(onEnviar)} className="space-y-6">
       <h2 className="text-2xl font-bold">1. Datos del material</h2>
@@ -54,6 +57,7 @@ export function FormularioMaterial({
             error={errors.tipoMaterialId?.message}
             disabled={cargandoCatalogos}
             {...register('tipoMaterialId', { setValueAs: (valor) => Number(valor) })}
+            value={tipoMaterialId || ''}
           >
             <option value="">Elige una opción</option>
             {tipos.map((tipo) => (
@@ -73,6 +77,7 @@ export function FormularioMaterial({
             {...register('categoriaId', {
               setValueAs: (valor) => (valor ? Number(valor) : null),
             })}
+            value={categoriaId ?? ''}
           >
             <option value="">Sin área o categoría</option>
             {categorias.map((categoria) => (

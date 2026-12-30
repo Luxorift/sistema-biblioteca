@@ -1,4 +1,4 @@
-import type { UseFormReturn } from 'react-hook-form'
+import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
@@ -25,6 +25,7 @@ export function FormularioPersona({
     handleSubmit,
     formState: { errors },
   } = formulario
+  const tipoPersonaId = useWatch({ control: formulario.control, name: 'tipoPersonaId' })
   return (
     <form noValidate onSubmit={handleSubmit(onEnviar)} className="space-y-5">
       <div className="space-y-2">
@@ -32,6 +33,7 @@ export function FormularioPersona({
           label="Tipo de persona"
           error={errors.tipoPersonaId?.message}
           {...register('tipoPersonaId', { setValueAs: (valor) => Number(valor) })}
+          value={tipoPersonaId || ''}
         >
           <option value="">Elige una opción</option>
           {tipos.map((tipo) => (

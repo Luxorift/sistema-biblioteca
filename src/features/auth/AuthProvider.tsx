@@ -13,10 +13,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Sesión guardada de visitas anteriores (el navegador la conserva).
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setVerificandoSesion(false)
-    })
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .catch(() => setSession(null))
+      .finally(() => setVerificandoSesion(false))
 
     // Se dispara al iniciar o cerrar sesión. Aquí solo se guarda el estado.
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -32,11 +33,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     enabled: Boolean(usuarioId),
   })
 
+  const { refetch } = consultaPerfil
+  // Sin internet la consulta queda en pausa en lugar de fallar: también es falta de conexión.
+  const errorConexion =
+    consultaPerfil.data === undefined &&
+    (consultaPerfil.isError || consultaPerfil.isPaused)
+
   const valor = useMemo<AuthContextValue>(
     () => ({
       session,
       perfil: consultaPerfil.data ?? null,
       cargando: verificandoSesion || consultaPerfil.isLoading,
+      errorConexion,
+      reintentar: () => void refetch(),
       salir: async () => {
         await cerrarSesion()
         queryClient.clear() // no dejar datos del usuario anterior en memoria
@@ -46,6 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       consultaPerfil.data,
       consultaPerfil.isLoading,
+      errorConexion,
+      refetch,
       verificandoSesion,
       queryClient,
     ],

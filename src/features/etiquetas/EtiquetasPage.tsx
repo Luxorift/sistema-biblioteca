@@ -1,9 +1,12 @@
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { ArrowLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { EtiquetaImprimible } from './components/EtiquetaImprimible'
 import { FiltrosEtiquetas } from './components/FiltrosEtiquetas'
 import type { FormatoEtiqueta } from './types'
@@ -34,7 +37,10 @@ export function EtiquetasPage() {
     for (const c of copias) {
       if (materialIdParam && String(c.materialId) === materialIdParam) {
         inicial.add(c.id)
-      } else if (codigosFiltro.length > 0 && codigosFiltro.includes(c.codigo.toUpperCase())) {
+      } else if (
+        codigosFiltro.length > 0 &&
+        codigosFiltro.includes(c.codigo.toUpperCase())
+      ) {
         inicial.add(c.id)
       }
     }
@@ -47,29 +53,22 @@ export function EtiquetasPage() {
   }
 
   // Filtrado de copias en pantalla
-  const copiasFiltradas = useMemo(() => {
-    const termino = busqueda.trim().toLowerCase()
-    if (!termino) return copias
-
-    return copias.filter((c) => {
-      const autores = c.autores.join(' ').toLowerCase()
-      return (
-        c.titulo.toLowerCase().includes(termino) ||
-        c.codigo.toLowerCase().includes(termino) ||
-        autores.includes(termino) ||
-        (c.ubicacion && c.ubicacion.toLowerCase().includes(termino))
-      )
-    })
-  }, [copias, busqueda])
-
-  const idsFiltrados = useMemo(
-    () => copiasFiltradas.map((c) => c.id),
-    [copiasFiltradas],
+  const copiasFiltradas = useMemo(
+    () =>
+      copias.filter((c) =>
+        coincide(
+          `${c.codigo} ${c.titulo} ${c.autores.join(' ')} ${c.ubicacion ?? ''}`,
+          busqueda,
+        ),
+      ),
+    [copias, busqueda],
   )
+  const { visibles, pagina, paginas, setPagina } = usePaginas(copiasFiltradas)
+
+  const idsFiltrados = useMemo(() => copiasFiltradas.map((c) => c.id), [copiasFiltradas])
 
   const todasSeleccionadas =
-    idsFiltrados.length > 0 &&
-    idsFiltrados.every((id) => seleccionados.has(id))
+    idsFiltrados.length > 0 && idsFiltrados.every((id) => seleccionados.has(id))
 
   const toggleTodas = () => {
     setSeleccionados((prev) => {
@@ -116,7 +115,7 @@ export function EtiquetasPage() {
         </div>
         <Link
           to="/"
-          className="border-borde inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all hover:bg-papel active:scale-[0.98]"
+          className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
         >
           <ArrowLeft aria-hidden size={20} />
           Volver al inicio
@@ -190,7 +189,7 @@ export function EtiquetasPage() {
                             checked={todasSeleccionadas}
                             onChange={toggleTodas}
                             className="h-5 w-5 cursor-pointer accent-emerald-700"
-                            aria-label="Seleccionar todos los ejemplares visibles"
+                            aria-label="Seleccionar todos los ejemplares encontrados"
                           />
                         </th>
                         <th className="p-4">Código</th>
@@ -200,7 +199,7 @@ export function EtiquetasPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {copiasFiltradas.map((copia) => {
+                      {visibles.map((copia) => {
                         const seleccionada = seleccionados.has(copia.id)
                         return (
                           <tr
@@ -239,14 +238,20 @@ export function EtiquetasPage() {
                   </table>
                 </div>
               )}
+              <div className="mt-4">
+                <Paginacion
+                  pagina={pagina}
+                  paginas={paginas}
+                  onCambiar={setPagina}
+                  etiqueta="Páginas de ejemplares"
+                />
+              </div>
             </section>
           )}
 
           {/* Vista 2: Cuadrícula de etiquetas (visible en pantalla si está en vista previa, y SIEMPRE visible al imprimir) */}
           <section
-            className={`${
-              vistaPrevia ? 'block' : 'hidden print:block'
-            } space-y-4`}
+            className={`${vistaPrevia ? 'block' : 'hidden print:block'} space-y-4`}
           >
             <div className="flex items-center justify-between print:hidden">
               <h2 className="text-xl font-bold">
@@ -264,11 +269,7 @@ export function EtiquetasPage() {
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-3 print:p-0">
                 {copiasParaImprimir.map((copia) => (
-                  <EtiquetaImprimible
-                    key={copia.id}
-                    copia={copia}
-                    formato={formato}
-                  />
+                  <EtiquetaImprimible key={copia.id} copia={copia} formato={formato} />
                 ))}
               </div>
             )}

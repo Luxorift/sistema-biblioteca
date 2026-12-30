@@ -1,4 +1,6 @@
-import { fechaBiblioteca } from '@/lib/fechas'
+import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { ArrowLeft } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -6,6 +8,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
 import { DatePicker } from '@/components/ui/DatePicker'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
 import { EstadoPrestamoBadge } from './components/EstadoPrestamoBadge'
@@ -13,13 +16,11 @@ import { usePrestamosHistoricos } from './useHistorial'
 import type { PrestamoHistorico } from './types'
 
 // Posibles valores del filtro de estado
-type FiltroEstado = 'todos' | 'pendiente' | 'devuelto' | 'atrasado'
+type FiltroEstado = 'todos' | 'pendiente' | 'devuelto' | 'devuelto-tarde' | 'atrasado'
 
-function formatearFecha(iso: string | null): string {
-  if (!iso) return '—'
-  // Las fechas vienen como YYYY-MM-DD tras el slice en api.ts
-  const [anio, mes, dia] = iso.split('-')
-  return `${dia}/${mes}/${anio}`
+// Moroso es quien todavía tiene la copia; lo devuelto tarde ya no se reclama.
+function sigueAtrasado(prestamo: PrestamoHistorico): boolean {
+  return prestamo.estaAtrasado && !prestamo.fechaDevolucion
 }
 
 function filtrarPrestamos(
@@ -29,18 +30,18 @@ function filtrarPrestamos(
   hasta: string,
   estado: FiltroEstado,
 ): PrestamoHistorico[] {
-  const termino = buscar.trim().toLowerCase()
   return prestamos.filter((p) => {
-    if (termino) {
-      const texto =
-        `${p.codigo} ${p.titulo} ${p.persona} ${p.dni} ${p.tipoPersona}`.toLowerCase()
-      if (!texto.includes(termino)) return false
-    }
+    if (
+      !coincide(`${p.codigo} ${p.titulo} ${p.persona} ${p.dni} ${p.tipoPersona}`, buscar)
+    )
+      return false
     if (desde && p.fechaPrestamo < desde) return false
     if (hasta && p.fechaPrestamo > hasta) return false
     if (estado === 'pendiente' && p.fechaDevolucion) return false
     if (estado === 'devuelto' && (!p.fechaDevolucion || p.estaAtrasado)) return false
-    if (estado === 'atrasado' && !p.estaAtrasado) return false
+    if (estado === 'devuelto-tarde' && (!p.fechaDevolucion || !p.estaAtrasado))
+      return false
+    if (estado === 'atrasado' && !sigueAtrasado(p)) return false
     return true
   })
 }
@@ -65,11 +66,10 @@ export function HistorialPrestamosPage({
     [data, buscar, desde, hasta, estado],
   )
 
+  const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
+
   // Totales para el resumen rápido
-  const totalAtrasados = useMemo(
-    () => (data ?? []).filter((p) => p.estaAtrasado).length,
-    [data],
-  )
+  const totalAtrasados = useMemo(() => (data ?? []).filter(sigueAtrasado).length, [data])
   const totalPendientes = useMemo(
     () => (data ?? []).filter((p) => !p.fechaDevolucion).length,
     [data],
@@ -136,7 +136,9 @@ export function HistorialPrestamosPage({
           titulo="Préstamos atrasados"
           valor={totalAtrasados}
           clases={
-            totalAtrasados > 0 ? 'bg-red-50 border-peligro' : 'bg-white border-borde'
+            totalAtrasados > 0
+              ? 'bg-red-50 dark:bg-red-950/30 border-peligro'
+              : 'bg-white border-borde'
           }
         />
       </div>
@@ -161,7 +163,8 @@ export function HistorialPrestamosPage({
             <option value="todos">Todos</option>
             <option value="pendiente">En curso</option>
             <option value="devuelto">Devuelto a tiempo</option>
-            <option value="atrasado">Atrasado</option>
+            <option value="devuelto-tarde">Devuelto con atraso</option>
+            <option value="atrasado">Atrasado, sin devolver</option>
           </Select>
         </div>
         <Button variante="secundario" onClick={limpiarFiltros}>
@@ -201,10 +204,10 @@ export function HistorialPrestamosPage({
               </tr>
             </thead>
             <tbody>
-              {filtrados.map((p) => (
+              {visibles.map((p) => (
                 <tr
                   key={p.id}
-                  className={`border-borde border-t-2 ${p.estaAtrasado ? 'bg-red-50' : ''}`}
+                  className={`border-borde border-t-2 ${sigueAtrasado(p) ? 'bg-red-50 dark:bg-red-950/30' : ''}`}
                 >
                   <td className="p-4 font-bold">{p.codigo}</td>
                   <td className="p-4">{p.titulo}</td>
@@ -232,6 +235,12 @@ export function HistorialPrestamosPage({
           </table>
         </div>
       )}
+      <Paginacion
+        pagina={pagina}
+        paginas={paginas}
+        onCambiar={setPagina}
+        etiqueta="Páginas del historial"
+      />
     </div>
   )
 }

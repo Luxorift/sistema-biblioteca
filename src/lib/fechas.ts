@@ -22,3 +22,10 @@ export function diasEntreFechas(desde: string, hasta: string): number {
 export function instantePrestamo(fecha: string): string {
   return `${fecha}T12:00:00-05:00`
 }
+
+// Las fechas se guardan como AAAA-MM-DD y se muestran como DD/MM/AAAA.
+export function formatearFecha(fecha: string | null, vacio = '—'): string {
+  if (!fecha) return vacio
+  const [anio, mes, dia] = fecha.slice(0, 10).split('-')
+  return `${dia}/${mes}/${anio}`
+}

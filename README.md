@@ -65,6 +65,8 @@ Dentro de cada feature:
 ## 4. Reglas para mantenerlo ordenado
 
 1. **Solo `api.ts` habla con Supabase.** Los componentes y páginas nunca llaman a `supabase` directo.
+   Las listas que pueden crecer se leen con `traerTodo` (`src/lib/traerTodo.ts`): Supabase entrega
+   como máximo 1.000 filas por consulta y no avisa cuando recorta.
 2. **Una feature importa de otra solo por su `index.ts`**, nunca por sus archivos internos.
 3. **`components/ui`, `components/feedback` y `lib` no conocen el negocio:** no importan de `features/`.
 4. **Un componente por archivo**, con nombre igual al del archivo.

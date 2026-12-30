@@ -129,7 +129,7 @@ export function PersonasPage() {
         </section>
       )}
       {exitoEdicion && (
-        <Alert>
+        <Alert variante="exito">
           Los datos de la persona se guardaron correctamente. Revisa la tabla si hace
           falta.
         </Alert>

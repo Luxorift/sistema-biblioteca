@@ -19,6 +19,9 @@ export function PrestamosPage({ tabInicial }: Props) {
   const [personaCredencial, setPersonaCredencial] = useState<PersonaCredencial | null>(
     null,
   )
+  // Cada "Prestar a esta persona" empieza un préstamo nuevo, aunque sea la misma persona.
+  const [atencion, setAtencion] = useState(0)
+  const prestamoElegido = searchParams.get('prestamoId') ?? ''
   const tabParam = searchParams.get('tab') as TabPrestamos | null
 
   // Determinar pestaña activa: URL param -> prop inicial -> 'devolver' (lo más frecuente)
@@ -27,9 +30,7 @@ export function PrestamosPage({ tabInicial }: Props) {
       ? tabParam
       : (tabInicial ?? 'devolver')
 
-  const contenidoRef = useEnfocarAlCambiar(
-    `${tabActiva}-${searchParams.get('prestamoId') ?? ''}-${personaCredencial?.id ?? ''}`,
-  )
+  const contenidoRef = useEnfocarAlCambiar(`${tabActiva}-${prestamoElegido}-${atencion}`)
 
   const cambiarTab = (nuevaTab: TabPrestamos) => {
     setSearchParams({ tab: nuevaTab }, { replace: true })
@@ -106,6 +107,7 @@ export function PrestamosPage({ tabInicial }: Props) {
       <ConsultarCredencial
         onPrestar={(persona) => {
           setPersonaCredencial(persona)
+          setAtencion((numero) => numero + 1)
           setSearchParams({ tab: 'prestar' }, { replace: true })
         }}
       />
@@ -116,16 +118,18 @@ export function PrestamosPage({ tabInicial }: Props) {
         className="destino-flujo"
         aria-label="Contenido del mostrador"
       >
-        {tabActiva === 'devolver' && <DevolverPage ocultarEncabezado />}
+        {tabActiva === 'devolver' && (
+          <DevolverPage key={prestamoElegido} ocultarEncabezado />
+        )}
         {tabActiva === 'prestar' && (
           <PrestarPage
-            key={personaCredencial?.id ?? 'sin-credencial'}
+            key={atencion}
             ocultarEncabezado
             personaInicial={
               personaCredencial
                 ? {
                     id: personaCredencial.id,
-                    nombreCompleto: `${personaCredencial.apellidoPaterno} ${personaCredencial.apellidoMaterno ?? ''}, ${personaCredencial.nombres}`,
+                    nombreCompleto: `${[personaCredencial.apellidoPaterno, personaCredencial.apellidoMaterno].filter(Boolean).join(' ')}, ${personaCredencial.nombres}`,
                     dni: personaCredencial.dni,
                     tipo: personaCredencial.tipoPersona,
                   }

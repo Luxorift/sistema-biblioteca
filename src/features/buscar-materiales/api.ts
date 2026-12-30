@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { traerTodo } from '@/lib/traerTodo'
 import type { DatosActualizarMaterial, MaterialEncontrado } from './types'
 
 const ESTADOS_NO_ACTIVOS = new Set(['baja'])
@@ -42,47 +43,86 @@ export async function actualizarMaterial(
 }
 
 export async function buscarMateriales(): Promise<MaterialEncontrado[]> {
-  const { data: materiales, error: errorMateriales } = await supabase
-    .from('materiales')
-    .select('id, titulo, anio_publicacion, tipo_material_id, categoria_id, editorial_id')
-    .order('titulo')
-  if (errorMateriales) throw errorMateriales
+  const materiales = await traerTodo((desde, hasta) =>
+    supabase
+      .from('materiales')
+      .select(
+        'id, titulo, anio_publicacion, tipo_material_id, categoria_id, editorial_id',
+        { count: 'exact' },
+      )
+      .order('titulo')
+      .order('id')
+      .range(desde, hasta),
+  )
 
   const [tipos, categorias, editoriales, autores, relaciones, ejemplares, ubicaciones] =
     await Promise.all([
-      supabase.from('tipos_material').select('id, nombre'),
-      supabase.from('categorias').select('id, nombre'),
-      supabase.from('editoriales').select('id, nombre'),
-      supabase.from('autores').select('id, nombre'),
-      supabase.from('material_autores').select('material_id, autor_id'),
-      supabase.from('ejemplares').select('id, material_id, codigo, estado, ubicacion_id'),
-      supabase.from('ubicaciones').select('id, estante, nivel'),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('tipos_material')
+          .select('id, nombre', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('categorias')
+          .select('id, nombre', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('editoriales')
+          .select('id, nombre', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('autores')
+          .select('id, nombre', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('material_autores')
+          .select('material_id, autor_id', { count: 'exact' })
+          .order('material_id')
+          .order('orden')
+          .order('autor_id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('ejemplares')
+          .select('id, material_id, codigo, estado, ubicacion_id', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('ubicaciones')
+          .select('id, estante, nivel', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
     ])
-  for (const consulta of [
-    tipos,
-    categorias,
-    editoriales,
-    autores,
-    relaciones,
-    ejemplares,
-    ubicaciones,
-  ]) {
-    if (consulta.error) throw consulta.error
-  }
-
   const porId = (filas: Catalogo[]) =>
     new Map(filas.map((fila) => [fila.id, fila.nombre]))
-  const tiposPorId = porId((tipos.data ?? []) as Catalogo[])
-  const categoriasPorId = porId((categorias.data ?? []) as Catalogo[])
-  const editorialesPorId = porId((editoriales.data ?? []) as Catalogo[])
-  const autoresPorId = porId((autores.data ?? []) as Catalogo[])
+  const tiposPorId = porId(tipos as Catalogo[])
+  const categoriasPorId = porId(categorias as Catalogo[])
+  const editorialesPorId = porId(editoriales as Catalogo[])
+  const autoresPorId = porId(autores as Catalogo[])
   const ubicacionesPorId = new Map(
-    ((ubicaciones.data ?? []) as { id: number; estante: string; nivel: number }[]).map(
-      (fila) => [fila.id, `Estante ${fila.estante}, nivel ${fila.nivel}`],
-    ),
+    (ubicaciones as { id: number; estante: string; nivel: number }[]).map((fila) => [
+      fila.id,
+      `Estante ${fila.estante}, nivel ${fila.nivel}`,
+    ]),
   )
   const autoresPorMaterial = new Map<number, string[]>()
-  for (const fila of (relaciones.data ?? []) as {
+  for (const fila of relaciones as {
     material_id: number
     autor_id: number
   }[]) {
@@ -95,7 +135,7 @@ export async function buscarMateriales(): Promise<MaterialEncontrado[]> {
     }
   }
   const copiasPorMaterial = new Map<number, MaterialEncontrado['copias']>()
-  for (const fila of (ejemplares.data ?? []) as {
+  for (const fila of ejemplares as {
     id: number
     material_id: number
     codigo: string
@@ -116,7 +156,7 @@ export async function buscarMateriales(): Promise<MaterialEncontrado[]> {
     ])
   }
   return (
-    (materiales ?? []) as {
+    materiales as {
       id: number
       titulo: string
       anio_publicacion: number | null

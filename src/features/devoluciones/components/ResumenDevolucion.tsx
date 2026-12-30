@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatearFecha } from '@/lib/fechas'
 import { Button } from '@/components/ui/Button'
 import type { DevolucionConfirmada } from '../types'
 
@@ -32,7 +33,7 @@ export function ResumenDevolucion({
         </div>
         <div>
           <dt className="font-bold">Fecha de devolución</dt>
-          <dd>{devolucion.fechaDevolucion}</dd>
+          <dd>{formatearFecha(devolucion.fechaDevolucion)}</dd>
         </div>
       </dl>
       <div className="flex flex-wrap gap-3">

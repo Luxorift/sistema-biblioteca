@@ -1,5 +1,7 @@
 import { irAlPaso } from '@/lib/guiarNavegacion'
-import { fechaBiblioteca } from '@/lib/fechas'
+import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { ArrowLeft } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -8,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Dialog } from '@/components/ui/Dialog'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { TextField } from '@/components/ui/TextField'
 import { ResumenDevolucion } from './components/ResumenDevolucion'
 import type { DevolucionConfirmada, PrestamoPendiente } from './types'
@@ -38,14 +41,16 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
       (prestamos.data ?? []).filter(
         (prestamo) =>
           (!prestamoId || String(prestamo.id) === prestamoId) &&
-          `${prestamo.codigo} ${prestamo.titulo} ${prestamo.persona} ${prestamo.dni} ${prestamo.tipoPersona}`
-            .toLowerCase()
-            .includes(buscar.trim().toLowerCase()) &&
+          coincide(
+            `${prestamo.codigo} ${prestamo.titulo} ${prestamo.persona} ${prestamo.dni} ${prestamo.tipoPersona}`,
+            buscar,
+          ) &&
           (!desde || prestamo.fechaPrestamo >= desde) &&
           (!hasta || prestamo.fechaPrestamo <= hasta),
       ),
     [prestamos.data, buscar, desde, hasta, prestamoId],
   )
+  const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
   const confirmar = (prestamo: PrestamoPendiente) => {
     setSeleccionado(prestamo)
     setFecha(hoy)
@@ -198,15 +203,18 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtrados.map((prestamo) => (
+                  {visibles.map((prestamo) => (
                     <tr key={prestamo.id} className="border-borde border-t-2">
                       <td className="p-4 font-bold">{prestamo.codigo}</td>
                       <td className="p-4">{prestamo.titulo}</td>
                       <td className="p-4">{prestamo.persona}</td>
                       <td className="p-4">{prestamo.dni}</td>
-                      <td className="p-4">{prestamo.fechaPrestamo}</td>
+                      <td className="p-4">{formatearFecha(prestamo.fechaPrestamo)}</td>
                       <td className="p-4">
-                        {prestamo.fechaLimite ?? 'Sin fecha límite'}
+                        {formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}
+                        {prestamo.fechaLimite && prestamo.fechaLimite < hoy && (
+                          <strong className="text-peligro block">Atrasado</strong>
+                        )}
                       </td>
                       <td className="p-4">
                         <Button variante="secundario" onClick={() => confirmar(prestamo)}>
@@ -224,6 +232,12 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
               <p>No hay copias por devolver con los filtros actuales.</p>
             </section>
           )}
+          <Paginacion
+            pagina={pagina}
+            paginas={paginas}
+            onCambiar={setPagina}
+            etiqueta="Páginas de préstamos pendientes"
+          />
         </>
       )}
       <Dialog
