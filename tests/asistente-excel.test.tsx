@@ -10,7 +10,7 @@ import {
   importarInventario,
   obtenerExportacion,
 } from '@/features/intercambio-datos/api'
-import { descargarExcel } from '@/features/intercambio-datos/exportarExcel'
+import { descargarExcel } from '@/features/intercambio-datos/descargarExcel'
 
 vi.mock('@/features/intercambio-datos/api', () => ({
   obtenerContextoImportacion: vi.fn(),
@@ -20,6 +20,8 @@ vi.mock('@/features/intercambio-datos/api', () => ({
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ perfil: { rol: 'admin' } }) }))
 vi.mock('@/features/intercambio-datos/exportarExcel', () => ({
   crearExcelExportacion: vi.fn(async () => new ArrayBuffer(8)),
+}))
+vi.mock('@/features/intercambio-datos/descargarExcel', () => ({
   descargarExcel: vi.fn(),
 }))
 vi.mock('@/features/intercambio-datos/leerExcel', () => ({
