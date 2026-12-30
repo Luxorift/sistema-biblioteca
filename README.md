@@ -26,13 +26,27 @@ Al abrir la carpeta en VS Code acepta instalar las extensiones recomendadas
 2. Ejecuta después `supabase/migrations/20261031000000_consistencia_biblioteca.sql`.
 3. Ejecuta `supabase/migrations/20261031010000_ubicaciones_copias.sql` para exigir y asignar ubicaciones al crear copias.
 4. Ejecuta `supabase/migrations/20261031020000_importacion_exportacion_excel.sql` para habilitar el intercambio de datos.
-5. Crea tu usuario en **Authentication > Users** y copia su UUID.
-6. Dale un perfil (sin perfil activo, la seguridad de la base bloquea todo):
+5. Ejecuta `supabase/migrations/20261230000000_mejoras_bibliotecario.sql` para habilitar las reglas de préstamo,
+   la renovación, la anulación y las listas de personas. **Va siempre al final:** si repites una migración anterior,
+   vuelve a ejecutar esta después, porque redefine algunas de sus funciones.
+6. Crea tu usuario en **Authentication > Users** y copia su UUID.
+7. Dale un perfil (sin perfil activo, la seguridad de la base bloquea todo):
 
 ```sql
 insert into public.perfiles (id, nombre, rol)
 values ('UUID-DEL-USUARIO', 'Tu nombre', 'admin');   -- o 'bibliotecario'
 ```
+
+8. Despliega las funciones que administran cuentas:
+
+```bash
+supabase functions deploy crear-usuario
+supabase functions deploy cambiar-contrasena
+```
+
+9. En **Authentication > URL Configuration** pon la dirección de la web en **Site URL** y agrega
+   `https://TU-DOMINIO/nueva-contrasena` en **Redirect URLs**. Sin esto, el enlace para recuperar
+   la contraseña no abre la pantalla correcta.
 
 ## 3. Estructura
 
@@ -45,10 +59,14 @@ src/
 │  └─ feedback/    Pantallas de estado: cargando, "próximamente"
 ├─ features/       Una carpeta por funcionalidad del negocio
 │  ├─ auth/        Login, sesión, perfil y rol
-│  └─ home/        Inicio con las 4 acciones principales
+│  ├─ home/        Inicio con un botón por tarea
+│  ├─ reportes/    Lista de morosos y materiales más prestados
+│  └─ …            Materiales, personas, préstamos, etiquetas, Excel y demás
 ├─ lib/            Configuración y utilidades: supabase.ts, env.ts, cn.ts
 └─ styles/         Tokens de diseño (colores, fuente) y estilos base
 supabase/migrations/   SQL de la base de datos, versionado
+supabase/functions/    Funciones para crear usuarios y ponerles contraseña
+.github/workflows/     Pruebas que GitHub ejecuta en cada cambio
 ```
 
 Dentro de cada feature:
@@ -99,7 +117,7 @@ Dentro de cada feature:
 | `npm run lint`      | Busca errores y malas prácticas                           |
 | `npm run format`    | Da formato a todo el código                               |
 | `npm run typecheck` | Solo revisa tipos                                         |
-| `npm test`          | Pruebas de regresión SQL, fechas y creación de usuarios   |
+| `npm test`          | Todas las pruebas: base de datos, funciones y pantallas   |
 
 Tipos de la base (opcional, cuando quieras autocompletado de tablas):
 `npx supabase gen types typescript --project-id TU_ID > src/types/database.types.ts`
@@ -118,13 +136,17 @@ rama desde `dev`: `feature/nombre-en-espanol` para funcionalidades y
 `fix/nombre-en-espanol` para correcciones. Los commits usan `feat:` o `fix:` con
 mensajes en español. Sube la rama y solicita revisión hacia `dev`; los merges siguen la autorización del responsable del repositorio. Vercel genera un enlace de prueba por rama.
 
+GitHub Actions (`.github/workflows/pruebas.yml`) ejecuta lint, pruebas y build en cada
+subida a `dev` o `main` y en cada pull request. No necesita claves reales.
+
 **Nunca** subas `.env.local` ni la clave `service_role` / secret de Supabase.
 
 ## 9. Estado actual
 
 Implementado: sesión y roles, búsqueda/registro/edición de materiales, ejemplares,
 personas, préstamos, devoluciones, historial, catálogos, etiquetas con códigos de
-barras/QR y administración de usuarios. Las pantallas se cargan por ruta.
+barras/QR, intercambio con Excel, reportes, reglas de préstamo, contraseñas y
+administración de usuarios. Las pantallas se cargan por ruta.
 
 La edición de materiales se realiza con una RPC transaccional. PostgreSQL valida
 los estados de ejemplares, protege el historial e impide prestar a personas
@@ -143,10 +165,12 @@ Los cambios de inventario y circulación invalidan las consultas relacionadas.
 2. La migración conserva los datos. Reconcilia los estados de ejemplares con los
    préstamos abiertos. Si hay varios préstamos abiertos para un ejemplar, falla y
    revierte la migración; primero hay que corregir esos registros.
-3. Vuelve a desplegar la función: `supabase functions deploy crear-usuario`.
-4. Publica el frontend actualizado después de aplicar la migración. Sus pantallas
+3. Ejecuta después, en orden, las migraciones más nuevas que falten. La última es
+   `20261230000000_mejoras_bibliotecario.sql`; no borra ni cambia registros.
+4. Vuelve a desplegar `crear-usuario` y `cambiar-contrasena` (sección 2, paso 8).
+5. Publica el frontend actualizado después de aplicar la migración. Sus pantallas
    de edición, devolución y personas requieren las nuevas RPC.
-5. Comprueba con una cuenta de prueba: editar material, prestar, devolver y buscar
+6. Comprueba con una cuenta de prueba: editar material, prestar, devolver y buscar
    una persona. No se requieren cambios en las variables públicas del frontend.
 
 El export de tablas del panel de Supabase sirve como referencia; no reemplaza las
@@ -157,7 +181,7 @@ migraciones porque no incluye todas las funciones, políticas ni triggers.
 Requisitos para las pruebas: Node.js 22.18+ (recomendado Node.js 24 LTS).
 Ejecuta `npm test`, `npm run lint` y `npm run build`.
 
-Las pruebas SQL ejecutan las cuatro migraciones completas en PostgreSQL embebido
+Las pruebas SQL ejecutan las cinco migraciones completas en PostgreSQL embebido
 (PGlite), incluidas las extensiones `unaccent` y `pg_trgm`. Simulan el esquema
 mínimo de Auth y el rol `authenticated`; comprueban RLS, rollback, estados,
 préstamos, devoluciones y búsqueda paginada sin acceder al Supabase remoto.
@@ -311,3 +335,41 @@ Los DNI y códigos se mantienen como texto para conservar ceros iniciales. Las
 fechas se muestran en horario de Lima. Las hojas tienen cabeceras, filtros y la
 primera fila inmovilizada. El archivo es para consulta y gestión, no sustituye un
 respaldo completo de PostgreSQL ni restaura automáticamente toda la biblioteca.
+
+### Personas desde Excel
+
+**Importar personas** (`/datos?tab=personas`) registra una lista de hasta 5.000 filas.
+Necesita las columnas DNI, Apellido paterno y Nombres; Apellido materno, Tipo y Correo
+son opcionales, y hay una plantilla para descargar. Se recuperan los ceros iniciales que
+Excel quita del DNI. Las filas con errores se muestran y no se registran; los DNI que ya
+existen se omiten sin cambiar sus datos, así que se puede volver a cargar la lista corregida.
+La RPC `importar_personas(p_filas)` guarda todo en una transacción.
+
+## 16. Contraseñas
+
+- **Mi cuenta** (`/mi-cuenta`): cada usuario cambia la suya indicando la actual.
+- **Usuarios y accesos > Contraseña**: un administrador pone una nueva a otro usuario.
+  Usa la función `cambiar-contrasena`, que comprueba el rol en el servidor.
+- **¿Olvidaste tu contraseña?** (`/recuperar`): envía un enlace que abre
+  `/nueva-contrasena`. Requiere las direcciones de la sección 2 (paso 9) y que Supabase
+  pueda enviar correos; para uso real conviene configurar un SMTP propio.
+
+## 17. Corregir, renovar y anular
+
+- **Renovar** cambia la fecha límite de un préstamo abierto (`renovar_prestamo`).
+- **Anular** cierra un préstamo registrado por error (`anular_prestamo`): libera la
+  copia, guarda motivo, fecha y usuario, y lo deja en el historial como «Anulado».
+  No cuenta como atraso ni en los reportes.
+- **Eliminar persona** y **Eliminar material** solo funcionan si nunca tuvieron
+  préstamos. Con historial, se desactiva a la persona o se dan de baja las copias.
+- El DNI se puede corregir; el código de credencial y los préstamos se conservan.
+
+## 18. Reglas de préstamo y reportes
+
+`/reglas` (solo administradores) guarda en `ajustes_prestamo` un máximo de materiales
+por persona y si se bloquea a quien tiene atrasos. **Ambas reglas vienen apagadas.**
+La base las comprueba en `validar_prestamo`; al incumplirse responde con el código
+`BL001` y un mensaje que la pantalla muestra tal cual.
+
+`/reportes` muestra la lista de morosos, con filtro por tipo de persona, y los
+materiales y personas con más préstamos en un período. Ambos se pueden imprimir.
