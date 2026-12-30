@@ -1,4 +1,4 @@
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { LoadingScreen } from '@/components/feedback/LoadingScreen'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -10,11 +10,10 @@ import { useAuth } from './useAuth'
 // Destino del enlace que llega por correo al recuperar la contraseña.
 export function NuevaContrasenaPage() {
   const { session, cargando, recuperando, terminarRecuperacion, salir } = useAuth()
-  const navegar = useNavigate()
 
   if (cargando) return <LoadingScreen />
-  // Quien ya entró con su contraseña la cambia desde su cuenta, escribiendo la actual.
-  if (session && !recuperando) return <Navigate to="/mi-cuenta" replace />
+  // Al terminar entra al sistema. Quien ya tenía sesión la cambia desde "Mi cuenta".
+  if (session && !recuperando) return <Navigate to="/" replace />
 
   return (
     <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-6 p-6">
@@ -25,7 +24,6 @@ export function NuevaContrasenaPage() {
           onGuardar={async ({ nueva }) => {
             await guardarContrasena(nueva)
             terminarRecuperacion()
-            void navegar('/', { replace: true })
           }}
         >
           <Button variante="secundario" onClick={() => void salir().catch(() => {})}>
