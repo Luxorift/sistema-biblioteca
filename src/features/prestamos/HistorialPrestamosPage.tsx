@@ -11,12 +11,14 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
+import { AnularPrestamoDialog } from './components/AnularPrestamoDialog'
 import { EstadoPrestamoBadge } from './components/EstadoPrestamoBadge'
 import { usePrestamosHistoricos } from './useHistorial'
 import type { PrestamoHistorico } from './types'
 
 // Posibles valores del filtro de estado
-type FiltroEstado = 'todos' | 'pendiente' | 'devuelto' | 'devuelto-tarde' | 'atrasado'
+type FiltroEstado =
+  'todos' | 'pendiente' | 'devuelto' | 'devuelto-tarde' | 'atrasado' | 'anulado'
 
 // Moroso es quien todavía tiene la copia; lo devuelto tarde ya no se reclama.
 function sigueAtrasado(prestamo: PrestamoHistorico): boolean {
@@ -37,6 +39,7 @@ function filtrarPrestamos(
       return false
     if (desde && p.fechaPrestamo < desde) return false
     if (hasta && p.fechaPrestamo > hasta) return false
+    if (estado !== 'todos' && p.anulado !== (estado === 'anulado')) return false
     if (estado === 'pendiente' && p.fechaDevolucion) return false
     if (estado === 'devuelto' && (!p.fechaDevolucion || p.estaAtrasado)) return false
     if (estado === 'devuelto-tarde' && (!p.fechaDevolucion || !p.estaAtrasado))
@@ -59,6 +62,9 @@ export function HistorialPrestamosPage({
   const [hasta, setHasta] = useState('')
   const [estado, setEstado] = useState<FiltroEstado>('todos')
 
+  const [porAnular, setPorAnular] = useState<PrestamoHistorico | null>(null)
+  const [anulado, setAnulado] = useState(false)
+
   const hoy = fechaBiblioteca()
 
   const filtrados = useMemo(
@@ -69,6 +75,10 @@ export function HistorialPrestamosPage({
   const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
 
   // Totales para el resumen rápido
+  const totalPrestamos = useMemo(
+    () => (data ?? []).filter((p) => !p.anulado).length,
+    [data],
+  )
   const totalAtrasados = useMemo(() => (data ?? []).filter(sigueAtrasado).length, [data])
   const totalPendientes = useMemo(
     () => (data ?? []).filter((p) => !p.fechaDevolucion).length,
@@ -120,11 +130,17 @@ export function HistorialPrestamosPage({
         </div>
       )}
 
+      {anulado && (
+        <Alert variante="exito">
+          El préstamo quedó anulado. Se conserva en el historial con su motivo.
+        </Alert>
+      )}
+
       {/* Tarjetas de resumen */}
       <div className="grid gap-4 sm:grid-cols-3">
         <ResumenTarjeta
           titulo="Total de préstamos"
-          valor={data?.length ?? 0}
+          valor={totalPrestamos}
           clases="bg-white border-borde"
         />
         <ResumenTarjeta
@@ -165,6 +181,7 @@ export function HistorialPrestamosPage({
             <option value="devuelto">Devuelto a tiempo</option>
             <option value="devuelto-tarde">Devuelto con atraso</option>
             <option value="atrasado">Atrasado, sin devolver</option>
+            <option value="anulado">Anulado</option>
           </Select>
         </div>
         <Button variante="secundario" onClick={limpiarFiltros}>
@@ -188,7 +205,7 @@ export function HistorialPrestamosPage({
         </section>
       ) : (
         <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
-          <table className="w-full min-w-[960px] border-collapse text-left">
+          <table className="w-full min-w-[1080px] border-collapse text-left">
             <thead className="bg-papel">
               <tr>
                 <th className="p-4 text-lg">Código</th>
@@ -201,6 +218,7 @@ export function HistorialPrestamosPage({
                 <th className="p-4 text-lg">Devolución</th>
                 <th className="p-4 text-lg">Estado</th>
                 <th className="p-4 text-lg">Días de atraso</th>
+                <th className="p-4 text-lg">Acción</th>
               </tr>
             </thead>
             <tbody>
@@ -216,7 +234,9 @@ export function HistorialPrestamosPage({
                   <td className="p-4">{p.tipoPersona}</td>
                   <td className="p-4">{formatearFecha(p.fechaPrestamo)}</td>
                   <td className="p-4">{formatearFecha(p.fechaLimite)}</td>
-                  <td className="p-4">{formatearFecha(p.fechaDevolucion)}</td>
+                  <td className="p-4">
+                    {formatearFecha(p.anulado ? null : p.fechaDevolucion)}
+                  </td>
                   <td className="p-4">
                     <EstadoPrestamoBadge prestamo={p} />
                   </td>
@@ -227,6 +247,24 @@ export function HistorialPrestamosPage({
                       </span>
                     ) : (
                       '—'
+                    )}
+                  </td>
+                  <td className="p-4">
+                    {p.anulado ? (
+                      <span className="text-tinta-suave">
+                        Motivo: {p.motivoAnulacion}
+                      </span>
+                    ) : (
+                      <Button
+                        variante="secundario"
+                        aria-label={`Anular el préstamo de ${p.codigo} a ${p.persona}`}
+                        onClick={() => {
+                          setAnulado(false)
+                          setPorAnular(p)
+                        }}
+                      >
+                        Anular
+                      </Button>
                     )}
                   </td>
                 </tr>
@@ -241,6 +279,16 @@ export function HistorialPrestamosPage({
         onCambiar={setPagina}
         etiqueta="Páginas del historial"
       />
+      {porAnular && (
+        <AnularPrestamoDialog
+          prestamo={porAnular}
+          onCerrar={() => setPorAnular(null)}
+          onAnulado={() => {
+            setPorAnular(null)
+            setAnulado(true)
+          }}
+        />
+      )}
     </div>
   )
 }

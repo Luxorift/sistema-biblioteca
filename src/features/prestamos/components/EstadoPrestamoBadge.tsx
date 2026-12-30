@@ -18,6 +18,10 @@ const CONFIG: Record<string, { texto: string; clases: string }> = {
     texto: 'Atrasado',
     clases: 'bg-red-100 text-peligro border-peligro',
   },
+  anulado: {
+    texto: 'Anulado',
+    clases: 'bg-papel text-tinta-suave border-borde',
+  },
   devueltoTarde: {
     texto: 'Devuelto con atraso',
     clases: 'bg-amber-100 text-amber-900 border-amber-400',
@@ -25,6 +29,7 @@ const CONFIG: Record<string, { texto: string; clases: string }> = {
 }
 
 function resolverEstado(prestamo: PrestamoHistorico): string {
+  if (prestamo.anulado) return 'anulado'
   if (prestamo.fechaDevolucion)
     return prestamo.estaAtrasado ? 'devueltoTarde' : 'devuelto'
   return prestamo.estaAtrasado ? 'atrasado' : 'pendiente'

@@ -55,11 +55,6 @@ export interface DatosPersona {
   correo: string
 }
 
-export interface DatosActualizarPersona {
-  tipoPersonaId: number
-  nombres: string
-  apellidoPaterno: string
-  apellidoMaterno: string
-  correo: string
+export interface DatosActualizarPersona extends DatosPersona {
   activo: boolean
 }

@@ -121,3 +121,14 @@ export async function registrarDevolucion(
     fechaDevolucion,
   }
 }
+
+export async function renovarPrestamo(
+  prestamoId: number,
+  fechaLimite: string,
+): Promise<void> {
+  const { error } = await supabase.rpc('renovar_prestamo', {
+    p_prestamo_id: prestamoId,
+    p_fecha_limite: fechaLimite,
+  })
+  if (error) throw error
+}

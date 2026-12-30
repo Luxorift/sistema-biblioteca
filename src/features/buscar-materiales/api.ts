@@ -14,6 +14,14 @@ export class ErrorAjusteCopias extends Error {
   }
 }
 
+export class ErrorMaterialConHistorial extends Error {}
+
+export async function eliminarMaterial(materialId: number): Promise<void> {
+  const { error } = await supabase.rpc('eliminar_material', { p_material_id: materialId })
+  if (error?.message === 'material_con_historial') throw new ErrorMaterialConHistorial()
+  if (error) throw error
+}
+
 export async function actualizarMaterial(
   materialId: number,
   datos: DatosActualizarMaterial,

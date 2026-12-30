@@ -29,7 +29,7 @@ export function BuscarMaterialPage({
   const [categoria, setCategoria] = useState('')
   const [disponibilidad, setDisponibilidad] = useState('')
   const [materialEditar, setMaterialEditar] = useState<MaterialEncontrado | null>(null)
-  const [exitoEdicion, setExitoEdicion] = useState(false)
+  const [exitoEdicion, setExitoEdicion] = useState<string | null>(null)
   const materiales = useMemo(() => consulta.data ?? [], [consulta.data])
   const filtrados = useMemo(
     () =>
@@ -95,12 +95,7 @@ export function BuscarMaterialPage({
           al administrador.
         </Alert>
       )}
-      {exitoEdicion && (
-        <Alert variante="exito">
-          Los datos del material se guardaron correctamente. Revisa la tabla si hace
-          falta.
-        </Alert>
-      )}
+      {exitoEdicion && <Alert variante="exito">{exitoEdicion}</Alert>}
       {consulta.isSuccess && (
         <>
           <section className="border-borde space-y-4 rounded-2xl border-2 bg-white p-5">
@@ -206,7 +201,7 @@ export function BuscarMaterialPage({
                             <Button
                               variante="secundario"
                               onClick={() => {
-                                setExitoEdicion(false)
+                                setExitoEdicion(null)
                                 setMaterialEditar(material)
                               }}
                             >
@@ -246,7 +241,10 @@ export function BuscarMaterialPage({
         material={materialEditar}
         abierto={Boolean(materialEditar)}
         onCerrar={() => setMaterialEditar(null)}
-        onGuardado={() => setExitoEdicion(true)}
+        onGuardado={() =>
+          setExitoEdicion('Los datos del material se guardaron correctamente.')
+        }
+        onEliminado={() => setExitoEdicion('El material y sus copias se eliminaron.')}
       />
     </div>
   )

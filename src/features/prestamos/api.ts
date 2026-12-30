@@ -245,6 +245,8 @@ interface FilaPrestamo {
   fecha_prestamo: string
   fecha_limite: string | null
   fecha_devolucion: string | null
+  anulado_en: string | null
+  motivo_anulacion: string | null
 }
 
 interface FilaEjemplar {
@@ -294,7 +296,7 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
         supabase
           .from('prestamos')
           .select(
-            'id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite, fecha_devolucion',
+            'id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite, fecha_devolucion, anulado_en, motivo_anulacion',
             { count: 'exact' },
           )
           .order('fecha_prestamo', { ascending: false })
@@ -346,8 +348,9 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
     const persona = personaPorId.get(fila.persona_id)
     if (!ejemplar || !persona) return []
 
+    const anulado = Boolean(fila.anulado_en)
     const { estaAtrasado, diasAtraso } = calcularAtraso(
-      fila.fecha_limite,
+      anulado ? null : fila.fecha_limite,
       fila.fecha_devolucion,
       hoy,
     )
@@ -361,6 +364,8 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
     return [
       {
         id: fila.id,
+        materialId: ejemplar.material_id,
+        personaId: fila.persona_id,
         codigo: ejemplar.codigo,
         titulo: materialPorId.get(ejemplar.material_id)?.titulo ?? 'Material sin título',
         persona: nombreCompleto,
@@ -373,7 +378,17 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
           : null,
         estaAtrasado,
         diasAtraso,
+        anulado,
+        motivoAnulacion: fila.motivo_anulacion,
       },
     ]
   })
+}
+
+export async function anularPrestamo(prestamoId: number, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('anular_prestamo', {
+    p_prestamo_id: prestamoId,
+    p_motivo: motivo,
+  })
+  if (error) throw error
 }

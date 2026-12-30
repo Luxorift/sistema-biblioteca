@@ -17,12 +17,14 @@ import { ErrorAjusteCopias } from '../api'
 import { esquemaEditarMaterial, type FormularioEditarMaterial } from '../schemas'
 import type { MaterialEncontrado } from '../types'
 import { useActualizarMaterial } from '../useActualizarMaterial'
+import { EliminarMaterial } from './EliminarMaterial'
 
 interface EditarMaterialDialogProps {
   material: MaterialEncontrado | null
   abierto: boolean
   onCerrar: () => void
   onGuardado: () => void
+  onEliminado: () => void
 }
 
 type DialogoCatalogo = 'tipos_material' | 'categorias' | 'ubicacion' | null
@@ -69,6 +71,7 @@ export function EditarMaterialDialog({
   abierto,
   onCerrar,
   onGuardado,
+  onEliminado,
 }: EditarMaterialDialogProps) {
   const ubicaciones = useUbicaciones()
   const tipos = useCatalogo('tipos_material')
@@ -355,6 +358,13 @@ export function EditarMaterialDialog({
             <Button type="button" variante="secundario" onClick={onCerrar}>
               Cancelar
             </Button>
+            <EliminarMaterial
+              material={material}
+              onEliminado={() => {
+                onEliminado()
+                onCerrar()
+              }}
+            />
           </div>
         </form>
       </Dialog>
