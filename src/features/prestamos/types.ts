@@ -60,3 +60,10 @@ export interface PrestamoHistorico {
   anulado: boolean
   motivoAnulacion: string | null
 }
+
+export interface ReglasPrestamo {
+  /** Materiales que una persona puede tener a la vez; null si no hay límite. */
+  maximoPorPersona: number | null
+  /** Impide prestar a quien tiene materiales atrasados. */
+  bloquearAtrasados: boolean
+}

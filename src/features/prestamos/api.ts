@@ -8,6 +8,7 @@ import type {
   PersonaPrestataria,
   PrestamoConfirmado,
   PrestamoHistorico,
+  ReglasPrestamo,
 } from './types'
 
 // ─── Funciones de préstamo activo ───────────────────────────────────────────
@@ -390,5 +391,33 @@ export async function anularPrestamo(prestamoId: number, motivo: string): Promis
     p_prestamo_id: prestamoId,
     p_motivo: motivo,
   })
+  if (error) throw error
+}
+
+// ─── Reglas de préstamo ──────────────────────────────────────────────────────
+
+export async function obtenerReglasPrestamo(): Promise<ReglasPrestamo> {
+  const { data, error } = await supabase
+    .from('ajustes_prestamo')
+    .select('maximo_por_persona, bloquear_atrasados')
+    .single()
+  if (error) throw error
+  return {
+    maximoPorPersona: data.maximo_por_persona,
+    bloquearAtrasados: data.bloquear_atrasados,
+  }
+}
+
+export async function guardarReglasPrestamo(reglas: ReglasPrestamo): Promise<void> {
+  // .single() falla si no se actualizó la fila, por ejemplo si ya no es administrador.
+  const { error } = await supabase
+    .from('ajustes_prestamo')
+    .update({
+      maximo_por_persona: reglas.maximoPorPersona,
+      bloquear_atrasados: reglas.bloquearAtrasados,
+    })
+    .eq('id', true)
+    .select('id')
+    .single()
   if (error) throw error
 }

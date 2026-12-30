@@ -103,6 +103,13 @@ export const router = createBrowserRouter([
             },
           },
           {
+            path: 'reportes',
+            lazy: async () => {
+              const { ReportesPage } = await import('@/features/reportes')
+              return { Component: ReportesPage }
+            },
+          },
+          {
             path: 'credenciales',
             lazy: async () => {
               const { CredencialesPage } =
@@ -144,6 +151,14 @@ export const router = createBrowserRouter([
           {
             element: <RequireAuth roles={['admin']} />,
             children: [
+              {
+                path: 'reglas',
+                lazy: async () => {
+                  const { ReglasPrestamoPage } =
+                    await import('@/features/prestamos/ReglasPrestamoPage')
+                  return { Component: ReglasPrestamoPage }
+                },
+              },
               {
                 path: 'usuarios',
                 lazy: async () => {

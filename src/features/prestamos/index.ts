@@ -1,4 +1,6 @@
 export { PrestamosPage, type TabPrestamos } from './PrestamosPage'
 export { PrestarPage } from './PrestarPage'
 export { HistorialPrestamosPage } from './HistorialPrestamosPage'
+export { ReglasPrestamoPage } from './ReglasPrestamoPage'
+export type { PrestamoHistorico } from './types'
 export { usePrestamosHistoricos } from './useHistorial'
