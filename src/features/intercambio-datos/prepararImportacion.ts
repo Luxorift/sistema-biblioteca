@@ -16,9 +16,9 @@ import {
   claveMaterial,
   interpretarUbicacion,
   nombreUbicacion,
-  normalizarTexto,
   valoresFila,
 } from './normalizacion'
+import { normalizarTexto } from '@/lib/texto'
 
 export function extraerFilas(
   archivo: ArchivoInventario,

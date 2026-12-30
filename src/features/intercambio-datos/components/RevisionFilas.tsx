@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 import { Select } from '@/components/ui/Select'
+import { coincide } from '@/lib/texto'
+import { CampoAutores } from './CampoAutores'
 import { erroresFila } from '../prepararImportacion'
-import type { FilaInventario } from '../types'
+import { nombresCampos, type FilaInventario } from '../types'
 
 export function RevisionFilas({
   filas,
@@ -15,12 +17,17 @@ export function RevisionFilas({
   const [soloPendientes, setSoloPendientes] = useState(true)
   const [buscar, setBuscar] = useState('')
   const [pagina, setPagina] = useState(0)
+  // Una fila en corrección sigue a la vista aunque ya sea válida: al escribir "15",
+  // el "1" ya bastaría para darla por lista y la quitaría a mitad de la cifra.
+  const [enCorreccion, setEnCorreccion] = useState<Set<string>>(new Set())
+  const corregir = (id: string, cambios: Partial<FilaInventario>) => {
+    setEnCorreccion((actuales) => new Set(actuales).add(id))
+    onCorregir(id, cambios)
+  }
   const filtradas = filas.filter(
     (f) =>
-      (!soloPendientes || erroresFila(f).length > 0) &&
-      `${f.hoja} ${f.fila} ${f.titulo}`
-        .toLocaleLowerCase()
-        .includes(buscar.toLocaleLowerCase()),
+      (!soloPendientes || erroresFila(f).length > 0 || enCorreccion.has(f.id)) &&
+      coincide(`${f.hoja} ${f.fila} ${f.titulo}`, buscar),
   )
   const paginaVisible = Math.min(
     pagina,
@@ -39,6 +46,7 @@ export function RevisionFilas({
           value={soloPendientes ? 'pendientes' : 'todas'}
           onChange={(e) => {
             setSoloPendientes(e.target.value === 'pendientes')
+            setEnCorreccion(new Set())
             setPagina(0)
           }}
         >
@@ -82,7 +90,7 @@ export function RevisionFilas({
                 <input
                   type="checkbox"
                   checked={fila.omitir}
-                  onChange={(e) => onCorregir(fila.id, { omitir: e.target.checked })}
+                  onChange={(e) => corregir(fila.id, { omitir: e.target.checked })}
                 />
                 Omitir esta fila en esta importación
               </label>
@@ -100,22 +108,15 @@ export function RevisionFilas({
                 ).map((campo) => (
                   <TextField
                     key={campo}
-                    label={`${campo} (${fila.hoja}, fila ${fila.fila})`}
+                    label={`${nombresCampos[campo]} (${fila.hoja}, fila ${fila.fila})`}
                     value={fila[campo]}
-                    onChange={(e) => onCorregir(fila.id, { [campo]: e.target.value })}
+                    onChange={(e) => corregir(fila.id, { [campo]: e.target.value })}
                   />
                 ))}
-                <TextField
+                <CampoAutores
                   label={`Autores separados por / (${fila.hoja}, fila ${fila.fila})`}
-                  value={fila.autores.join(' / ')}
-                  onChange={(e) =>
-                    onCorregir(fila.id, {
-                      autores: e.target.value
-                        .split(/[/;\n]+/)
-                        .map((a) => a.trim())
-                        .filter(Boolean),
-                    })
-                  }
+                  autores={fila.autores}
+                  onCambiar={(autores) => corregir(fila.id, { autores })}
                 />
               </div>
               <details>
@@ -125,7 +126,9 @@ export function RevisionFilas({
                 <dl>
                   {Object.entries(fila.originales).map(([campo, valor]) => (
                     <div key={campo}>
-                      <dt className="font-bold">{campo}</dt>
+                      <dt className="font-bold">
+                        {nombresCampos[campo as keyof typeof nombresCampos]}
+                      </dt>
                       <dd className="break-words">{valor || 'Vacío'}</dd>
                     </div>
                   ))}

@@ -18,11 +18,16 @@ const CONFIG: Record<string, { texto: string; clases: string }> = {
     texto: 'Atrasado',
     clases: 'bg-red-100 text-peligro border-peligro',
   },
+  devueltoTarde: {
+    texto: 'Devuelto con atraso',
+    clases: 'bg-amber-100 text-amber-900 border-amber-400',
+  },
 }
 
 function resolverEstado(prestamo: PrestamoHistorico): string {
-  if (!prestamo.fechaDevolucion) return 'pendiente'
-  return prestamo.estaAtrasado ? 'atrasado' : 'devuelto'
+  if (prestamo.fechaDevolucion)
+    return prestamo.estaAtrasado ? 'devueltoTarde' : 'devuelto'
+  return prestamo.estaAtrasado ? 'atrasado' : 'pendiente'
 }
 
 export function EstadoPrestamoBadge({ prestamo }: Props) {

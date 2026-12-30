@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type FormEvent } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -66,6 +66,8 @@ export function EditarPersonaDialog({
     formState: { errors },
   } = formulario
 
+  const tipoPersonaId = useWatch({ control: formulario.control, name: 'tipoPersonaId' })
+
   const prestamosActivos = persona?.prestamosActivos ?? 0
 
   const revisarYConfirmar = (datos: FormularioEditarPersona) => {
@@ -123,12 +125,7 @@ export function EditarPersonaDialog({
 
   return (
     <>
-      <Dialog
-        abierto={abierto}
-        titulo="Editar persona"
-        anchoAmplio
-        onCerrar={onCerrar}
-      >
+      <Dialog abierto={abierto} titulo="Editar persona" anchoAmplio onCerrar={onCerrar}>
         <form
           noValidate
           className="space-y-5"
@@ -141,21 +138,16 @@ export function EditarPersonaDialog({
           {prestamosActivos > 0 && (
             <p className="text-tinta-suave text-lg">
               Esta persona tiene <strong>{prestamosActivos}</strong>{' '}
-              {prestamosActivos === 1
-                ? 'préstamo pendiente'
-                : 'préstamos pendientes'}{' '}
-              sin devolver.
+              {prestamosActivos === 1 ? 'préstamo pendiente' : 'préstamos pendientes'} sin
+              devolver.
             </p>
           )}
 
           <div className="space-y-1">
-            <TextField
-              label="DNI (solo lectura)"
-              value={persona.dni}
-              disabled
-            />
+            <TextField label="DNI (solo lectura)" value={persona.dni} disabled />
             <p className="text-tinta-suave text-base">
-              El DNI no se puede modificar para preservar la integridad e historial del sistema.
+              El DNI no se puede modificar para preservar la integridad e historial del
+              sistema.
             </p>
           </div>
 
@@ -185,6 +177,7 @@ export function EditarPersonaDialog({
               {...register('tipoPersonaId', {
                 setValueAs: (valor) => Number(valor),
               })}
+              value={tipoPersonaId || ''}
             >
               <option value="">Elige una opción</option>
               {tipos.map((tipo) => (
@@ -260,13 +253,15 @@ export function EditarPersonaDialog({
 
             {!confirmar.activo && persona.activo && (
               <Alert>
-                Vas a desactivar a esta persona. Ya no podrá recibir nuevos préstamos en la biblioteca.
+                Vas a desactivar a esta persona. Ya no podrá recibir nuevos préstamos en
+                la biblioteca.
               </Alert>
             )}
 
             {confirmar.activo && !persona.activo && (
               <Alert>
-                Vas a reactivar a esta persona. Podrá volver a solicitar préstamos en la biblioteca.
+                Vas a reactivar a esta persona. Podrá volver a solicitar préstamos en la
+                biblioteca.
               </Alert>
             )}
 
@@ -274,8 +269,10 @@ export function EditarPersonaDialog({
               <p className="text-tinta-suave">
                 El tipo cambiará de <strong>{persona.tipoPersona}</strong> a{' '}
                 <strong>
-                  {tipos.find((t) => t.id === confirmar.tipoPersonaId)?.nombre ?? 'Nuevo tipo'}
-                </strong>.
+                  {tipos.find((t) => t.id === confirmar.tipoPersonaId)?.nombre ??
+                    'Nuevo tipo'}
+                </strong>
+                .
               </p>
             )}
 

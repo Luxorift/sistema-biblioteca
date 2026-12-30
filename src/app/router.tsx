@@ -2,14 +2,18 @@ import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { LoginPage, RequireAuth } from '@/features/auth'
 import { HomePage } from '@/features/home'
+import { LoadingScreen } from '@/components/feedback/LoadingScreen'
+import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
 
 // Mapa de toda la app. Cada ruta apunta a una página; las páginas viven en src/features/*.
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
+  { path: '/login', element: <LoginPage />, errorElement: <ErrorPage /> },
   {
     // Todo lo de abajo exige sesión y perfil activo.
     element: <RequireAuth />,
+    errorElement: <ErrorPage />,
+    hydrateFallbackElement: <LoadingScreen />,
     children: [
       {
         element: <AppShell />,

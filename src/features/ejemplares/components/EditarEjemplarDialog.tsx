@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type FormEvent } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
+import { formatearFecha } from '@/lib/fechas'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -49,6 +50,8 @@ export function EditarEjemplarDialog({
     handleSubmit,
     formState: { errors },
   } = formulario
+
+  const ubicacionId = useWatch({ control: formulario.control, name: 'ubicacionId' })
 
   const estaPrestado = ejemplar?.estado === 'prestado'
 
@@ -122,7 +125,7 @@ export function EditarEjemplarDialog({
               <div className="mt-2 border-t border-gray-200 pt-2 text-base text-sky-900">
                 <strong>Préstamo activo:</strong> {ejemplar.prestamoActivo.persona} (DNI{' '}
                 {ejemplar.prestamoActivo.dni}) desde el{' '}
-                {ejemplar.prestamoActivo.fechaPrestamo}.
+                {formatearFecha(ejemplar.prestamoActivo.fechaPrestamo)}.
               </div>
             )}
           </div>
@@ -165,6 +168,7 @@ export function EditarEjemplarDialog({
                 {...register('ubicacionId', {
                   setValueAs: (valor) => (valor ? Number(valor) : null),
                 })}
+                value={ubicacionId ?? ''}
               >
                 <option value="">Elige una ubicación</option>
                 {(ubicaciones.data ?? []).map((u) => (

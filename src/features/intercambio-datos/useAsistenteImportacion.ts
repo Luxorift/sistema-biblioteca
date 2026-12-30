@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { leerArchivoInventario } from './leerExcel'
-import { crearGruposEquivalencias, normalizarTexto } from './normalizacion'
+import { normalizarTexto } from '@/lib/texto'
+import { crearGruposEquivalencias } from './normalizacion'
 import {
   equivalenciasVigentes,
   extraerFilas,

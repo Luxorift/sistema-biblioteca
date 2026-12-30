@@ -2,6 +2,7 @@ import { Edit2, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
+import { coincide } from '@/lib/texto'
 import type { MetaCatalogo, OpcionCatalogo } from '../types'
 
 interface Props {
@@ -11,19 +12,13 @@ interface Props {
   onEliminar: (item: OpcionCatalogo) => void
 }
 
-export function TablaCatalogoSimple({
-  elementos,
-  meta,
-  onEditar,
-  onEliminar,
-}: Props) {
+export function TablaCatalogoSimple({ elementos, meta, onEditar, onEliminar }: Props) {
   const [busqueda, setBusqueda] = useState('')
 
-  const filtrados = useMemo(() => {
-    const q = busqueda.trim().toLowerCase()
-    if (!q) return elementos
-    return elementos.filter((item) => item.nombre.toLowerCase().includes(q))
-  }, [elementos, busqueda])
+  const filtrados = useMemo(
+    () => elementos.filter((item) => coincide(item.nombre, busqueda)),
+    [elementos, busqueda],
+  )
 
   return (
     <div className="space-y-4">
@@ -60,13 +55,13 @@ export function TablaCatalogoSimple({
             <thead className="bg-papel">
               <tr>
                 <th className="p-4 text-lg">Nombre</th>
-                <th className="p-4 text-lg text-right">Acciones</th>
+                <th className="p-4 text-right text-lg">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {filtrados.map((item) => (
                 <tr key={item.id} className="border-borde border-t-2">
-                  <td className="p-4 text-lg font-bold text-tinta">{item.nombre}</td>
+                  <td className="text-tinta p-4 text-lg font-bold">{item.nombre}</td>
                   <td className="p-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Button

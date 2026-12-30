@@ -1,4 +1,6 @@
 import { fechaBiblioteca } from '@/lib/fechas'
+import { coincide, normalizarTexto } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { ArrowLeft } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMemo, useRef, useState } from 'react'
@@ -9,6 +11,7 @@ import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { IndicadorCarga } from '@/components/feedback'
 import { TextField } from '@/components/ui/TextField'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { PasosFlujo } from '@/components/ui/PasosFlujo'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { FormularioPrestamo } from './components/FormularioPrestamo'
@@ -85,30 +88,47 @@ export function PrestarPage({
   const materialesFiltrados = useMemo(
     () =>
       (materiales.data ?? []).filter((material) =>
-        `${material.titulo} ${material.autores.join(' ')} ${material.editorial ?? ''} ${material.tipo} ${material.anio ?? ''}`
-          .toLowerCase()
-          .includes(filtroMaterial.toLowerCase()),
+        coincide(
+          `${material.titulo} ${material.autores.join(' ')} ${material.editorial ?? ''} ${material.tipo} ${material.anio ?? ''} ${material.copias.map((copia) => copia.codigo).join(' ')}`,
+          filtroMaterial,
+        ),
       ),
     [materiales.data, filtroMaterial],
   )
   const personasFiltradas = useMemo(
     () =>
       (personas.data ?? []).filter((persona) =>
-        `${persona.nombreCompleto} ${persona.dni} ${persona.tipo}`
-          .toLowerCase()
-          .includes(filtroPersona.toLowerCase()),
+        coincide(
+          `${persona.nombreCompleto} ${persona.dni} ${persona.tipo}`,
+          filtroPersona,
+        ),
       ),
     [personas.data, filtroPersona],
   )
+  const paginaMateriales = usePaginas(materialesFiltrados)
+  const paginaPersonas = usePaginas(personasFiltradas)
   const elegirMaterial = (material: MaterialPrestable) => {
     if (materialSeleccionado?.id === material.id) {
       irAlPaso(personaSeleccionada ? copiasRef : personasRef)
       return
     }
+    // Si se escaneó la etiqueta de una copia, esa es la copia que se va a entregar.
+    const escaneada = material.copias.filter(
+      (copia) => normalizarTexto(copia.codigo) === normalizarTexto(filtroMaterial),
+    )
     setMaterialSeleccionado(material)
-    setCopiasSeleccionadas([])
-    formulario.setValue('ejemplarIds', [])
-    irAlPaso(personaSeleccionada ? copiasRef : personasRef)
+    setCopiasSeleccionadas(escaneada)
+    formulario.setValue(
+      'ejemplarIds',
+      escaneada.map((copia) => copia.id),
+    )
+    irAlPaso(
+      !personaSeleccionada
+        ? personasRef
+        : escaneada.length > 0 && escaneada.length === cantidad
+          ? fechasRef
+          : copiasRef,
+    )
   }
   const guardar = async (datos: DatosFormulario) => {
     if (!copiasSeleccionadas.length || !personaSeleccionada) {
@@ -128,9 +148,20 @@ export function PrestarPage({
       )
       setConfirmar(null)
       irAlPaso(resultadoRef)
-    } catch {
+    } catch (causa) {
+      // Un código indica que la base rechazó el préstamo; sin él, falló la conexión.
+      const rechazado = Boolean((causa as { code?: string } | null)?.code)
+      if (rechazado) {
+        setMaterialSeleccionado(null)
+        setCopiasSeleccionadas([])
+        formulario.setValue('ejemplarIds', [])
+        void materiales.refetch()
+        void personas.refetch()
+      }
       setError(
-        'No se pudo registrar el préstamo. La copia pudo haber sido prestada por otra persona. Actualiza e intenta de nuevo.',
+        rechazado
+          ? 'No se pudo registrar el préstamo: una copia o la persona ya no está disponible. Actualizamos las listas; elige el material de nuevo.'
+          : 'No se pudo registrar el préstamo. Revisa tu conexión e intenta de nuevo.',
       )
       setConfirmar(null)
       irAlPaso(mensajesRef)
@@ -233,7 +264,7 @@ export function PrestarPage({
               label="Filtrar materiales"
               value={filtroMaterial}
               onChange={(evento) => setFiltroMaterial(evento.target.value)}
-              placeholder="Título, autor, editorial, tipo o año"
+              placeholder="Escanea la etiqueta BIB- o escribe título, autor, editorial, tipo o año"
             />
             <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
               <table className="w-full min-w-[1050px] border-collapse text-left">
@@ -250,7 +281,7 @@ export function PrestarPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {materialesFiltrados.map((material) => (
+                  {paginaMateriales.visibles.map((material) => (
                     <tr key={material.id} className="border-borde border-t-2">
                       <td className="p-4 font-bold">{material.titulo}</td>
                       <td className="p-4">{material.autores.join(', ') || '—'}</td>
@@ -279,6 +310,12 @@ export function PrestarPage({
                 </tbody>
               </table>
             </div>
+            <Paginacion
+              pagina={paginaMateriales.pagina}
+              paginas={paginaMateriales.paginas}
+              onCambiar={paginaMateriales.setPagina}
+              etiqueta="Páginas de materiales"
+            />
             {materialesFiltrados.length === 0 && (
               <p role="status">
                 No hay materiales disponibles con ese filtro.{' '}
@@ -318,7 +355,7 @@ export function PrestarPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {personasFiltradas.map((persona) => (
+                  {paginaPersonas.visibles.map((persona) => (
                     <tr key={persona.id} className="border-borde border-t-2">
                       <td className="p-4 font-bold">{persona.nombreCompleto}</td>
                       <td className="p-4">{persona.dni}</td>
@@ -355,6 +392,12 @@ export function PrestarPage({
                 </tbody>
               </table>
             </div>
+            <Paginacion
+              pagina={paginaPersonas.pagina}
+              paginas={paginaPersonas.paginas}
+              onCambiar={paginaPersonas.setPagina}
+              etiqueta="Páginas de personas"
+            />
             {personasFiltradas.length === 0 && (
               <p role="status">
                 No se encontraron personas activas con ese dato.{' '}

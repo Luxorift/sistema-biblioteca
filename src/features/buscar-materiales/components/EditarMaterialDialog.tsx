@@ -92,6 +92,9 @@ export function EditarMaterialDialog({
     formState: { errors },
   } = formulario
   const { fields, append, remove } = useFieldArray({ control, name: 'autores' })
+  // Controlar el valor lo mantiene visible cuando las opciones llegan después.
+  const tipoMaterialId = useWatch({ control, name: 'tipoMaterialId' })
+  const categoriaId = useWatch({ control, name: 'categoriaId' })
   const cantidadCopias = useWatch({ control, name: 'cantidadCopias' })
   const ubicacionesNuevas = useWatch({ control, name: 'ubicacionesNuevas' })
   const cantidadNuevas = Math.max(
@@ -208,6 +211,7 @@ export function EditarMaterialDialog({
                 error={errors.tipoMaterialId?.message}
                 disabled={cargandoCatalogos}
                 {...register('tipoMaterialId', { setValueAs: (valor) => Number(valor) })}
+                value={tipoMaterialId || ''}
               >
                 <option value="">Elige una opción</option>
                 {(tipos.data ?? []).map((tipo) => (
@@ -231,6 +235,7 @@ export function EditarMaterialDialog({
                 {...register('categoriaId', {
                   setValueAs: (valor) => (valor ? Number(valor) : null),
                 })}
+                value={categoriaId ?? ''}
               >
                 <option value="">Sin área o categoría</option>
                 {(categorias.data ?? []).map((categoria) => (

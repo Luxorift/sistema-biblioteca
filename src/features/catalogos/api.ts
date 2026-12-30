@@ -1,10 +1,6 @@
 import { supabase } from '@/lib/supabase'
-import type {
-  OpcionCatalogo,
-  TipoCatalogo,
-  TipoCatalogoSimple,
-  Ubicacion,
-} from './types'
+import { traerTodo } from '@/lib/traerTodo'
+import type { OpcionCatalogo, TipoCatalogo, TipoCatalogoSimple, Ubicacion } from './types'
 
 // ─── Funciones existentes (compatibilidad) ──────────────────────────────────
 
@@ -57,30 +53,19 @@ export async function crearUbicacion(estante: string, nivel: number): Promise<Ub
   return data as Ubicacion
 }
 
-export async function obtenerEditoriales(): Promise<string[]> {
-  const { data, error } = await supabase
-    .from('editoriales')
-    .select('nombre')
-    .order('nombre')
-  if (error) throw error
-  return ((data ?? []) as { nombre: string }[]).map(({ nombre }) => nombre)
-}
-
 // ─── Administración completa de catálogos simples ───────────────────────────
 
 export async function obtenerCatalogoSimple(
   tabla: TipoCatalogoSimple,
 ): Promise<OpcionCatalogo[]> {
-  const { data, error } = await supabase
-    .from(tabla)
-    .select('id, nombre')
-    .order('nombre', { ascending: true })
-
-  if (error) {
-    throw new Error(`Error al obtener los registros de ${tabla}: ${error.message}`)
-  }
-
-  return (data ?? []) as OpcionCatalogo[]
+  return traerTodo<OpcionCatalogo>((desde, hasta) =>
+    supabase
+      .from(tabla)
+      .select('id, nombre', { count: 'exact' })
+      .order('nombre')
+      .order('id')
+      .range(desde, hasta),
+  )
 }
 
 export async function crearCatalogoSimple(

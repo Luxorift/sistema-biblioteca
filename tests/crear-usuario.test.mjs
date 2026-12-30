@@ -15,7 +15,12 @@ const javascript = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022 },
 }).outputText
 
-function handler({ perfilError = false, limpiezaError = false, rol = 'admin' } = {}) {
+function handler({
+  perfilError = false,
+  limpiezaError = false,
+  crearError = null,
+  rol = 'admin',
+} = {}) {
   let callback
   const llamadas = []
   const perfil = {
@@ -40,6 +45,7 @@ function handler({ perfilError = false, limpiezaError = false, rol = 'admin' } =
       admin: {
         createUser: async (input) => {
           llamadas.push(['crear', input])
+          if (crearError) return { data: { user: null }, error: crearError }
           return { data: { user: { id: 'nuevo' } }, error: null }
         },
         deleteUser: async (id) => {
@@ -106,4 +112,16 @@ test('JSON con tipos incorrectos devuelve 400 sin crear cuentas', async () => {
     assert.equal((await mock.enviar(body)).status, 400)
   }
   assert.equal(mock.llamadas.length, 0)
+})
+test('un correo repetido se explica en español', async () => {
+  for (const crearError of [
+    { code: 'email_exists', message: 'otro texto' },
+    { message: 'A user with this email address has already been registered' },
+  ]) {
+    const respuesta = await handler({ crearError }).enviar(input)
+    assert.equal(respuesta.ok, false)
+    const { error } = await respuesta.json()
+    assert.match(error, /correo/i)
+    assert.doesNotMatch(error, /registered|otro texto/)
+  }
 })

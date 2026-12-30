@@ -6,7 +6,7 @@ import {
   type CeldaExcel,
   type HojaExcel,
 } from './types'
-import { normalizarTexto } from './normalizacion'
+import { normalizarTexto } from '@/lib/texto'
 
 const aliasColumnas: Record<CampoExcel, string[]> = {
   titulo: [

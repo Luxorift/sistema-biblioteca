@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatearFecha } from '@/lib/fechas'
 import { Button } from '@/components/ui/Button'
 import type { PrestamoConfirmado } from '../types'
 
@@ -30,11 +31,11 @@ export function ResumenPrestamo({
         </div>
         <div>
           <dt className="font-bold">Fecha de préstamo</dt>
-          <dd>{prestamo.fechaPrestamo}</dd>
+          <dd>{formatearFecha(prestamo.fechaPrestamo)}</dd>
         </div>
         <div>
           <dt className="font-bold">Fecha límite</dt>
-          <dd>{prestamo.fechaLimite ?? 'Sin fecha límite'}</dd>
+          <dd>{formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}</dd>
         </div>
       </dl>
       <div className="flex flex-wrap gap-3">

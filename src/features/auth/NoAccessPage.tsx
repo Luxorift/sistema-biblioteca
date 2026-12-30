@@ -12,7 +12,11 @@ export function NoAccessPage() {
         Tu usuario existe, pero el administrador todavía no lo habilitó. Avísale y vuelve
         a entrar.
       </p>
-      <Button variante="secundario" onClick={salir} className="self-start">
+      <Button
+        variante="secundario"
+        onClick={() => void salir().catch(() => {})}
+        className="self-start"
+      >
         Salir
       </Button>
     </main>

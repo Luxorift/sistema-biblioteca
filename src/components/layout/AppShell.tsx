@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
 import { BotonTema } from '@/components/ui/BotonTema'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { useAuth } from '@/features/auth'
@@ -13,12 +14,18 @@ export function AppShell() {
   const ubicacion = useLocation()
   const contenidoRef = useEnfocarAlCambiar(ubicacion.pathname)
   const [confirmarSalida, setConfirmarSalida] = useState(false)
+  const [errorSalida, setErrorSalida] = useState(false)
 
   const primerNombre = perfil?.nombre ? perfil.nombre.split(' ')[0] : 'Bibliotecario'
 
   const ejecutarCerrarSesion = async () => {
-    setConfirmarSalida(false)
-    await salir()
+    setErrorSalida(false)
+    try {
+      await salir()
+      setConfirmarSalida(false)
+    } catch {
+      setErrorSalida(true)
+    }
   }
 
   return (
@@ -88,6 +95,11 @@ export function AppShell() {
         onCerrar={() => setConfirmarSalida(false)}
       >
         <div className="space-y-6">
+          {errorSalida && (
+            <Alert>
+              No se pudo cerrar la sesión. Revisa tu conexión e intenta de nuevo.
+            </Alert>
+          )}
           <div>
             <p className="text-tinta text-2xl font-bold">
               ¿Está seguro que desea cerrar sesión?

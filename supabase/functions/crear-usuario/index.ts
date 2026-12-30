@@ -169,7 +169,8 @@ serve(async (req: Request) => {
       })
 
     if (errorCrearAuth || !usuarioCreado.user) {
-      const mensaje = errorCrearAuth?.message?.includes('already registered')
+      const mensaje = errorCrearAuth?.code === 'email_exists' ||
+        /already.*registered/i.test(errorCrearAuth?.message ?? '')
         ? 'Ya existe un usuario con ese correo electrónico.'
         : errorCrearAuth?.message || 'Error al crear la cuenta en Supabase Auth.'
       return new Response(JSON.stringify({ error: mensaje }), {

@@ -9,7 +9,7 @@ export function mensajeErrorLogin(error: unknown): string {
     return 'Tu correo aún no está confirmado. Pide ayuda al administrador.'
   }
   if (texto.includes('failed to fetch') || texto.includes('network')) {
-    return 'No hay conexión a internet. Revisa tu conexión e intenta de nuevo.'
+    return 'No se pudo conectar con el sistema. Revisa tu internet; si funciona, espera unos minutos e intenta de nuevo.'
   }
   return 'No se pudo iniciar sesión. Intenta de nuevo en un momento.'
 }
