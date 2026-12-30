@@ -16,6 +16,24 @@ export async function cerrarSesion() {
   if (error) throw error
 }
 
+// Quien deja la sesión abierta no expone su cuenta: se comprueba la contraseña actual.
+export async function cambiarContrasena(correo: string, actual: string, nueva: string) {
+  await iniciarSesion(correo, actual)
+  await guardarContrasena(nueva)
+}
+
+export async function guardarContrasena(nueva: string) {
+  const { error } = await supabase.auth.updateUser({ password: nueva })
+  if (error) throw error
+}
+
+export async function pedirRecuperacion(correo: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(correo, {
+    redirectTo: `${window.location.origin}/nueva-contrasena`,
+  })
+  if (error) throw error
+}
+
 const ESPERA_MAXIMA_MS = 10_000
 
 // Devuelve null si el usuario existe en Supabase Auth pero aún no tiene fila en "perfiles".

@@ -1,6 +1,12 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
-import { LoginPage, RequireAuth } from '@/features/auth'
+import {
+  LoginPage,
+  MiCuentaPage,
+  NuevaContrasenaPage,
+  RecuperarContrasenaPage,
+  RequireAuth,
+} from '@/features/auth'
 import { HomePage } from '@/features/home'
 import { LoadingScreen } from '@/components/feedback/LoadingScreen'
 import { ErrorPage } from './ErrorPage'
@@ -9,6 +15,16 @@ import { NotFoundPage } from './NotFoundPage'
 // Mapa de toda la app. Cada ruta apunta a una página; las páginas viven en src/features/*.
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage />, errorElement: <ErrorPage /> },
+  {
+    path: '/recuperar',
+    element: <RecuperarContrasenaPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/nueva-contrasena',
+    element: <NuevaContrasenaPage />,
+    errorElement: <ErrorPage />,
+  },
   {
     // Todo lo de abajo exige sesión y perfil activo.
     element: <RequireAuth />,
@@ -19,6 +35,7 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'mi-cuenta', element: <MiCuentaPage /> },
 
           // Módulo unificado de Materiales y Libros (búsqueda y registro)
           {

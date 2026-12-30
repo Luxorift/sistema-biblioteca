@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { BookOpen } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { z } from 'zod'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -83,6 +83,12 @@ export function LoginPage() {
           >
             {isSubmitting ? 'Entrando…' : 'Entrar'}
           </Button>
+          <Link
+            to="/recuperar"
+            className="text-primario inline-flex min-h-12 items-center font-bold underline"
+          >
+            ¿Olvidaste tu contraseña?
+          </Link>
         </form>
       </main>
     </div>

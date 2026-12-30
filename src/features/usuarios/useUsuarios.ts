@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   actualizarUsuario,
+  cambiarContrasenaUsuario,
   cambiarEstadoUsuario,
   crearUsuario,
   obtenerUsuarios,
@@ -32,6 +33,13 @@ export function useActualizarUsuario() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] })
     },
+  })
+}
+
+export function useCambiarContrasenaUsuario() {
+  return useMutation({
+    mutationFn: ({ id, contrasena }: { id: string; contrasena: string }) =>
+      cambiarContrasenaUsuario(id, contrasena),
   })
 }
 

@@ -1,4 +1,4 @@
-import { BookOpen, LogOut } from 'lucide-react'
+import { BookOpen, CircleUserRound, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
@@ -61,9 +61,18 @@ export function AppShell() {
             </div>
           </div>
 
-          {/* Parte derecha: botón de tema y botón rojo de Cerrar Sesión */}
+          {/* Parte derecha: botón de tema, cuenta y botón rojo de Cerrar Sesión */}
           <div className="flex items-center gap-3">
             <BotonTema />
+
+            <Link
+              to="/mi-cuenta"
+              aria-label="Mi cuenta y contraseña"
+              className="border-borde text-tinta hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
+            >
+              <CircleUserRound aria-hidden size={20} />
+              <span className="hidden sm:inline">Mi cuenta</span>
+            </Link>
 
             <Button
               variante="peligro-suave"

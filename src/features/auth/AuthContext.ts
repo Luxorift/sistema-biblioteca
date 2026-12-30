@@ -11,6 +11,9 @@ export interface AuthContextValue {
   /** true si hay sesión pero no se pudo leer el perfil (sin conexión o base detenida). */
   errorConexion: boolean
   reintentar: () => void
+  /** true si se entró con el enlace del correo para elegir una contraseña nueva. */
+  recuperando: boolean
+  terminarRecuperacion: () => void
   salir: () => Promise<void>
 }
 
