@@ -1,10 +1,13 @@
 import { supabase } from '@/lib/supabase'
+import { traerTodo } from '@/lib/traerTodo'
 import type {
   ContextoImportacion,
   DatosExportacion,
   EquivalenciaAplicada,
   FilaImportable,
+  PersonaExcel,
   ResultadoImportacion,
+  ResultadoPersonas,
 } from './types'
 
 export async function obtenerContextoImportacion(): Promise<ContextoImportacion> {
@@ -48,4 +51,32 @@ export async function obtenerExportacion(
       'No se pudieron obtener los datos para exportar. Comprueba tu conexión y tus permisos.',
     )
   return data as DatosExportacion
+}
+
+export async function obtenerDnisRegistrados(): Promise<Set<string>> {
+  const filas = await traerTodo((desde, hasta) =>
+    supabase
+      .from('personas')
+      .select('dni', { count: 'exact' })
+      .order('id')
+      .range(desde, hasta),
+  )
+  return new Set((filas as { dni: string }[]).map(({ dni }) => dni))
+}
+
+export async function importarPersonas(
+  personas: PersonaExcel[],
+): Promise<ResultadoPersonas> {
+  const { data, error } = await supabase.rpc('importar_personas', {
+    p_filas: personas.map((persona) => ({
+      tipo: persona.tipo,
+      nombres: persona.nombres,
+      apellido_paterno: persona.apellidoPaterno,
+      apellido_materno: persona.apellidoMaterno,
+      dni: persona.dni,
+      correo: persona.correo,
+    })),
+  })
+  if (error) throw error
+  return data as ResultadoPersonas
 }

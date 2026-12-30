@@ -117,12 +117,20 @@ export function PersonasPage() {
           Volver al inicio
         </Link>
       </div>
-      <Link
-        to="/credenciales"
-        className="text-primario inline-flex min-h-12 items-center font-bold underline"
-      >
-        Imprimir credenciales de biblioteca
-      </Link>
+      <div className="flex flex-wrap gap-x-8">
+        <Link
+          to="/credenciales"
+          className="text-primario inline-flex min-h-12 items-center font-bold underline"
+        >
+          Imprimir credenciales de biblioteca
+        </Link>
+        <Link
+          to="/datos?tab=personas"
+          className="text-primario inline-flex min-h-12 items-center font-bold underline"
+        >
+          Registrar una lista desde Excel
+        </Link>
+      </div>
       {error && (
         <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
           <Alert>{error}</Alert>
