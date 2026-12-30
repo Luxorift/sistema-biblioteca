@@ -12,12 +12,13 @@ interface RequireAuthProps {
 
 // Protege un grupo de rutas: exige sesión, perfil activo y (opcionalmente) un rol.
 export function RequireAuth({ roles }: RequireAuthProps) {
-  const { session, perfil, cargando, errorConexion } = useAuth()
+  const { session, perfil, cargando, errorConexion, recuperando } = useAuth()
   const ubicacion = useLocation()
 
   if (cargando) return <LoadingScreen />
   if (!session)
     return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />
+  if (recuperando) return <Navigate to="/nueva-contrasena" replace />
   if (errorConexion) return <SinConexionPage />
   if (!perfil || !perfil.activo) return <NoAccessPage />
   if (roles && !roles.includes(perfil.rol)) return <Navigate to="/" replace />

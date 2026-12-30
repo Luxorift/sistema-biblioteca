@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
 import { useAuth } from '@/features/auth'
+import { CambiarContrasenaDialog } from './components/CambiarContrasenaDialog'
 import { CrearUsuarioDialog } from './components/CrearUsuarioDialog'
 import { EditarUsuarioDialog } from './components/EditarUsuarioDialog'
 import { TablaUsuarios } from './components/TablaUsuarios'
@@ -17,6 +18,7 @@ export function UsuariosPage() {
 
   const [modalCrearAbierto, setModalCrearAbierto] = useState(false)
   const [usuarioParaEditar, setUsuarioParaEditar] = useState<UsuarioSistema | null>(null)
+  const [usuarioContrasena, setUsuarioContrasena] = useState<UsuarioSistema | null>(null)
   const [mensajeExito, setMensajeExito] = useState<string | null>(null)
 
   const manejarExitoCreacion = (nuevo: UsuarioSistema) => {
@@ -42,7 +44,7 @@ export function UsuariosPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/"
-            className="border-borde inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all hover:bg-papel active:scale-[0.98]"
+            className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
           >
             <ArrowLeft aria-hidden size={20} />
             Volver al inicio
@@ -55,7 +57,7 @@ export function UsuariosPage() {
       </div>
 
       {mensajeExito && (
-        <div className="rounded-xl border-2 border-green-500 bg-green-50 p-4 text-green-900 font-bold text-lg">
+        <div className="rounded-xl border-2 border-green-500 bg-green-50 p-4 text-lg font-bold text-green-900">
           {mensajeExito}
         </div>
       )}
@@ -74,7 +76,7 @@ export function UsuariosPage() {
           subtexto="Obteniendo las cuentas registradas en el sistema bibliotecario."
         />
       ) : usuarios.length === 0 ? (
-        <section className="border-borde rounded-2xl border-2 bg-white p-8 text-center space-y-3">
+        <section className="border-borde space-y-3 rounded-2xl border-2 bg-white p-8 text-center">
           <p className="text-2xl font-bold">No hay usuarios registrados</p>
           <p className="text-tinta-suave text-lg">
             Aún no se han configurado cuentas de acceso en el sistema.
@@ -89,6 +91,7 @@ export function UsuariosPage() {
           usuarios={usuarios}
           idUsuarioActual={perfil?.id}
           onEditar={(u) => setUsuarioParaEditar(u)}
+          onCambiarContrasena={setUsuarioContrasena}
         />
       )}
 
@@ -105,6 +108,17 @@ export function UsuariosPage() {
         onCerrar={() => setUsuarioParaEditar(null)}
         onExito={manejarExitoEdicion}
         esUsuarioActual={usuarioParaEditar?.id === perfil?.id}
+      />
+
+      <CambiarContrasenaDialog
+        usuario={usuarioContrasena}
+        onCerrar={() => setUsuarioContrasena(null)}
+        onExito={(usuario) => {
+          setMensajeExito(
+            `La contraseña de "${usuario.nombre}" se cambió. Entrégasela en persona.`,
+          )
+          setTimeout(() => setMensajeExito(null), 6000)
+        }}
       />
     </div>
   )

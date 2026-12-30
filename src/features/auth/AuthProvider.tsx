@@ -10,6 +10,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<Session | null>(null)
   const [verificandoSesion, setVerificandoSesion] = useState(true)
+  const [recuperando, setRecuperando] = useState(false)
 
   useEffect(() => {
     // Sesión guardada de visitas anteriores (el navegador la conserva).
@@ -20,8 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setVerificandoSesion(false))
 
     // Se dispara al iniciar o cerrar sesión. Aquí solo se guarda el estado.
-    const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, nuevaSesion) => {
       setSession(nuevaSesion)
+      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true)
+      if (evento === 'SIGNED_OUT') setRecuperando(false)
     })
     return () => data.subscription.unsubscribe()
   }, [])
@@ -46,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cargando: verificandoSesion || consultaPerfil.isLoading,
       errorConexion,
       reintentar: () => void refetch(),
+      recuperando,
+      terminarRecuperacion: () => setRecuperando(false),
       salir: async () => {
         await cerrarSesion()
         queryClient.clear() // no dejar datos del usuario anterior en memoria
@@ -57,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       consultaPerfil.isLoading,
       errorConexion,
       refetch,
+      recuperando,
       verificandoSesion,
       queryClient,
     ],

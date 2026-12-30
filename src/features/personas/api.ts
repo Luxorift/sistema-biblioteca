@@ -127,6 +127,18 @@ export class ErrorPersonaConPrestamosActivos extends Error {
   }
 }
 
+export class ErrorDniRepetido extends Error {}
+export class ErrorPersonaConHistorial extends Error {}
+
+const DUPLICADO = '23505'
+const EN_USO = '23503'
+
+export async function eliminarPersona(personaId: number): Promise<void> {
+  const { error } = await supabase.from('personas').delete().eq('id', personaId)
+  if (error?.code === EN_USO) throw new ErrorPersonaConHistorial()
+  if (error) throw error
+}
+
 export async function actualizarPersona(
   personaId: number,
   datos: DatosActualizarPersona,
@@ -144,7 +156,6 @@ export async function actualizarPersona(
     }
   }
 
-  // Notar que el DNI no se incluye en el update para no permitir modificar el identificador sensible
   const { data, error } = await supabase
     .from('personas')
     .update({
@@ -152,6 +163,7 @@ export async function actualizarPersona(
       nombres: datos.nombres.trim(),
       apellido_paterno: datos.apellidoPaterno.trim(),
       apellido_materno: datos.apellidoMaterno.trim() || null,
+      dni: datos.dni.trim(),
       correo: datos.correo.trim() || null,
       activo: datos.activo,
     })
@@ -160,6 +172,7 @@ export async function actualizarPersona(
       'id, codigo, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni, correo, activo',
     )
     .single()
+  if (error?.code === DUPLICADO) throw new ErrorDniRepetido()
   if (error) throw error
 
   const [tipoConsulta, prestamosConsulta] = await Promise.all([

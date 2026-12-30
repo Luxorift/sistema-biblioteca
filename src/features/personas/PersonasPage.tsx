@@ -50,7 +50,7 @@ export function PersonasPage() {
   const [nombreTipo, setNombreTipo] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [personaEditar, setPersonaEditar] = useState<Persona | null>(null)
-  const [exitoEdicion, setExitoEdicion] = useState(false)
+  const [exitoEdicion, setExitoEdicion] = useState<string | null>(null)
   const [pagina, setPagina] = useState(0)
   const personas = usePersonas({
     buscar,
@@ -117,23 +117,26 @@ export function PersonasPage() {
           Volver al inicio
         </Link>
       </div>
-      <Link
-        to="/credenciales"
-        className="text-primario inline-flex min-h-12 items-center font-bold underline"
-      >
-        Imprimir credenciales de biblioteca
-      </Link>
+      <div className="flex flex-wrap gap-x-8">
+        <Link
+          to="/credenciales"
+          className="text-primario inline-flex min-h-12 items-center font-bold underline"
+        >
+          Imprimir credenciales de biblioteca
+        </Link>
+        <Link
+          to="/datos?tab=personas"
+          className="text-primario inline-flex min-h-12 items-center font-bold underline"
+        >
+          Registrar una lista desde Excel
+        </Link>
+      </div>
       {error && (
         <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
           <Alert>{error}</Alert>
         </section>
       )}
-      {exitoEdicion && (
-        <Alert variante="exito">
-          Los datos de la persona se guardaron correctamente. Revisa la tabla si hace
-          falta.
-        </Alert>
-      )}
+      {exitoEdicion && <Alert variante="exito">{exitoEdicion}</Alert>}
       <section className="border-borde space-y-5 rounded-2xl border-2 bg-white p-5">
         <h2 className="text-2xl font-bold">Registrar persona</h2>
         <FormularioPersona
@@ -246,7 +249,7 @@ export function PersonasPage() {
             <TablaPersonas
               personas={filtradas}
               onEditar={(persona) => {
-                setExitoEdicion(false)
+                setExitoEdicion(null)
                 setPersonaEditar(persona)
               }}
             />
@@ -329,7 +332,13 @@ export function PersonasPage() {
         onCerrar={() => setPersonaEditar(null)}
         onGuardado={() => {
           setPagina(0)
-          setExitoEdicion(true)
+          setExitoEdicion('Los datos de la persona se guardaron correctamente.')
+          irAlPaso(resultadosRef)
+        }}
+        onEliminada={() => {
+          setPagina(0)
+          setPersonaRegistrada(null)
+          setExitoEdicion('La persona se eliminó.')
           irAlPaso(resultadosRef)
         }}
       />

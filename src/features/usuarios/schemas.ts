@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { LARGO_MINIMO_CONTRASENA } from '@/features/auth'
 
 export const esquemaCrearUsuario = z.object({
   nombre: z
@@ -12,7 +13,10 @@ export const esquemaCrearUsuario = z.object({
     .email('Ingresa un correo electrónico válido (ejemplo: usuario@colegio.edu.pe).'),
   password: z
     .string()
-    .min(6, 'La contraseña debe tener al menos 6 caracteres.'),
+    .min(
+      LARGO_MINIMO_CONTRASENA,
+      `La contraseña debe tener al menos ${LARGO_MINIMO_CONTRASENA} caracteres.`,
+    ),
   rol: z.enum(['admin', 'bibliotecario'], {
     error: 'Debes seleccionar un rol para el usuario.',
   }),

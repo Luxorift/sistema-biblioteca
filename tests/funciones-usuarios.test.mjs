@@ -4,18 +4,25 @@ import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import ts from 'typescript'
 
-// Ejecutar el handler real sin red ni claves de Supabase.
-const source = (
-  await readFile(
-    new URL('../supabase/functions/crear-usuario/index.ts', import.meta.url),
-    'utf8',
-  )
-).replace(/^import .*\r?\n/gm, '')
-const javascript = ts.transpileModule(source, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022 },
-}).outputText
+// Ejecutar los handlers reales sin red ni claves de Supabase.
+const leer = async (ruta) =>
+  (await readFile(new URL(`../supabase/functions/${ruta}`, import.meta.url), 'utf8'))
+    .replace(/^import [^;]*? from .*\r?\n/gm, '')
+    .replace(/^export /gm, '')
+const compartido = await leer('_shared/administrador.ts')
+const compilar = async (nombre) =>
+  ts.transpileModule(`${compartido}\n${await leer(`${nombre}/index.ts`)}`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  }).outputText
+const funciones = {
+  'crear-usuario': await compilar('crear-usuario'),
+  'cambiar-contrasena': await compilar('cambiar-contrasena'),
+}
 
 function handler({
+  funcion = 'crear-usuario',
+  activo = true,
+  cambiarError = null,
   perfilError = false,
   limpiezaError = false,
   crearError = null,
@@ -26,7 +33,7 @@ function handler({
   const perfil = {
     select: () => perfil,
     eq: () => perfil,
-    single: async () => ({ data: { rol, activo: true }, error: null }),
+    single: async () => ({ data: { rol, activo }, error: null }),
   }
   const escritura = {
     upsert: () => escritura,
@@ -48,6 +55,10 @@ function handler({
           if (crearError) return { data: { user: null }, error: crearError }
           return { data: { user: { id: 'nuevo' } }, error: null }
         },
+        updateUserById: async (id, cambios) => {
+          llamadas.push(['cambiar', id, cambios])
+          return { error: cambiarError }
+        },
         deleteUser: async (id) => {
           llamadas.push(['eliminar', id])
           return { error: limpiezaError ? { message: 'Error simulado' } : null }
@@ -56,7 +67,7 @@ function handler({
     },
     from: () => escritura,
   }
-  vm.runInNewContext(javascript, {
+  vm.runInNewContext(funciones[funcion], {
     serve: (fn) => {
       callback = fn
     },
@@ -124,4 +135,36 @@ test('un correo repetido se explica en español', async () => {
     assert.match(error, /correo/i)
     assert.doesNotMatch(error, /registered|otro texto/)
   }
+})
+
+test('un administrador asigna una contraseña nueva sin alterarla', async () => {
+  const mock = handler({ funcion: 'cambiar-contrasena' })
+  const respuesta = await mock.enviar({ usuarioId: 'ana', password: ' clave nueva ' })
+  assert.equal(respuesta.status, 200)
+  assert.equal(mock.llamadas.length, 1)
+  assert.equal(mock.llamadas[0][1], 'ana')
+  assert.equal(mock.llamadas[0][2].password, ' clave nueva ')
+})
+test('solo un administrador activo cambia contraseñas, y con datos válidos', async () => {
+  const datos = { usuarioId: 'ana', password: 'clave nueva' }
+  for (const opciones of [{ rol: 'bibliotecario' }, { activo: false }]) {
+    const mock = handler({ funcion: 'cambiar-contrasena', ...opciones })
+    assert.equal((await mock.enviar(datos)).status, 403)
+    assert.equal(mock.llamadas.length, 0)
+  }
+  const mock = handler({ funcion: 'cambiar-contrasena' })
+  for (const cuerpo of [
+    null,
+    { ...datos, password: '123' },
+    { password: datos.password },
+  ])
+    assert.equal((await mock.enviar(cuerpo)).status, 400)
+  assert.equal(mock.llamadas.length, 0)
+})
+test('si Supabase rechaza la contraseña, no se muestra su texto técnico', async () => {
+  const cambiarError = { code: 'otro', message: 'Database error' }
+  const mock = handler({ funcion: 'cambiar-contrasena', cambiarError })
+  const respuesta = await mock.enviar({ usuarioId: 'ana', password: 'clave nueva' })
+  assert.equal(respuesta.status, 400)
+  assert.doesNotMatch((await respuesta.json()).error, /Database/)
 })

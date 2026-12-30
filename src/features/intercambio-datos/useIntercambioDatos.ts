@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { importarInventario, obtenerContextoImportacion } from './api'
+import {
+  importarInventario,
+  importarPersonas,
+  obtenerContextoImportacion,
+  obtenerDnisRegistrados,
+} from './api'
 
 export function useContextoImportacion() {
   return useQuery({
@@ -18,5 +23,23 @@ export function useImportarInventario() {
           (clave) => cliente.invalidateQueries({ queryKey: [clave] }),
         ),
       ),
+  })
+}
+export function useDnisRegistrados() {
+  return useQuery({
+    queryKey: ['personas', 'dnis'],
+    queryFn: obtenerDnisRegistrados,
+    staleTime: 0,
+  })
+}
+export function useImportarPersonas() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: importarPersonas,
+    onSuccess: () =>
+      Promise.all([
+        cliente.invalidateQueries({ queryKey: ['personas'] }),
+        cliente.invalidateQueries({ queryKey: ['catalogos', 'tipos-persona'] }),
+      ]),
   })
 }

@@ -29,6 +29,13 @@ const migracionExcel = await readFile(
   ),
   'utf8',
 )
+const migracionMejoras = await readFile(
+  new URL(
+    '../supabase/migrations/20261230000000_mejoras_bibliotecario.sql',
+    import.meta.url,
+  ),
+  'utf8',
+)
 before(async () => {
   await db.exec(`
     create schema auth; create schema extensions;
@@ -62,6 +69,7 @@ before(async () => {
   )
   await db.exec(migracionUbicaciones)
   await db.exec(migracionExcel)
+  await db.exec(migracionMejoras)
   assert.equal(
     (await db.query('select ubicacion_id from ejemplares')).rows[0].ubicacion_id,
     null,
@@ -73,6 +81,7 @@ before(async () => {
 beforeEach(async () => {
   await db.exec(`reset role;
     truncate public.importaciones_excel cascade;
+    update public.ajustes_prestamo set maximo_por_persona=null, bloquear_atrasados=false;
     truncate public.prestamos, public.ejemplares, public.material_autores, public.materiales,
       public.autores, public.editoriales, public.personas, public.tipos_persona,
       public.tipos_material, public.ubicaciones restart identity cascade;
@@ -403,6 +412,7 @@ test('la migración se puede volver a aplicar', async () => {
   await db.exec(migration)
   await db.exec(migracionUbicaciones)
   await db.exec(migracionExcel)
+  await db.exec(migracionMejoras)
 })
 
 test('los días y atrasos usan el calendario de Lima', () => {
@@ -597,4 +607,167 @@ test('rechaza metadatos incompatibles de filas destinadas a una misma ficha nuev
   )
   assert.equal((await db.query('select count(*)::int as n from materiales')).rows[0].n, 1)
   assert.equal((await db.query('select count(*)::int as n from ejemplares')).rows[0].n, 2)
+})
+
+const fila = async (sql, parametros) => (await db.query(sql, parametros)).rows[0]
+const estadoCopia = async (id = 1) =>
+  (await fila('select estado from ejemplares where id=$1', [id])).estado
+
+test('renovar solo admite una fecha posterior a la actual y un préstamo abierto', async () => {
+  await prestar()
+  const renovar = (dias) =>
+    db.query(
+      `select renovar_prestamo(1,(now() at time zone 'America/Lima')::date + $1::int)`,
+      [dias],
+    )
+  await assert.rejects(renovar(-1), /nueva fecha límite/)
+  await renovar(7)
+  await assert.rejects(renovar(7), /nueva fecha límite/)
+  await renovar(14)
+  assert.equal(
+    (
+      await fila(
+        `select fecha_limite - (now() at time zone 'America/Lima')::date as dias from prestamos`,
+      )
+    ).dias,
+    14,
+  )
+  await db.query(`select devolver_prestamo(1,(now() at time zone 'America/Lima')::date)`)
+  await assert.rejects(renovar(30), /ya fue devuelto/)
+})
+
+test('anular libera la copia, conserva el registro y no se puede deshacer', async () => {
+  await prestar()
+  await assert.rejects(db.query(`select anular_prestamo(1,'  ')`), /motivo/)
+  await db.query(`select anular_prestamo(1,'Persona equivocada')`)
+  assert.equal(await estadoCopia(), 'disponible')
+  const anulado = await fila('select * from prestamos')
+  assert.equal(anulado.anulado_por, admin)
+  assert.equal(anulado.motivo_anulacion, 'Persona equivocada')
+  await assert.rejects(db.query(`select anular_prestamo(1,'Otra vez')`), /ya fue anulado/)
+  await assert.rejects(
+    db.query(
+      'update prestamos set anulado_en=null,anulado_por=null,motivo_anulacion=null',
+    ),
+    /no se puede modificar/,
+  )
+  await assert.rejects(db.query('delete from prestamos'), /no se pueden eliminar/)
+  const { r } = await fila('select exportar_biblioteca_excel(false) as r')
+  assert.equal(r.prestamos[0].estado, 'Anulado')
+  assert.equal(r.prestamos[0].motivo_anulacion, 'Persona equivocada')
+})
+
+test('anular lo ya devuelto no toca un préstamo posterior de la misma copia', async () => {
+  await prestar()
+  await db.query(`select devolver_prestamo(1,(now() at time zone 'America/Lima')::date)`)
+  await prestar()
+  await assert.rejects(
+    db.query(
+      `update prestamos set anulado_en=now(),motivo_anulacion='x',fecha_limite='2099-01-01' where id=1`,
+    ),
+    /no se puede modificar/,
+  )
+  await db.query(`select anular_prestamo(1,'Registro repetido')`)
+  assert.equal(await estadoCopia(), 'prestado')
+})
+
+test('el máximo por persona cuenta también las copias del mismo préstamo', async () => {
+  await db.query('update ajustes_prestamo set maximo_por_persona=1')
+  await assert.rejects(
+    db.query('insert into prestamos(ejemplar_id,persona_id) values(1,1),(2,1)'),
+    (error) => error.code === 'BL001' && /1 material en préstamo/.test(error.message),
+  )
+  assert.equal(await estadoCopia(), 'disponible')
+  await prestar(1)
+  await assert.rejects(prestar(2), { code: 'BL001' })
+  await db.query('update ajustes_prestamo set maximo_por_persona=null')
+  await prestar(2)
+})
+
+test('el bloqueo por atraso solo actúa si está activado', async () => {
+  await db.query(
+    `insert into prestamos(ejemplar_id,persona_id,fecha_prestamo,fecha_limite)
+     values(1,1,now() - interval '10 days',(now() - interval '5 days')::date)`,
+  )
+  await db.query('update ajustes_prestamo set bloquear_atrasados=true')
+  await assert.rejects(prestar(2), { code: 'BL001' })
+  await db.query('update ajustes_prestamo set bloquear_atrasados=false')
+  await prestar(2)
+})
+
+test('un bibliotecario lee las reglas de préstamo pero no las cambia', async () => {
+  await db.exec(
+    `reset role; update perfiles set rol='bibliotecario'; set role authenticated;`,
+  )
+  try {
+    assert.equal(
+      (await db.query('update ajustes_prestamo set maximo_por_persona=3 returning id'))
+        .rows.length,
+      0,
+    )
+    assert.equal((await fila('select * from ajustes_prestamo')).maximo_por_persona, null)
+  } finally {
+    await db.exec(`reset role; update perfiles set rol='admin'; set role authenticated;`)
+  }
+})
+
+test('eliminar un material borra sus copias, salvo que tenga historial', async () => {
+  await db.query(`select eliminar_material(1)`)
+  assert.equal((await fila('select count(*)::int n from ejemplares')).n, 0)
+  assert.equal((await fila('select count(*)::int n from materiales')).n, 0)
+  await db.query(
+    `insert into materiales(titulo,tipo_material_id) values('Con historial',1)`,
+  )
+  await db.query('insert into ejemplares(material_id,ubicacion_id) values(2,1)')
+  await prestar(3)
+  await db.query(`select anular_prestamo(1,'Error')`)
+  await assert.rejects(db.query('select eliminar_material(2)'), /material_con_historial/)
+  assert.equal((await fila('select count(*)::int n from ejemplares')).n, 1)
+})
+
+test('una persona se elimina solo si nunca tuvo préstamos; su DNI se puede corregir', async () => {
+  await db.query(`update personas set dni='11112222' where id=1`)
+  assert.equal((await fila('select codigo from personas')).codigo, 'PER-000001')
+  await prestar()
+  await assert.rejects(db.query('delete from personas where id=1'), { code: '23503' })
+  await db.query(
+    `insert into personas(tipo_persona_id,nombres,apellido_paterno,dni) values(1,'Sin','Uso','33334444')`,
+  )
+  await assert.rejects(db.query(`update personas set dni='11112222' where id=2`), {
+    code: '23505',
+  })
+  await db.query('delete from personas where id=2')
+})
+
+test('importar personas crea tipos, omite DNI registrados y guarda todo o nada', async () => {
+  const persona = (dni, cambios = {}) => ({
+    tipo: 'estudiante ',
+    nombres: 'Luis',
+    apellido_paterno: 'Soto',
+    apellido_materno: '',
+    dni,
+    correo: '',
+    ...cambios,
+  })
+  const importar = async (filas) =>
+    (await fila('select importar_personas($1::jsonb) as r', [JSON.stringify(filas)])).r
+  const lista = [
+    persona('12345678'),
+    persona('00000001'),
+    persona('00000002', { tipo: 'Docente' }),
+    persona('00000003', { tipo: 'DOCENTE' }),
+  ]
+  assert.deepEqual(await importar(lista), { creadas: 3, omitidas: 1 })
+  assert.deepEqual(await importar(lista), { creadas: 0, omitidas: 4 })
+  assert.equal((await fila('select count(*)::int n from tipos_persona')).n, 2)
+  assert.equal(
+    (await fila(`select nombres from personas where dni='12345678'`)).nombres,
+    'Ana',
+  )
+  await assert.rejects(importar([persona('00000009'), persona('12')]))
+  await assert.rejects(importar([persona('00000009'), persona('00000010', { tipo: '' })]))
+  assert.equal(
+    (await fila(`select count(*)::int n from personas where dni='00000009'`)).n,
+    0,
+  )
 })

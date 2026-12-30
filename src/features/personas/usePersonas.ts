@@ -4,6 +4,7 @@ import {
   consultarCredencial,
   crearPersona,
   crearTipoPersona,
+  eliminarPersona,
   obtenerPersonas,
   obtenerTiposPersona,
 } from './api'
@@ -50,6 +51,13 @@ export function useActualizarPersona() {
       void cliente.invalidateQueries({ queryKey: ['prestamos'] })
       void cliente.invalidateQueries({ queryKey: ['ejemplares'] })
     },
+  })
+}
+export function useEliminarPersona() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: eliminarPersona,
+    onSuccess: () => cliente.invalidateQueries({ queryKey: ['personas'] }),
   })
 }
 export function useCrearTipoPersona() {

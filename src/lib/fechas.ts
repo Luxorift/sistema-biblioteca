@@ -19,6 +19,12 @@ export function diasEntreFechas(desde: string, hasta: string): number {
   )
 }
 
+export function sumarDias(fecha: string, dias: number): string {
+  return new Date(Date.parse(`${fecha}T00:00:00Z`) + dias * 86_400_000)
+    .toISOString()
+    .slice(0, 10)
+}
+
 export function instantePrestamo(fecha: string): string {
   return `${fecha}T12:00:00-05:00`
 }

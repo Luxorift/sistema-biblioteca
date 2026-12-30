@@ -12,6 +12,7 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { Dialog } from '@/components/ui/Dialog'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { TextField } from '@/components/ui/TextField'
+import { RenovarPrestamoDialog } from './components/RenovarPrestamoDialog'
 import { ResumenDevolucion } from './components/ResumenDevolucion'
 import type { DevolucionConfirmada, PrestamoPendiente } from './types'
 import { usePrestamosPendientes, useRegistrarDevolucion } from './useDevoluciones'
@@ -33,6 +34,8 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [seleccionado, setSeleccionado] = useState<PrestamoPendiente | null>(null)
+  const [porRenovar, setPorRenovar] = useState<PrestamoPendiente | null>(null)
+  const [renovado, setRenovado] = useState<string | null>(null)
   const [fecha, setFecha] = useState(hoy)
   const [error, setError] = useState<string | null>(null)
   const [resumen, setResumen] = useState<DevolucionConfirmada | null>(null)
@@ -53,6 +56,7 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
   const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
   const confirmar = (prestamo: PrestamoPendiente) => {
     setSeleccionado(prestamo)
+    setRenovado(null)
     setFecha(hoy)
     setError(null)
   }
@@ -127,6 +131,11 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
       {error && (
         <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
           <Alert>{error}</Alert>
+        </section>
+      )}
+      {renovado && (
+        <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
+          <Alert variante="exito">{renovado}</Alert>
         </section>
       )}
       {prestamos.isLoading && (
@@ -217,9 +226,24 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
                         )}
                       </td>
                       <td className="p-4">
-                        <Button variante="secundario" onClick={() => confirmar(prestamo)}>
-                          Registrar devolución
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variante="secundario"
+                            onClick={() => confirmar(prestamo)}
+                          >
+                            Registrar devolución
+                          </Button>
+                          <Button
+                            variante="secundario"
+                            onClick={() => {
+                              setError(null)
+                              setRenovado(null)
+                              setPorRenovar(prestamo)
+                            }}
+                          >
+                            Renovar
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -239,6 +263,19 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
             etiqueta="Páginas de préstamos pendientes"
           />
         </>
+      )}
+      {porRenovar && (
+        <RenovarPrestamoDialog
+          prestamo={porRenovar}
+          onCerrar={() => setPorRenovar(null)}
+          onRenovado={(fechaLimite) => {
+            setRenovado(
+              `Préstamo renovado: ${porRenovar.persona} debe devolver "${porRenovar.titulo}" hasta el ${formatearFecha(fechaLimite)}.`,
+            )
+            setPorRenovar(null)
+            irAlPaso(mensajesRef)
+          }}
+        />
       )}
       <Dialog
         abierto={Boolean(seleccionado)}

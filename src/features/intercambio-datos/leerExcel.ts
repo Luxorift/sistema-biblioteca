@@ -25,7 +25,7 @@ const aliasColumnas: Record<CampoExcel, string[]> = {
   categoria: ['categoria', 'area', 'area o categoria'],
 }
 
-function valorCelda(valor: ExcelJS.CellValue): CeldaExcel {
+export function valorCelda(valor: ExcelJS.CellValue): CeldaExcel {
   if (valor === null || valor === undefined) return null
   if (
     typeof valor === 'string' ||
@@ -44,10 +44,10 @@ function valorCelda(valor: ExcelJS.CellValue): CeldaExcel {
   return '[Celda con error]'
 }
 
-export async function leerArchivoInventario(
+export async function abrirLibro(
   buffer: ArrayBuffer,
   nombre: string,
-): Promise<ArchivoInventario> {
+): Promise<ExcelJS.Workbook> {
   if (!nombre.toLowerCase().endsWith('.xlsx'))
     throw new Error('Selecciona un archivo Excel .xlsx.')
   if (buffer.byteLength > 10 * 1024 * 1024)
@@ -61,6 +61,14 @@ export async function leerArchivoInventario(
       'No se pudo leer el Excel. Comprueba que no esté dañado o protegido por contraseña.',
     )
   }
+  return libro
+}
+
+export async function leerArchivoInventario(
+  buffer: ArrayBuffer,
+  nombre: string,
+): Promise<ArchivoInventario> {
+  const libro = await abrirLibro(buffer, nombre)
   const hojas: HojaExcel[] = []
   let totalCeldas = 0
   for (const hoja of libro.worksheets) {

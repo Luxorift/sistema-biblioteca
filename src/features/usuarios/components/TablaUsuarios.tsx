@@ -1,4 +1,4 @@
-import { Edit2, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { Edit2, KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -9,6 +9,7 @@ interface Props {
   usuarios: UsuarioSistema[]
   idUsuarioActual?: string
   onEditar: (usuario: UsuarioSistema) => void
+  onCambiarContrasena: (usuario: UsuarioSistema) => void
 }
 
 function formatearFecha(iso: string): string {
@@ -24,7 +25,12 @@ function formatearFecha(iso: string): string {
   }
 }
 
-export function TablaUsuarios({ usuarios, idUsuarioActual, onEditar }: Props) {
+export function TablaUsuarios({
+  usuarios,
+  idUsuarioActual,
+  onEditar,
+  onCambiarContrasena,
+}: Props) {
   const cambiarEstadoMutation = useCambiarEstadoUsuario()
   const [usuarioConfirmar, setUsuarioConfirmar] = useState<UsuarioSistema | null>(null)
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
@@ -62,16 +68,16 @@ export function TablaUsuarios({ usuarios, idUsuarioActual, onEditar }: Props) {
               return (
                 <tr key={usuario.id} className="border-borde border-t-2">
                   <td className="p-4">
-                    <p className="font-bold text-lg">{usuario.nombre}</p>
+                    <p className="text-lg font-bold">{usuario.nombre}</p>
                     {esActual && (
-                      <span className="inline-block text-sm font-semibold text-primario">
+                      <span className="text-primario inline-block text-sm font-semibold">
                         (Tu cuenta actual)
                       </span>
                     )}
                   </td>
                   <td className="p-4">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold border-2 ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-bold ${
                         usuario.rol === 'admin'
                           ? 'border-lomo-morado text-lomo-morado bg-purple-50'
                           : 'border-lomo-azul text-lomo-azul bg-blue-50'
@@ -87,16 +93,16 @@ export function TablaUsuarios({ usuarios, idUsuarioActual, onEditar }: Props) {
                   </td>
                   <td className="p-4">
                     <span
-                      className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-bold border-2 ${
+                      className={`inline-flex items-center rounded-full border-2 px-3 py-1 text-sm font-bold ${
                         usuario.activo
-                          ? 'border-green-500 text-green-900 bg-green-50'
+                          ? 'border-green-500 bg-green-50 text-green-900'
                           : 'border-peligro text-peligro bg-red-50'
                       }`}
                     >
                       {usuario.activo ? 'Activa' : 'Inactiva'}
                     </span>
                   </td>
-                  <td className="p-4 text-tinta-suave">
+                  <td className="text-tinta-suave p-4">
                     {formatearFecha(usuario.created_at)}
                   </td>
                   <td className="p-4">
@@ -109,6 +115,16 @@ export function TablaUsuarios({ usuarios, idUsuarioActual, onEditar }: Props) {
                         <Edit2 aria-hidden size={18} />
                         Editar
                       </Button>
+                      {!esActual && (
+                        <Button
+                          variante="secundario"
+                          onClick={() => onCambiarContrasena(usuario)}
+                          aria-label={`Cambiar la contraseña de ${usuario.nombre}`}
+                        >
+                          <KeyRound aria-hidden size={18} />
+                          Contraseña
+                        </Button>
+                      )}
                       {!esActual && (
                         <Button
                           variante={usuario.activo ? 'peligro' : 'secundario'}
@@ -139,19 +155,20 @@ export function TablaUsuarios({ usuarios, idUsuarioActual, onEditar }: Props) {
       >
         {usuarioConfirmar && (
           <div className="space-y-5">
-            {errorAccion && (
-              <p className="text-peligro font-bold">{errorAccion}</p>
-            )}
+            {errorAccion && <p className="text-peligro font-bold">{errorAccion}</p>}
             <p className="text-lg">
               {usuarioConfirmar.activo ? (
                 <>
                   ¿Estás seguro de que deseas desactivar la cuenta de{' '}
-                  <strong className="text-tinta">{usuarioConfirmar.nombre}</strong>? El usuario ya no podrá iniciar sesión en la biblioteca hasta que sea reactivado.
+                  <strong className="text-tinta">{usuarioConfirmar.nombre}</strong>? El
+                  usuario ya no podrá iniciar sesión en la biblioteca hasta que sea
+                  reactivado.
                 </>
               ) : (
                 <>
                   ¿Deseas reactivar la cuenta de{' '}
-                  <strong className="text-tinta">{usuarioConfirmar.nombre}</strong>? Podrá volver a acceder al sistema.
+                  <strong className="text-tinta">{usuarioConfirmar.nombre}</strong>? Podrá
+                  volver a acceder al sistema.
                 </>
               )}
             </p>
@@ -175,8 +192,8 @@ export function TablaUsuarios({ usuarios, idUsuarioActual, onEditar }: Props) {
                 {cambiarEstadoMutation.isPending
                   ? 'Guardando…'
                   : usuarioConfirmar.activo
-                  ? 'Sí, desactivar cuenta'
-                  : 'Sí, activar cuenta'}
+                    ? 'Sí, desactivar cuenta'
+                    : 'Sí, activar cuenta'}
               </Button>
             </div>
           </div>

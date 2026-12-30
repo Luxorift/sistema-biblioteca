@@ -45,6 +45,9 @@ const ubicaciones = [
 vi.mock('@/features/buscar-materiales/useActualizarMaterial', () => ({
   useActualizarMaterial: () => ({ mutateAsync: guardarEdicion, isPending: false }),
 }))
+vi.mock('@/features/buscar-materiales/useEliminarMaterial', () => ({
+  useEliminarMaterial: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}))
 vi.mock('@/features/catalogos', () => ({
   useCatalogo: () => ({ data: [{ id: 1, nombre: 'Libro' }], isLoading: false }),
   useEditoriales: () => ({ data: [], isLoading: false }),
@@ -159,6 +162,7 @@ it('editar material exige ubicaciones solo para las copias nuevas y las envía a
         abierto
         onCerrar={vi.fn()}
         onGuardado={vi.fn()}
+        onEliminado={vi.fn()}
         material={{
           id: 1,
           titulo: 'Libro de prueba',

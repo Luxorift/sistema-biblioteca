@@ -44,6 +44,8 @@ export interface PrestamoConfirmado {
 // Histórico de préstamos
 export interface PrestamoHistorico {
   id: number
+  materialId: number
+  personaId: number
   codigo: string
   titulo: string
   persona: string
@@ -54,4 +56,14 @@ export interface PrestamoHistorico {
   fechaDevolucion: string | null
   estaAtrasado: boolean
   diasAtraso: number
+  /** Un préstamo anulado se registró por error: se conserva, pero no cuenta. */
+  anulado: boolean
+  motivoAnulacion: string | null
+}
+
+export interface ReglasPrestamo {
+  /** Materiales que una persona puede tener a la vez; null si no hay límite. */
+  maximoPorPersona: number | null
+  /** Impide prestar a quien tiene materiales atrasados. */
+  bloquearAtrasados: boolean
 }

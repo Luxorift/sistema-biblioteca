@@ -8,6 +8,7 @@ import type {
   PersonaPrestataria,
   PrestamoConfirmado,
   PrestamoHistorico,
+  ReglasPrestamo,
 } from './types'
 
 // ─── Funciones de préstamo activo ───────────────────────────────────────────
@@ -245,6 +246,8 @@ interface FilaPrestamo {
   fecha_prestamo: string
   fecha_limite: string | null
   fecha_devolucion: string | null
+  anulado_en: string | null
+  motivo_anulacion: string | null
 }
 
 interface FilaEjemplar {
@@ -294,7 +297,7 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
         supabase
           .from('prestamos')
           .select(
-            'id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite, fecha_devolucion',
+            'id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite, fecha_devolucion, anulado_en, motivo_anulacion',
             { count: 'exact' },
           )
           .order('fecha_prestamo', { ascending: false })
@@ -346,8 +349,9 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
     const persona = personaPorId.get(fila.persona_id)
     if (!ejemplar || !persona) return []
 
+    const anulado = Boolean(fila.anulado_en)
     const { estaAtrasado, diasAtraso } = calcularAtraso(
-      fila.fecha_limite,
+      anulado ? null : fila.fecha_limite,
       fila.fecha_devolucion,
       hoy,
     )
@@ -361,6 +365,8 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
     return [
       {
         id: fila.id,
+        materialId: ejemplar.material_id,
+        personaId: fila.persona_id,
         codigo: ejemplar.codigo,
         titulo: materialPorId.get(ejemplar.material_id)?.titulo ?? 'Material sin título',
         persona: nombreCompleto,
@@ -373,7 +379,45 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
           : null,
         estaAtrasado,
         diasAtraso,
+        anulado,
+        motivoAnulacion: fila.motivo_anulacion,
       },
     ]
   })
+}
+
+export async function anularPrestamo(prestamoId: number, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('anular_prestamo', {
+    p_prestamo_id: prestamoId,
+    p_motivo: motivo,
+  })
+  if (error) throw error
+}
+
+// ─── Reglas de préstamo ──────────────────────────────────────────────────────
+
+export async function obtenerReglasPrestamo(): Promise<ReglasPrestamo> {
+  const { data, error } = await supabase
+    .from('ajustes_prestamo')
+    .select('maximo_por_persona, bloquear_atrasados')
+    .single()
+  if (error) throw error
+  return {
+    maximoPorPersona: data.maximo_por_persona,
+    bloquearAtrasados: data.bloquear_atrasados,
+  }
+}
+
+export async function guardarReglasPrestamo(reglas: ReglasPrestamo): Promise<void> {
+  // .single() falla si no se actualizó la fila, por ejemplo si ya no es administrador.
+  const { error } = await supabase
+    .from('ajustes_prestamo')
+    .update({
+      maximo_por_persona: reglas.maximoPorPersona,
+      bloquear_atrasados: reglas.bloquearAtrasados,
+    })
+    .eq('id', true)
+    .select('id')
+    .single()
+  if (error) throw error
 }

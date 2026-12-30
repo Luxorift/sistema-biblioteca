@@ -29,6 +29,10 @@ import type {
   PrestamoConfirmado,
 } from './types'
 
+// La base usa este código cuando el préstamo incumple una regla que fijó la biblioteca;
+// su mensaje ya está escrito para el bibliotecario.
+const REGLA_DE_PRESTAMO = 'BL001'
+
 interface PrestarPageProps {
   ocultarEncabezado?: boolean
   personaInicial?: PersonaPrestataria
@@ -150,8 +154,13 @@ export function PrestarPage({
       irAlPaso(resultadoRef)
     } catch (causa) {
       // Un código indica que la base rechazó el préstamo; sin él, falló la conexión.
-      const rechazado = Boolean((causa as { code?: string } | null)?.code)
-      if (rechazado) {
+      const { code: codigo, message: mensaje } = causa as {
+        code?: string
+        message: string
+      }
+      const rechazado = Boolean(codigo)
+      const incumpleRegla = codigo === REGLA_DE_PRESTAMO
+      if (rechazado && !incumpleRegla) {
         setMaterialSeleccionado(null)
         setCopiasSeleccionadas([])
         formulario.setValue('ejemplarIds', [])
@@ -159,9 +168,11 @@ export function PrestarPage({
         void personas.refetch()
       }
       setError(
-        rechazado
-          ? 'No se pudo registrar el préstamo: una copia o la persona ya no está disponible. Actualizamos las listas; elige el material de nuevo.'
-          : 'No se pudo registrar el préstamo. Revisa tu conexión e intenta de nuevo.',
+        incumpleRegla
+          ? mensaje
+          : rechazado
+            ? 'No se pudo registrar el préstamo: una copia o la persona ya no está disponible. Actualizamos las listas; elige el material de nuevo.'
+            : 'No se pudo registrar el préstamo. Revisa tu conexión e intenta de nuevo.',
       )
       setConfirmar(null)
       irAlPaso(mensajesRef)

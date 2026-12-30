@@ -134,3 +134,23 @@ export const nombresCampos: Record<CampoExcel, string> = {
   tipo: 'Tipo',
   categoria: 'Categoría',
 }
+
+export interface PersonaExcel {
+  dni: string
+  apellidoPaterno: string
+  apellidoMaterno: string
+  nombres: string
+  tipo: string
+  correo: string
+}
+
+export interface ArchivoPersonas {
+  nombre: string
+  personas: PersonaExcel[]
+  problemas: { lugar: string; quien: string; motivo: string }[]
+}
+
+export interface ResultadoPersonas {
+  creadas: number
+  omitidas: number
+}

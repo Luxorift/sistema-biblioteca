@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
-import { ErrorPersonaConPrestamosActivos } from '../api'
+import { ErrorDniRepetido, ErrorPersonaConPrestamosActivos } from '../api'
 import { esquemaEditarPersona, type FormularioEditarPersona } from '../schemas'
 import type { Persona, TipoPersona } from '../types'
 import { useActualizarPersona, useCrearTipoPersona } from '../usePersonas'
+import { EliminarPersona } from './EliminarPersona'
 
 interface EditarPersonaDialogProps {
   persona: Persona | null
@@ -17,6 +18,7 @@ interface EditarPersonaDialogProps {
   tipos: TipoPersona[]
   onCerrar: () => void
   onGuardado: () => void
+  onEliminada: () => void
 }
 
 function valoresIniciales(persona: Persona): FormularioEditarPersona {
@@ -25,6 +27,7 @@ function valoresIniciales(persona: Persona): FormularioEditarPersona {
     nombres: persona.nombres,
     apellidoPaterno: persona.apellidoPaterno,
     apellidoMaterno: persona.apellidoMaterno ?? '',
+    dni: persona.dni,
     correo: persona.correo ?? '',
     activo: persona.activo,
   }
@@ -36,6 +39,9 @@ function mensajeError(error: unknown): string {
       error.prestamosPendientes === 1 ? 'préstamo pendiente' : 'préstamos pendientes'
     } sin devolver. No puedes desactivarla hasta devolver los materiales.`
   }
+  if (error instanceof ErrorDniRepetido) {
+    return 'Ya hay otra persona registrada con ese DNI. Búscala en la lista antes de continuar.'
+  }
   return 'No se pudieron guardar los cambios. Revisa los datos y tu conexión, luego intenta de nuevo.'
 }
 
@@ -45,6 +51,7 @@ export function EditarPersonaDialog({
   tipos,
   onCerrar,
   onGuardado,
+  onEliminada,
 }: EditarPersonaDialogProps) {
   const actualizar = useActualizarPersona()
   const crearTipo = useCrearTipoPersona()
@@ -89,14 +96,7 @@ export function EditarPersonaDialog({
     try {
       await actualizar.mutateAsync({
         personaId: persona.id,
-        datos: {
-          tipoPersonaId: datos.tipoPersonaId,
-          nombres: datos.nombres,
-          apellidoPaterno: datos.apellidoPaterno,
-          apellidoMaterno: datos.apellidoMaterno,
-          correo: datos.correo,
-          activo: datos.activo,
-        },
+        datos,
       })
       onGuardado()
       onCerrar()
@@ -144,10 +144,15 @@ export function EditarPersonaDialog({
           )}
 
           <div className="space-y-1">
-            <TextField label="DNI (solo lectura)" value={persona.dni} disabled />
+            <TextField
+              label="DNI"
+              inputMode="numeric"
+              error={errors.dni?.message}
+              {...register('dni')}
+            />
             <p className="text-tinta-suave text-base">
-              El DNI no se puede modificar para preservar la integridad e historial del
-              sistema.
+              Cámbialo solo si se escribió mal. Su credencial {persona.codigo} y sus
+              préstamos se conservan.
             </p>
           </div>
 
@@ -232,6 +237,13 @@ export function EditarPersonaDialog({
             <Button type="button" variante="secundario" onClick={onCerrar}>
               Cancelar
             </Button>
+            <EliminarPersona
+              persona={persona}
+              onEliminada={() => {
+                onEliminada()
+                onCerrar()
+              }}
+            />
           </div>
         </form>
       </Dialog>
@@ -250,6 +262,13 @@ export function EditarPersonaDialog({
               </strong>{' '}
               (DNI: <strong>{persona.dni}</strong>). ¿Continuar?
             </p>
+
+            {confirmar.dni !== persona.dni && (
+              <p>
+                El DNI cambiará a <strong>{confirmar.dni}</strong>. Compáralo con el
+                documento.
+              </p>
+            )}
 
             {!confirmar.activo && persona.activo && (
               <Alert>
