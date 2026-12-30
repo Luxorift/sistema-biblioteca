@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type FormEvent } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
+import { formatearFecha } from '@/lib/fechas'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -50,13 +51,15 @@ export function EditarEjemplarDialog({
     formState: { errors },
   } = formulario
 
+  const ubicacionId = useWatch({ control: formulario.control, name: 'ubicacionId' })
+
   const estaPrestado = ejemplar?.estado === 'prestado'
 
   const revisarYConfirmar = (datos: FormularioEditarEjemplar) => {
     setErrorGuardado(null)
 
     // Validar si intenta marcar como disponible un ejemplar prestado
-    if (estaPrestado && datos.estado === 'disponible') {
+    if (estaPrestado && datos.estado !== 'prestado') {
       setErrorGuardado(
         'Este libro tiene un préstamo abierto. Para registrar su devolución, ve a la sección Devolver.',
       )
@@ -83,7 +86,7 @@ export function EditarEjemplarDialog({
     } catch (error) {
       if (error instanceof ErrorEjemplarPrestadoNoDirecto) {
         setErrorGuardado(
-          'No puedes marcar como disponible un ejemplar prestado sin registrar su devolución en Devolver.',
+          'No puedes cambiar el estado de un ejemplar prestado sin registrar su devolución en Devolver.',
         )
       } else {
         setErrorGuardado(
@@ -122,7 +125,7 @@ export function EditarEjemplarDialog({
               <div className="mt-2 border-t border-gray-200 pt-2 text-base text-sky-900">
                 <strong>Préstamo activo:</strong> {ejemplar.prestamoActivo.persona} (DNI{' '}
                 {ejemplar.prestamoActivo.dni}) desde el{' '}
-                {ejemplar.prestamoActivo.fechaPrestamo}.
+                {formatearFecha(ejemplar.prestamoActivo.fechaPrestamo)}.
               </div>
             )}
           </div>
@@ -138,9 +141,15 @@ export function EditarEjemplarDialog({
                 <option value="disponible" disabled={estaPrestado}>
                   Disponible {estaPrestado ? '(prestado actualmente)' : ''}
                 </option>
-                <option value="en_reparacion">En reparación (dañado o deshojado)</option>
-                <option value="perdido">Perdido / extraviado</option>
-                <option value="baja">De baja (retirado del inventario)</option>
+                <option value="en_reparacion" disabled={estaPrestado}>
+                  En reparación (dañado o deshojado)
+                </option>
+                <option value="perdido" disabled={estaPrestado}>
+                  Perdido / extraviado
+                </option>
+                <option value="baja" disabled={estaPrestado}>
+                  De baja (retirado del inventario)
+                </option>
                 {estaPrestado && <option value="prestado">Prestado</option>}
               </Select>
               {estaPrestado && (
@@ -155,11 +164,13 @@ export function EditarEjemplarDialog({
             <div className="space-y-1">
               <Select
                 label="Ubicación (estante y nivel)"
+                error={errors.ubicacionId?.message}
                 {...register('ubicacionId', {
                   setValueAs: (valor) => (valor ? Number(valor) : null),
                 })}
+                value={ubicacionId ?? ''}
               >
-                <option value="">Sin ubicación asignada</option>
+                <option value="">Elige una ubicación</option>
                 {(ubicaciones.data ?? []).map((u) => (
                   <option key={u.id} value={u.id}>
                     Estante {u.estante}, Nivel {u.nivel}
@@ -201,25 +212,28 @@ export function EditarEjemplarDialog({
         {confirmar && (
           <div className="space-y-5">
             <p>
-              Vas a cambiar los datos de la copia <strong>{ejemplar.codigo}</strong> ({ejemplar.titulo}).
+              Vas a cambiar los datos de la copia <strong>{ejemplar.codigo}</strong> (
+              {ejemplar.titulo}).
             </p>
 
             {confirmar.estado === 'baja' && (
               <Alert>
-                Advertencia: Dar de baja este libro lo retirará del inventario activo.
-                No se podrá prestar a nadie.
+                Advertencia: Dar de baja este libro lo retirará del inventario activo. No
+                se podrá prestar a nadie.
               </Alert>
             )}
 
             {confirmar.estado === 'perdido' && (
               <Alert>
-                Advertencia: Se registrará el libro como perdido. Quedará archivado con ese estado.
+                Advertencia: Se registrará el libro como perdido. Quedará archivado con
+                ese estado.
               </Alert>
             )}
 
             {confirmar.estado === 'en_reparacion' && (
               <Alert>
-                El libro pasará a reparación. No estará disponible para nuevos préstamos hasta que se repare.
+                El libro pasará a reparación. No estará disponible para nuevos préstamos
+                hasta que se repare.
               </Alert>
             )}
 

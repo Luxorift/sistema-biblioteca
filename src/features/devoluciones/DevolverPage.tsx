@@ -1,11 +1,16 @@
+import { irAlPaso } from '@/lib/guiarNavegacion'
+import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { ArrowLeft } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Dialog } from '@/components/ui/Dialog'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { TextField } from '@/components/ui/TextField'
 import { ResumenDevolucion } from './components/ResumenDevolucion'
 import type { DevolucionConfirmada, PrestamoPendiente } from './types'
@@ -16,7 +21,12 @@ interface DevolverPageProps {
 }
 
 export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
-  const hoy = new Date().toISOString().slice(0, 10)
+  const resultadoRef = useRef<HTMLElement>(null)
+  const mensajesRef = useRef<HTMLElement>(null)
+  const busquedaRef = useRef<HTMLElement>(null)
+  const [parametros, setParametros] = useSearchParams()
+  const prestamoId = parametros.get('prestamoId')
+  const hoy = fechaBiblioteca()
   const prestamos = usePrestamosPendientes()
   const registrar = useRegistrarDevolucion()
   const [buscar, setBuscar] = useState('')
@@ -30,14 +40,17 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
     () =>
       (prestamos.data ?? []).filter(
         (prestamo) =>
-          `${prestamo.codigo} ${prestamo.titulo} ${prestamo.persona} ${prestamo.dni} ${prestamo.tipoPersona}`
-            .toLowerCase()
-            .includes(buscar.trim().toLowerCase()) &&
+          (!prestamoId || String(prestamo.id) === prestamoId) &&
+          coincide(
+            `${prestamo.codigo} ${prestamo.titulo} ${prestamo.persona} ${prestamo.dni} ${prestamo.tipoPersona}`,
+            buscar,
+          ) &&
           (!desde || prestamo.fechaPrestamo >= desde) &&
           (!hasta || prestamo.fechaPrestamo <= hasta),
       ),
-    [prestamos.data, buscar, desde, hasta],
+    [prestamos.data, buscar, desde, hasta, prestamoId],
   )
+  const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
   const confirmar = (prestamo: PrestamoPendiente) => {
     setSeleccionado(prestamo)
     setFecha(hoy)
@@ -53,15 +66,30 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
       setResumen(await registrar.mutateAsync({ prestamo: seleccionado, fecha }))
       setSeleccionado(null)
       setError(null)
+      irAlPaso(resultadoRef)
     } catch {
       setError(
         'No se pudo registrar la devolución. Actualiza la página e intenta de nuevo.',
       )
       setSeleccionado(null)
+      irAlPaso(mensajesRef)
     }
   }
   if (resumen)
-    return <ResumenDevolucion devolucion={resumen} onOtra={() => setResumen(null)} />
+    return (
+      <section ref={resultadoRef} tabIndex={-1} className="destino-flujo">
+        <ResumenDevolucion
+          devolucion={resumen}
+          onOtra={() => {
+            setResumen(null)
+            const nuevos = new URLSearchParams(parametros)
+            nuevos.delete('prestamoId')
+            setParametros(nuevos, { replace: true })
+            irAlPaso(busquedaRef)
+          }}
+        />
+      </section>
+    )
   return (
     <div className="space-y-7">
       {!ocultarEncabezado && (
@@ -74,14 +102,33 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
           </div>
           <Link
             to="/"
-            className="border-borde inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all hover:bg-papel active:scale-[0.98]"
+            className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
           >
             <ArrowLeft aria-hidden size={20} />
             Volver al inicio
           </Link>
         </div>
       )}
-      {error && <Alert>{error}</Alert>}
+      {prestamoId && (
+        <div className="border-borde rounded-xl border-2 p-4">
+          <p>Mostrando el préstamo elegido desde la credencial.</p>
+          <Button
+            variante="secundario"
+            onClick={() => {
+              const nuevos = new URLSearchParams(parametros)
+              nuevos.delete('prestamoId')
+              setParametros(nuevos, { replace: true })
+            }}
+          >
+            Ver todos los préstamos pendientes
+          </Button>
+        </div>
+      )}
+      {error && (
+        <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
+          <Alert>{error}</Alert>
+        </section>
+      )}
       {prestamos.isLoading && (
         <IndicadorCarga
           mensaje="Cargando préstamos pendientes…"
@@ -95,8 +142,17 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
       )}
       {prestamos.isSuccess && (
         <>
-          <section className="border-borde space-y-4 rounded-2xl border-2 bg-white p-5">
-            <h2 className="text-2xl font-bold">Filtros</h2>
+          <section
+            ref={busquedaRef}
+            tabIndex={-1}
+            className="destino-flujo border-borde space-y-4 rounded-2xl border-2 bg-white p-5"
+            aria-label="Buscar préstamo para devolver"
+          >
+            <h2 className="text-2xl font-bold">1. Busca el préstamo</h2>
+            <p className="text-tinta-suave">
+              Busca por código, material o persona. Después pulsa Registrar devolución y
+              confirma la fecha.
+            </p>
             <div className="grid gap-4 md:grid-cols-3">
               <TextField
                 label="Material, código, persona o DNI"
@@ -147,15 +203,18 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtrados.map((prestamo) => (
+                  {visibles.map((prestamo) => (
                     <tr key={prestamo.id} className="border-borde border-t-2">
                       <td className="p-4 font-bold">{prestamo.codigo}</td>
                       <td className="p-4">{prestamo.titulo}</td>
                       <td className="p-4">{prestamo.persona}</td>
                       <td className="p-4">{prestamo.dni}</td>
-                      <td className="p-4">{prestamo.fechaPrestamo}</td>
+                      <td className="p-4">{formatearFecha(prestamo.fechaPrestamo)}</td>
                       <td className="p-4">
-                        {prestamo.fechaLimite ?? 'Sin fecha límite'}
+                        {formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}
+                        {prestamo.fechaLimite && prestamo.fechaLimite < hoy && (
+                          <strong className="text-peligro block">Atrasado</strong>
+                        )}
                       </td>
                       <td className="p-4">
                         <Button variante="secundario" onClick={() => confirmar(prestamo)}>
@@ -173,6 +232,12 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
               <p>No hay copias por devolver con los filtros actuales.</p>
             </section>
           )}
+          <Paginacion
+            pagina={pagina}
+            paginas={paginas}
+            onCambiar={setPagina}
+            etiqueta="Páginas de préstamos pendientes"
+          />
         </>
       )}
       <Dialog
@@ -193,6 +258,7 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
               min={seleccionado.fechaPrestamo}
               max={hoy}
             />
+            {error && <Alert>{error}</Alert>}
             <div className="flex flex-wrap gap-3">
               <Button onClick={() => void devolver()} disabled={registrar.isPending}>
                 {registrar.isPending ? 'Guardando…' : 'Sí, registrar devolución'}

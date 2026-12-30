@@ -1,24 +1,25 @@
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { ArrowLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
 import { EditarMaterialDialog } from './components/EditarMaterialDialog'
 import type { MaterialEncontrado } from './types'
 import { useBuscarMateriales } from './useBuscarMateriales'
 
-function contiene(texto: string, busqueda: string) {
-  return texto.toLocaleLowerCase().includes(busqueda.trim().toLocaleLowerCase())
-}
-
 interface BuscarMaterialPageProps {
   ocultarEncabezado?: boolean
 }
 
-export function BuscarMaterialPage({ ocultarEncabezado = false }: BuscarMaterialPageProps) {
+export function BuscarMaterialPage({
+  ocultarEncabezado = false,
+}: BuscarMaterialPageProps) {
   const consulta = useBuscarMateriales()
   const [titulo, setTitulo] = useState('')
   const [autor, setAutor] = useState('')
@@ -35,10 +36,10 @@ export function BuscarMaterialPage({ ocultarEncabezado = false }: BuscarMaterial
       materiales.filter((material) => {
         const disponibles = material.copias.some((copia) => copia.estado === 'disponible')
         return (
-          contiene(material.titulo, titulo) &&
-          (!autor || material.autores.some((nombre) => contiene(nombre, autor))) &&
-          contiene(material.editorial ?? '', editorial) &&
-          contiene(String(material.anio ?? ''), anio) &&
+          coincide(material.titulo, titulo) &&
+          (!autor || material.autores.some((nombre) => coincide(nombre, autor))) &&
+          coincide(material.editorial ?? '', editorial) &&
+          coincide(String(material.anio ?? ''), anio) &&
           (!tipo || material.tipo === tipo) &&
           (!categoria || material.categoria === categoria) &&
           (!disponibilidad ||
@@ -47,6 +48,7 @@ export function BuscarMaterialPage({ ocultarEncabezado = false }: BuscarMaterial
       }),
     [materiales, titulo, autor, editorial, anio, tipo, categoria, disponibilidad],
   )
+  const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
   const opciones = (campo: (material: MaterialEncontrado) => string | null) =>
     [
       ...new Set(
@@ -74,7 +76,7 @@ export function BuscarMaterialPage({ ocultarEncabezado = false }: BuscarMaterial
           </div>
           <Link
             to="/"
-            className="border-borde inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all hover:bg-papel active:scale-[0.98]"
+            className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
           >
             <ArrowLeft aria-hidden size={20} />
             Volver al inicio
@@ -94,8 +96,9 @@ export function BuscarMaterialPage({ ocultarEncabezado = false }: BuscarMaterial
         </Alert>
       )}
       {exitoEdicion && (
-        <Alert>
-          Los datos del material se guardaron correctamente. Revisa la tabla si hace falta.
+        <Alert variante="exito">
+          Los datos del material se guardaron correctamente. Revisa la tabla si hace
+          falta.
         </Alert>
       )}
       {consulta.isSuccess && (
@@ -184,7 +187,7 @@ export function BuscarMaterialPage({ ocultarEncabezado = false }: BuscarMaterial
                   </tr>
                 </thead>
                 <tbody>
-                  {filtrados.map((material) => {
+                  {visibles.map((material) => {
                     const disponibles = material.copias.filter(
                       (copia) => copia.estado === 'disponible',
                     ).length
@@ -230,6 +233,12 @@ export function BuscarMaterialPage({ ocultarEncabezado = false }: BuscarMaterial
               </table>
             </div>
           )}
+          <Paginacion
+            pagina={pagina}
+            paginas={paginas}
+            onCambiar={setPagina}
+            etiqueta="Páginas de materiales"
+          />
         </>
       )}
       <EditarMaterialDialog

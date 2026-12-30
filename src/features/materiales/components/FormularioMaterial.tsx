@@ -1,9 +1,10 @@
-import { useFieldArray, type UseFormReturn } from 'react-hook-form'
+import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
 import type { OpcionCatalogo, Ubicacion } from '@/features/catalogos'
 import type { FormularioMaterial } from '../schemas'
+import { CamposCopiasMaterial } from './CamposCopiasMaterial'
 
 interface FormularioMaterialProps {
   formulario: UseFormReturn<FormularioMaterial>
@@ -34,8 +35,15 @@ export function FormularioMaterial({
     formState: { errors },
   } = formulario
   const { fields, append, remove } = useFieldArray({ control, name: 'autores' })
+  // Controlar el valor lo mantiene visible cuando las opciones llegan después.
+  const tipoMaterialId = useWatch({ control, name: 'tipoMaterialId' })
+  const categoriaId = useWatch({ control, name: 'categoriaId' })
   return (
     <form noValidate onSubmit={handleSubmit(onEnviar)} className="space-y-6">
+      <h2 className="text-2xl font-bold">1. Datos del material</h2>
+      <p className="text-tinta-suave">
+        Completa la ficha. Los campos marcados como opcionales pueden quedar vacíos.
+      </p>
       <TextField
         label="Título"
         className="text-xl"
@@ -49,6 +57,7 @@ export function FormularioMaterial({
             error={errors.tipoMaterialId?.message}
             disabled={cargandoCatalogos}
             {...register('tipoMaterialId', { setValueAs: (valor) => Number(valor) })}
+            value={tipoMaterialId || ''}
           >
             <option value="">Elige una opción</option>
             {tipos.map((tipo) => (
@@ -68,6 +77,7 @@ export function FormularioMaterial({
             {...register('categoriaId', {
               setValueAs: (valor) => (valor ? Number(valor) : null),
             })}
+            value={categoriaId ?? ''}
           >
             <option value="">Sin área o categoría</option>
             {categorias.map((categoria) => (
@@ -122,37 +132,15 @@ export function FormularioMaterial({
           Agregar autor
         </Button>
       </fieldset>
-      <div className="grid gap-5 md:grid-cols-2">
-        <TextField
-          label="Cantidad de copias"
-          type="number"
-          min="1"
-          max="500"
-          error={errors.cantidad?.message}
-          {...register('cantidad', { setValueAs: (valor) => Number(valor) })}
-        />
-        <div className="space-y-2">
-          <Select
-            label="Ubicación (opcional)"
-            disabled={cargandoCatalogos}
-            {...register('ubicacionId', {
-              setValueAs: (valor) => (valor ? Number(valor) : null),
-            })}
-          >
-            <option value="">Sin ubicación por ahora</option>
-            {ubicaciones.map((ubicacion) => (
-              <option key={ubicacion.id} value={ubicacion.id}>
-                Estante {ubicacion.estante}, nivel {ubicacion.nivel}
-              </option>
-            ))}
-          </Select>
-          <Button variante="secundario" onClick={() => onNuevo('ubicacion')}>
-            Agregar nueva ubicación
-          </Button>
-        </div>
-      </div>
+      <h2 className="text-2xl font-bold">2. Copias y ubicación</h2>
+      <CamposCopiasMaterial
+        formulario={formulario}
+        ubicaciones={ubicaciones}
+        cargando={cargandoCatalogos}
+        onNuevaUbicacion={() => onNuevo('ubicacion')}
+      />
       <Button type="submit" disabled={guardando}>
-        {guardando ? 'Guardando…' : 'Guardar material y copias'}
+        {guardando ? 'Guardando…' : 'Revisar material y copias'}
       </Button>
     </form>
   )

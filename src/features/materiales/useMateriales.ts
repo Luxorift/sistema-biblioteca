@@ -14,7 +14,12 @@ export function useRegistrarMaterial() {
   const cliente = useQueryClient()
   return useMutation({
     mutationFn: registrarMaterial,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: ['materiales'] }),
+    onSuccess: () =>
+      Promise.all(
+        ['materiales', 'ejemplares', 'etiquetas', 'catalogos'].map((key) =>
+          cliente.invalidateQueries({ queryKey: [key] }),
+        ),
+      ),
   })
 }
 export function useAgregarEjemplares() {
@@ -22,14 +27,17 @@ export function useAgregarEjemplares() {
   return useMutation({
     mutationFn: ({
       materialId,
-      cantidad,
-      ubicacionId,
+      ubicacionesIds,
     }: {
       materialId: number
-      cantidad: number
-      ubicacionId: number | null
-    }) => agregarEjemplares(materialId, cantidad, ubicacionId),
-    onSuccess: () => cliente.invalidateQueries({ queryKey: ['materiales'] }),
+      ubicacionesIds: number[]
+    }) => agregarEjemplares(materialId, ubicacionesIds),
+    onSuccess: () =>
+      Promise.all(
+        ['materiales', 'ejemplares', 'etiquetas', 'catalogos'].map((key) =>
+          cliente.invalidateQueries({ queryKey: [key] }),
+        ),
+      ),
   })
 }
 export type { DatosMaterial }

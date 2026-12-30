@@ -1,4 +1,6 @@
+import { fechaBiblioteca, diasEntreFechas, instantePrestamo } from '@/lib/fechas'
 import { supabase } from '@/lib/supabase'
+import { traerTodo } from '@/lib/traerTodo'
 import type {
   CopiaDisponible,
   DatosPrestamo,
@@ -21,53 +23,83 @@ export async function obtenerMaterialesPrestables(): Promise<MaterialPrestable[]
     relaciones,
     autores,
   ] = await Promise.all([
-    supabase
-      .from('ejemplares')
-      .select('id, codigo, material_id, ubicacion_id, estado')
-      .order('codigo'),
-    supabase
-      .from('materiales')
-      .select(
-        'id, titulo, editorial_id, anio_publicacion, tipo_material_id, categoria_id',
-      )
-      .order('titulo'),
-    supabase.from('ubicaciones').select('id, estante, nivel'),
-    supabase.from('tipos_material').select('id, nombre'),
-    supabase.from('categorias').select('id, nombre'),
-    supabase.from('editoriales').select('id, nombre'),
-    supabase.from('material_autores').select('material_id, autor_id'),
-    supabase.from('autores').select('id, nombre'),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('ejemplares')
+        .select('id, codigo, material_id, ubicacion_id, estado', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('materiales')
+        .select(
+          'id, titulo, editorial_id, anio_publicacion, tipo_material_id, categoria_id',
+          { count: 'exact' },
+        )
+        .order('titulo')
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('ubicaciones')
+        .select('id, estante, nivel', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('tipos_material')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('categorias')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('editoriales')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('material_autores')
+        .select('material_id, autor_id', { count: 'exact' })
+        .order('material_id')
+        .order('orden')
+        .order('autor_id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('autores')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
   ])
-  for (const consulta of [
-    ejemplares,
-    materiales,
-    ubicaciones,
-    tipos,
-    categorias,
-    editoriales,
-    relaciones,
-    autores,
-  ])
-    if (consulta.error) throw consulta.error
   const nombresPorId = (filas: { id: number; nombre: string }[]) =>
     new Map(filas.map((fila) => [fila.id, fila.nombre]))
-  const tipoPorId = nombresPorId((tipos.data ?? []) as { id: number; nombre: string }[])
-  const categoriaPorId = nombresPorId(
-    (categorias.data ?? []) as { id: number; nombre: string }[],
-  )
-  const editorialPorId = nombresPorId(
-    (editoriales.data ?? []) as { id: number; nombre: string }[],
-  )
-  const autorPorId = nombresPorId(
-    (autores.data ?? []) as { id: number; nombre: string }[],
-  )
+  const tipoPorId = nombresPorId(tipos as { id: number; nombre: string }[])
+  const categoriaPorId = nombresPorId(categorias as { id: number; nombre: string }[])
+  const editorialPorId = nombresPorId(editoriales as { id: number; nombre: string }[])
+  const autorPorId = nombresPorId(autores as { id: number; nombre: string }[])
   const ubicacionPorId = new Map(
-    ((ubicaciones.data ?? []) as { id: number; estante: string; nivel: number }[]).map(
-      (fila) => [fila.id, `Estante ${fila.estante}, nivel ${fila.nivel}`],
-    ),
+    (ubicaciones as { id: number; estante: string; nivel: number }[]).map((fila) => [
+      fila.id,
+      `Estante ${fila.estante}, nivel ${fila.nivel}`,
+    ]),
   )
   const autoresPorMaterial = new Map<number, string[]>()
-  for (const fila of (relaciones.data ?? []) as {
+  for (const fila of relaciones as {
     material_id: number
     autor_id: number
   }[]) {
@@ -82,7 +114,7 @@ export async function obtenerMaterialesPrestables(): Promise<MaterialPrestable[]
     number,
     { total: number; disponibles: CopiaDisponible[] }
   >()
-  for (const fila of (ejemplares.data ?? []) as {
+  for (const fila of ejemplares as {
     id: number
     codigo: string
     material_id: number
@@ -106,7 +138,7 @@ export async function obtenerMaterialesPrestables(): Promise<MaterialPrestable[]
     copiasPorMaterial.set(fila.material_id, actual)
   }
   return (
-    (materiales.data ?? []) as {
+    materiales as {
       id: number
       titulo: string
       editorial_id: number | null
@@ -138,23 +170,30 @@ export async function obtenerMaterialesPrestables(): Promise<MaterialPrestable[]
 
 export async function obtenerPersonasActivas(): Promise<PersonaPrestataria[]> {
   const [personas, tipos] = await Promise.all([
-    supabase
-      .from('personas')
-      .select('id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni')
-      .eq('activo', true)
-      .order('apellido_paterno'),
-    supabase.from('tipos_persona').select('id, nombre'),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('personas')
+        .select('id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni', {
+          count: 'exact',
+        })
+        .eq('activo', true)
+        .order('apellido_paterno')
+        .order('id')
+        .range(desde, hasta),
+    ),
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('tipos_persona')
+        .select('id, nombre', { count: 'exact' })
+        .order('id')
+        .range(desde, hasta),
+    ),
   ])
-  if (personas.error) throw personas.error
-  if (tipos.error) throw tipos.error
   const tiposPorId = new Map(
-    ((tipos.data ?? []) as { id: number; nombre: string }[]).map((fila) => [
-      fila.id,
-      fila.nombre,
-    ]),
+    (tipos as { id: number; nombre: string }[]).map((fila) => [fila.id, fila.nombre]),
   )
   return (
-    (personas.data ?? []) as {
+    personas as {
       id: number
       tipo_persona_id: number
       nombres: string
@@ -179,16 +218,14 @@ export async function registrarPrestamo(
   copias: CopiaDisponible[],
   persona: PersonaPrestataria,
 ): Promise<PrestamoConfirmado> {
-  const { error } = await supabase
-    .from('prestamos')
-    .insert(
-      copias.map((copia) => ({
-        ejemplar_id: copia.id,
-        persona_id: datos.personaId,
-        fecha_prestamo: `${datos.fechaPrestamo}T12:00:00`,
-        fecha_limite: datos.tieneFechaLimite ? datos.fechaLimite : null,
-      })),
-    )
+  const { error } = await supabase.from('prestamos').insert(
+    copias.map((copia) => ({
+      ejemplar_id: copia.id,
+      persona_id: datos.personaId,
+      fecha_prestamo: instantePrestamo(datos.fechaPrestamo),
+      fecha_limite: datos.tieneFechaLimite ? datos.fechaLimite : null,
+    })),
+  )
   if (error) throw error
   return {
     codigos: copias.map((copia) => copia.codigo),
@@ -235,17 +272,14 @@ interface FilaTipoPersona {
   nombre: string
 }
 
-const MS_POR_DIA = 1000 * 60 * 60 * 24
-
 function calcularAtraso(
   fechaLimite: string | null,
   fechaDevolucion: string | null,
   hoy: Date,
 ): { estaAtrasado: boolean; diasAtraso: number } {
   if (!fechaLimite) return { estaAtrasado: false, diasAtraso: 0 }
-  const limite = new Date(fechaLimite)
-  const referencia = fechaDevolucion ? new Date(fechaDevolucion) : hoy
-  const dias = Math.floor((referencia.getTime() - limite.getTime()) / MS_POR_DIA)
+  const referencia = fechaBiblioteca(fechaDevolucion ?? hoy)
+  const dias = diasEntreFechas(fechaLimite, referencia)
   return {
     estaAtrasado: dias > 0,
     diasAtraso: Math.max(0, dias),
@@ -254,39 +288,60 @@ function calcularAtraso(
 
 export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]> {
   // prestamos no tiene FK directa a materiales: pasa por ejemplares.
-  const [resPrestamos, resEjemplares, resMateriales, resPersonas, resTipos] = await Promise.all([
-    supabase
-      .from('prestamos')
-      .select('id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite, fecha_devolucion')
-      .order('fecha_prestamo', { ascending: false }),
-    supabase.from('ejemplares').select('id, codigo, material_id'),
-    supabase.from('materiales').select('id, titulo'),
-    supabase
-      .from('personas')
-      .select('id, nombres, apellido_paterno, apellido_materno, dni, tipo_persona_id'),
-    supabase.from('tipos_persona').select('id, nombre'),
-  ])
+  const [resPrestamos, resEjemplares, resMateriales, resPersonas, resTipos] =
+    await Promise.all([
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('prestamos')
+          .select(
+            'id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite, fecha_devolucion',
+            { count: 'exact' },
+          )
+          .order('fecha_prestamo', { ascending: false })
+          .order('id', { ascending: false })
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('ejemplares')
+          .select('id, codigo, material_id', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('materiales')
+          .select('id, titulo', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('personas')
+          .select(
+            'id, nombres, apellido_paterno, apellido_materno, dni, tipo_persona_id',
+            { count: 'exact' },
+          )
+          .order('id')
+          .range(desde, hasta),
+      ),
+      traerTodo((desde, hasta) =>
+        supabase
+          .from('tipos_persona')
+          .select('id, nombre', { count: 'exact' })
+          .order('id')
+          .range(desde, hasta),
+      ),
+    ])
 
-  for (const res of [resPrestamos, resEjemplares, resMateriales, resPersonas, resTipos]) {
-    if (res.error) throw res.error
-  }
-
-  const ejemplarPorId = new Map(
-    (resEjemplares.data as FilaEjemplar[]).map((e) => [e.id, e]),
-  )
-  const materialPorId = new Map(
-    (resMateriales.data as FilaMaterial[]).map((m) => [m.id, m]),
-  )
-  const personaPorId = new Map(
-    (resPersonas.data as FilaPersona[]).map((p) => [p.id, p]),
-  )
-  const tipoPorId = new Map(
-    (resTipos.data as FilaTipoPersona[]).map((t) => [t.id, t.nombre]),
-  )
+  const ejemplarPorId = new Map((resEjemplares as FilaEjemplar[]).map((e) => [e.id, e]))
+  const materialPorId = new Map((resMateriales as FilaMaterial[]).map((m) => [m.id, m]))
+  const personaPorId = new Map((resPersonas as FilaPersona[]).map((p) => [p.id, p]))
+  const tipoPorId = new Map((resTipos as FilaTipoPersona[]).map((t) => [t.id, t.nombre]))
 
   const hoy = new Date()
 
-  return (resPrestamos.data as FilaPrestamo[]).flatMap((fila) => {
+  return (resPrestamos as FilaPrestamo[]).flatMap((fila) => {
     const ejemplar = ejemplarPorId.get(fila.ejemplar_id)
     const persona = personaPorId.get(fila.persona_id)
     if (!ejemplar || !persona) return []
@@ -311,9 +366,11 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
         persona: nombreCompleto,
         dni: persona.dni,
         tipoPersona: tipoPorId.get(persona.tipo_persona_id) ?? 'Sin tipo',
-        fechaPrestamo: fila.fecha_prestamo.slice(0, 10),
+        fechaPrestamo: fechaBiblioteca(fila.fecha_prestamo),
         fechaLimite: fila.fecha_limite ? fila.fecha_limite.slice(0, 10) : null,
-        fechaDevolucion: fila.fecha_devolucion ? fila.fecha_devolucion.slice(0, 10) : null,
+        fechaDevolucion: fila.fecha_devolucion
+          ? fechaBiblioteca(fila.fecha_devolucion)
+          : null,
         estaAtrasado,
         diasAtraso,
       },

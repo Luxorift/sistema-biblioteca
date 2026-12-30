@@ -8,6 +8,9 @@ export interface AuthContextValue {
   perfil: Perfil | null
   /** true mientras se verifica la sesión y se carga el perfil. */
   cargando: boolean
+  /** true si hay sesión pero no se pudo leer el perfil (sin conexión o base detenida). */
+  errorConexion: boolean
+  reintentar: () => void
   salir: () => Promise<void>
 }
 

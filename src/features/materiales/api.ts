@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { traerTodo } from '@/lib/traerTodo'
 import type {
   DatosMaterial,
   EjemplarCreado,
@@ -15,13 +16,16 @@ export async function buscarSimilares(titulo: string): Promise<MaterialSimilar[]
   const similares = (data ?? []) as Omit<MaterialSimilar, 'copias'>[]
   if (!similares.length) return []
   const ids = similares.map(({ id }) => id)
-  const { data: ejemplares, error: errorEjemplares } = await supabase
-    .from('ejemplares')
-    .select('material_id')
-    .in('material_id', ids)
-  if (errorEjemplares) throw errorEjemplares
+  const ejemplares = await traerTodo<{ material_id: number }>((desde, hasta) =>
+    supabase
+      .from('ejemplares')
+      .select('material_id', { count: 'exact' })
+      .in('material_id', ids)
+      .order('id')
+      .range(desde, hasta),
+  )
   const copiasPorMaterial = new Map<number, number>()
-  for (const ejemplar of (ejemplares ?? []) as { material_id: number }[])
+  for (const ejemplar of ejemplares)
     copiasPorMaterial.set(
       ejemplar.material_id,
       (copiasPorMaterial.get(ejemplar.material_id) ?? 0) + 1,
@@ -49,13 +53,11 @@ export async function registrarMaterial(
 }
 export async function agregarEjemplares(
   materialId: number,
-  cantidad: number,
-  ubicacionId: number | null,
+  ubicacionesIds: number[],
 ): Promise<EjemplarCreado[]> {
-  const { data, error } = await supabase.rpc('agregar_ejemplares', {
+  const { data, error } = await supabase.rpc('agregar_ejemplares_distribuidos', {
     p_material_id: materialId,
-    p_cantidad: cantidad,
-    p_ubicacion_id: ubicacionId,
+    p_ubicaciones: ubicacionesIds,
   })
   if (error) throw error
   return (data ?? []) as EjemplarCreado[]

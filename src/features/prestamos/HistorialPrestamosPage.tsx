@@ -1,3 +1,6 @@
+import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { ArrowLeft } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -5,6 +8,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
 import { DatePicker } from '@/components/ui/DatePicker'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
 import { EstadoPrestamoBadge } from './components/EstadoPrestamoBadge'
@@ -12,13 +16,11 @@ import { usePrestamosHistoricos } from './useHistorial'
 import type { PrestamoHistorico } from './types'
 
 // Posibles valores del filtro de estado
-type FiltroEstado = 'todos' | 'pendiente' | 'devuelto' | 'atrasado'
+type FiltroEstado = 'todos' | 'pendiente' | 'devuelto' | 'devuelto-tarde' | 'atrasado'
 
-function formatearFecha(iso: string | null): string {
-  if (!iso) return '—'
-  // Las fechas vienen como YYYY-MM-DD tras el slice en api.ts
-  const [anio, mes, dia] = iso.split('-')
-  return `${dia}/${mes}/${anio}`
+// Moroso es quien todavía tiene la copia; lo devuelto tarde ya no se reclama.
+function sigueAtrasado(prestamo: PrestamoHistorico): boolean {
+  return prestamo.estaAtrasado && !prestamo.fechaDevolucion
 }
 
 function filtrarPrestamos(
@@ -28,17 +30,18 @@ function filtrarPrestamos(
   hasta: string,
   estado: FiltroEstado,
 ): PrestamoHistorico[] {
-  const termino = buscar.trim().toLowerCase()
   return prestamos.filter((p) => {
-    if (termino) {
-      const texto = `${p.codigo} ${p.titulo} ${p.persona} ${p.dni} ${p.tipoPersona}`.toLowerCase()
-      if (!texto.includes(termino)) return false
-    }
+    if (
+      !coincide(`${p.codigo} ${p.titulo} ${p.persona} ${p.dni} ${p.tipoPersona}`, buscar)
+    )
+      return false
     if (desde && p.fechaPrestamo < desde) return false
     if (hasta && p.fechaPrestamo > hasta) return false
     if (estado === 'pendiente' && p.fechaDevolucion) return false
     if (estado === 'devuelto' && (!p.fechaDevolucion || p.estaAtrasado)) return false
-    if (estado === 'atrasado' && !p.estaAtrasado) return false
+    if (estado === 'devuelto-tarde' && (!p.fechaDevolucion || !p.estaAtrasado))
+      return false
+    if (estado === 'atrasado' && !sigueAtrasado(p)) return false
     return true
   })
 }
@@ -47,25 +50,26 @@ interface HistorialPrestamosPageProps {
   ocultarEncabezado?: boolean
 }
 
-export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialPrestamosPageProps) {
+export function HistorialPrestamosPage({
+  ocultarEncabezado = false,
+}: HistorialPrestamosPageProps) {
   const { data, isLoading, isError } = usePrestamosHistoricos()
   const [buscar, setBuscar] = useState('')
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [estado, setEstado] = useState<FiltroEstado>('todos')
 
-  const hoy = new Date().toISOString().slice(0, 10)
+  const hoy = fechaBiblioteca()
 
   const filtrados = useMemo(
     () => filtrarPrestamos(data ?? [], buscar, desde, hasta, estado),
     [data, buscar, desde, hasta, estado],
   )
 
+  const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
+
   // Totales para el resumen rápido
-  const totalAtrasados = useMemo(
-    () => (data ?? []).filter((p) => p.estaAtrasado).length,
-    [data],
-  )
+  const totalAtrasados = useMemo(() => (data ?? []).filter(sigueAtrasado).length, [data])
   const totalPendientes = useMemo(
     () => (data ?? []).filter((p) => !p.fechaDevolucion).length,
     [data],
@@ -108,7 +112,7 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
           </div>
           <Link
             to="/"
-            className="border-borde inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all hover:bg-papel active:scale-[0.98]"
+            className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
           >
             <ArrowLeft aria-hidden size={20} />
             Volver al inicio
@@ -131,7 +135,11 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
         <ResumenTarjeta
           titulo="Préstamos atrasados"
           valor={totalAtrasados}
-          clases={totalAtrasados > 0 ? 'bg-red-50 border-peligro' : 'bg-white border-borde'}
+          clases={
+            totalAtrasados > 0
+              ? 'bg-red-50 dark:bg-red-950/30 border-peligro'
+              : 'bg-white border-borde'
+          }
         />
       </div>
 
@@ -145,18 +153,8 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
             onChange={(e) => setBuscar(e.target.value)}
             placeholder="Código, título, persona o DNI…"
           />
-          <DatePicker
-            label="Desde"
-            value={desde}
-            onChange={setDesde}
-            max={hoy}
-          />
-          <DatePicker
-            label="Hasta"
-            value={hasta}
-            onChange={setHasta}
-            max={hoy}
-          />
+          <DatePicker label="Desde" value={desde} onChange={setDesde} max={hoy} />
+          <DatePicker label="Hasta" value={hasta} onChange={setHasta} max={hoy} />
           <Select
             label="Estado"
             value={estado}
@@ -165,7 +163,8 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
             <option value="todos">Todos</option>
             <option value="pendiente">En curso</option>
             <option value="devuelto">Devuelto a tiempo</option>
-            <option value="atrasado">Atrasado</option>
+            <option value="devuelto-tarde">Devuelto con atraso</option>
+            <option value="atrasado">Atrasado, sin devolver</option>
           </Select>
         </div>
         <Button variante="secundario" onClick={limpiarFiltros}>
@@ -183,7 +182,9 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
       {filtrados.length === 0 ? (
         <section className="border-borde rounded-2xl border-2 bg-white p-8 text-center">
           <p className="text-xl font-bold">No hay préstamos</p>
-          <p className="text-tinta-suave mt-2">Prueba con otros filtros o términos de búsqueda.</p>
+          <p className="text-tinta-suave mt-2">
+            Prueba con otros filtros o términos de búsqueda.
+          </p>
         </section>
       ) : (
         <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
@@ -203,10 +204,10 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
               </tr>
             </thead>
             <tbody>
-              {filtrados.map((p) => (
+              {visibles.map((p) => (
                 <tr
                   key={p.id}
-                  className={`border-borde border-t-2 ${p.estaAtrasado ? 'bg-red-50' : ''}`}
+                  className={`border-borde border-t-2 ${sigueAtrasado(p) ? 'bg-red-50 dark:bg-red-950/30' : ''}`}
                 >
                   <td className="p-4 font-bold">{p.codigo}</td>
                   <td className="p-4">{p.titulo}</td>
@@ -221,7 +222,9 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
                   </td>
                   <td className="p-4 font-bold">
                     {p.diasAtraso > 0 ? (
-                      <span className="text-peligro">{p.diasAtraso} día{p.diasAtraso !== 1 ? 's' : ''}</span>
+                      <span className="text-peligro">
+                        {p.diasAtraso} día{p.diasAtraso !== 1 ? 's' : ''}
+                      </span>
                     ) : (
                       '—'
                     )}
@@ -232,6 +235,12 @@ export function HistorialPrestamosPage({ ocultarEncabezado = false }: HistorialP
           </table>
         </div>
       )}
+      <Paginacion
+        pagina={pagina}
+        paginas={paginas}
+        onCambiar={setPagina}
+        etiqueta="Páginas del historial"
+      />
     </div>
   )
 }
