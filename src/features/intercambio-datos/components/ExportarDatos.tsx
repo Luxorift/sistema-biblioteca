@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth'
 import { fechaBiblioteca } from '@/lib/fechas'
 import { obtenerExportacion } from '../api'
 import { descargarExcel } from '../descargarExcel'
+import { crearExcelExportacion } from '../exportarExcel'
 
 export function ExportarDatos() {
   const { perfil } = useAuth()
@@ -15,7 +16,6 @@ export function ExportarDatos() {
   const exportacion = useMutation({
     mutationFn: async () => {
       const datos = await obtenerExportacion(incluirUsuarios)
-      const { crearExcelExportacion } = await import('../exportarExcel')
       descargarExcel(
         await crearExcelExportacion(datos),
         `biblioteca-${fechaBiblioteca()}.xlsx`,

@@ -49,6 +49,17 @@ export function ImportarPersonas() {
   const problemas = archivo?.problemas ?? []
   const paginasProblemas = usePaginas(problemas)
 
+  const descargarPlantilla = async () => {
+    setError(null)
+    try {
+      descargarExcel(await crearPlantillaPersonas(), 'plantilla-personas.xlsx')
+    } catch (causa) {
+      setError(
+        causa instanceof Error ? causa.message : 'No se pudo preparar la plantilla.',
+      )
+    }
+  }
+
   const cargar = async (file: File, nivel = nivelPorDefecto) => {
     setExcel(file)
     setNivelPorDefecto(nivel)
@@ -100,11 +111,7 @@ export function ImportarPersonas() {
       <Button
         icono={Download}
         variante="secundario"
-        onClick={() =>
-          void crearPlantillaPersonas()
-            .then((buffer) => descargarExcel(buffer, 'plantilla-personas.xlsx'))
-            .catch(() => setError('No se pudo preparar la plantilla. Intenta de nuevo.'))
-        }
+        onClick={() => void descargarPlantilla()}
       >
         Descargar plantilla vacía
       </Button>

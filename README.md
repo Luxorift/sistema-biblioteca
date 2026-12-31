@@ -458,6 +458,9 @@ Viene encendida; un administrador la apaga en `/reglas`, donde también se impri
   quienes tienen libros: en un equipo compartido hay que cerrar sesión.
 - **Sin internet solo se consulta.** Guardar falla al momento y nunca queda en espera, para que un
   préstamo no se registre horas después. Las pantallas sin datos guardados lo dicen.
+- **Al publicar, los archivos cambian de nombre.** Una pestaña abierta sigue con los de su versión, que
+  `/sw.js` guardó completos (Excel incluido). Si aun así falta uno, `src/lib/versionNueva.ts` lo detecta
+  y se ofrece «Volver a cargar».
 
 ## 25. Gráficos de la biblioteca
 

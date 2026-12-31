@@ -5,24 +5,18 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-// Las piezas pesadas (Excel y el motor de la cámara) se guardan al usarlas por primera vez,
-// para no gastar datos del celular en algo que quizá no se use.
-const MAXIMO_BYTES = 400_000
-
-/** Genera /sw.js con la lista de archivos de esta versión. */
+/**
+ * Genera /sw.js con la lista de archivos de esta versión. Van todos menos el motor de la
+ * cámara: así una pestaña abierta sigue funcionando completa aunque se publique otra.
+ */
 function trabajarSinInternet(): Plugin {
   return {
     name: 'trabajar-sin-internet',
     apply: 'build',
     async generateBundle(_, paquete) {
-      const generados = Object.values(paquete)
-        .filter((archivo) => {
-          if (!/\.(js|css|woff2)$/.test(archivo.fileName)) return false
-          const esPrincipal = archivo.type === 'chunk' && archivo.isEntry
-          const contenido = archivo.type === 'chunk' ? archivo.code : archivo.source
-          return esPrincipal || contenido.length < MAXIMO_BYTES
-        })
-        .map(({ fileName }) => `/${fileName}`)
+      const generados = Object.keys(paquete)
+        .filter((nombre) => /\.(js|css|woff2)$/.test(nombre))
+        .map((nombre) => `/${nombre}`)
         .sort()
       const archivos = [
         '/index.html',
