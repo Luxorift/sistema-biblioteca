@@ -19,9 +19,18 @@ export interface MaterialPrestable {
 
 export interface PersonaPrestataria {
   id: number
+  codigo: string
   nombreCompleto: string
   dni: string
   tipo: string
+}
+
+/** Lo que ya se escaneó antes de abrir el formulario de préstamo. */
+export interface InicioPrestamo {
+  /** Distinto en cada atención: empieza un formulario nuevo aunque sea la misma persona. */
+  id: number
+  persona?: PersonaPrestataria
+  codigoCopia?: string
 }
 
 export interface DatosPrestamo {

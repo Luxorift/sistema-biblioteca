@@ -2,6 +2,7 @@ import { fechaBiblioteca } from '@/lib/fechas'
 import { supabase } from '@/lib/supabase'
 import { traerTodo } from '@/lib/traerTodo'
 import type {
+  CopiaConsultada,
   DatosActualizarEjemplar,
   EjemplarDetallado,
   EstadoEjemplar,
@@ -48,6 +49,11 @@ interface FilaPersona {
   apellido_paterno: string
   apellido_materno: string | null
   dni: string
+}
+
+function nombreCompleto(persona: FilaPersona): string {
+  const apellidos = [persona.apellido_paterno, persona.apellido_materno]
+  return `${apellidos.filter(Boolean).join(' ')}, ${persona.nombres}`
 }
 
 export class ErrorEjemplarPrestadoNoDirecto extends Error {
@@ -154,11 +160,7 @@ export async function obtenerEjemplaresDetallados(): Promise<EjemplarDetallado[]
     personasRes.map((p) => [
       p.id,
       {
-        nombreCompleto:
-          `${p.apellido_paterno} ${p.apellido_materno ?? ''}, ${p.nombres}`.replace(
-            /\s+,/,
-            ',',
-          ),
+        nombreCompleto: nombreCompleto(p),
         dni: p.dni,
         tipo: tiposPersonaPorId.get(p.tipo_persona_id) ?? 'Sin tipo',
       },
@@ -222,6 +224,76 @@ export async function obtenerEjemplaresDetallados(): Promise<EjemplarDetallado[]
       },
     ]
   })
+}
+
+async function buscarPorId<Fila>(tabla: string, columnas: string, id: number) {
+  const { data, error } = await supabase
+    .from(tabla)
+    .select(columnas)
+    .eq('id', id)
+    .single()
+  if (error) throw error
+  return data as Fila
+}
+
+async function obtenerPrestamoActivo(
+  ejemplarId: number,
+): Promise<PrestamoActivoResumen | null> {
+  const { data, error } = await supabase
+    .from('prestamos')
+    .select('id, ejemplar_id, persona_id, fecha_prestamo, fecha_limite')
+    .eq('ejemplar_id', ejemplarId)
+    .is('fecha_devolucion', null)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const prestamo = data as FilaPrestamo
+  const persona = await buscarPorId<FilaPersona>(
+    'personas',
+    'id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni',
+    prestamo.persona_id,
+  )
+  const tipo = await buscarPorId<FilaNombre>(
+    'tipos_persona',
+    'id, nombre',
+    persona.tipo_persona_id,
+  )
+  return {
+    prestamoId: prestamo.id,
+    persona: nombreCompleto(persona),
+    dni: persona.dni,
+    tipoPersona: tipo.nombre,
+    fechaPrestamo: fechaBiblioteca(prestamo.fecha_prestamo),
+    fechaLimite: prestamo.fecha_limite,
+  }
+}
+
+// Consulta una sola copia por el código de su etiqueta. Null si el código no existe.
+export async function consultarCopia(codigo: string): Promise<CopiaConsultada | null> {
+  const { data, error } = await supabase
+    .from('ejemplares')
+    .select('id, codigo, material_id, ubicacion_id, estado, observaciones')
+    .eq('codigo', codigo)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const fila = data as FilaEjemplar
+  const [material, ubicacion, prestamoActivo] = await Promise.all([
+    buscarPorId<{ titulo: string }>('materiales', 'titulo', fila.material_id),
+    fila.ubicacion_id
+      ? buscarPorId<FilaUbicacion>('ubicaciones', 'id, estante, nivel', fila.ubicacion_id)
+      : null,
+    obtenerPrestamoActivo(fila.id),
+  ])
+  return {
+    id: fila.id,
+    codigo: fila.codigo,
+    titulo: material.titulo,
+    ubicacion: ubicacion && `Estante ${ubicacion.estante}, Nivel ${ubicacion.nivel}`,
+    estado: fila.estado as EstadoEjemplar,
+    observaciones: fila.observaciones,
+    prestamoActivo,
+  }
 }
 
 export async function actualizarEstadoEjemplar(

@@ -1,0 +1,6 @@
+export { LectorProvider } from './LectorProvider'
+export { BotonEscanear } from './components/BotonEscanear'
+export { EntradaCodigo } from './components/EntradaCodigo'
+export { ResultadoEscaneo } from './components/ResultadoEscaneo'
+export type { CodigoBiblioteca } from './identificarCodigo'
+export { useAtenderEscaneo } from './LectorContext'

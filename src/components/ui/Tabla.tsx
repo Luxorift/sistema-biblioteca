@@ -15,7 +15,7 @@ export function Tabla({ columnas, anchoMinimo, children }: TablaProps) {
       <table
         className={cn(
           'w-full border-collapse text-left',
-          '[&_tbody_tr]:border-borde [&_tbody_tr]:border-t-2 [&_td]:p-4 [&_th]:p-4',
+          '[&_tbody_tr]:border-borde [&_tbody_tr]:border-t-2 [&_td]:p-4 [&_td_button]:whitespace-nowrap [&_th]:p-4',
           'print:min-w-0 print:[&_td]:p-2 print:[&_th]:p-2',
           anchoMinimo,
         )}

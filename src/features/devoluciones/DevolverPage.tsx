@@ -11,6 +11,7 @@ import { SinResultados } from '@/components/ui/SinResultados'
 import { Tabla } from '@/components/ui/Tabla'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
+import { useAtenderEscaneo } from '@/features/lector'
 import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { coincide } from '@/lib/texto'
@@ -59,6 +60,18 @@ export function DevolverPage() {
     setFecha(hoy)
     setError(null)
   }
+  // Escanear un libro prestado abre su devolución; falta confirmarla.
+  useAtenderEscaneo(({ tipo, codigo }) => {
+    if (tipo !== 'libro') return false
+    const prestamo = prestamos.data?.find((fila) => fila.codigo === codigo)
+    if (!prestamo) {
+      void prestamos.refetch()
+      return false
+    }
+    setResumen(null)
+    confirmar(prestamo)
+    return true
+  })
   const devolver = async () => {
     if (!seleccionado) return
     if (fecha < seleccionado.fechaPrestamo || fecha > hoy) {
@@ -97,7 +110,7 @@ export function DevolverPage() {
     <div className="space-y-6">
       {prestamoId && (
         <Tarjeta>
-          <p>Mostrando el préstamo elegido desde la credencial.</p>
+          <p>Mostrando el préstamo elegido.</p>
           <Button
             variante="secundario"
             onClick={() => {
@@ -141,8 +154,8 @@ export function DevolverPage() {
           >
             <h2 className="text-2xl font-bold">1. Busca el préstamo</h2>
             <p className="text-tinta-suave">
-              Busca por código, material o persona. Después pulsa Registrar devolución y
-              confirma la fecha.
+              Escanea el libro o busca por código, material o persona. Después pulsa
+              Registrar devolución y confirma la fecha.
             </p>
             <div className="grid gap-4 md:grid-cols-3">
               <TextField

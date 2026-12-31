@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
+import { LectorProvider } from '@/features/lector'
 import { PrestamosPage } from '@/features/prestamos/PrestamosPage'
 import { DevolverPage } from '@/features/devoluciones/DevolverPage'
 import { consultarCredencial } from '@/features/personas/api'
@@ -40,7 +41,9 @@ function montar(elemento: React.ReactNode, ruta = '/prestamos') {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={cliente}>
-      <MemoryRouter initialEntries={[ruta]}>{elemento}</MemoryRouter>
+      <MemoryRouter initialEntries={[ruta]}>
+        <LectorProvider>{elemento}</LectorProvider>
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -80,7 +83,10 @@ it('el mostrador transfiere la persona de la credencial al formulario de présta
   })
   montar(<PrestamosPage />)
   const usuario = userEvent.setup()
-  await usuario.type(screen.getByLabelText('Código de credencial'), 'PER-000001{Enter}')
+  await usuario.type(
+    screen.getByLabelText('Código de libro o persona'),
+    'PER-000001{Enter}',
+  )
   await usuario.click(
     await screen.findByRole('button', { name: 'Prestar a esta persona' }),
   )
@@ -141,7 +147,10 @@ it('permite devolver un segundo libro desde la credencial sin quedarse en el pri
   })
   montar(<PrestamosPage />)
   const usuario = userEvent.setup()
-  await usuario.type(screen.getByLabelText('Código de credencial'), "PER'000001{Enter}")
+  await usuario.type(
+    screen.getByLabelText('Código de libro o persona'),
+    "PER'000001{Enter}",
+  )
   expect(vi.mocked(consultarCredencial).mock.calls[0][0]).toBe('PER-000001')
   await usuario.click(await screen.findByRole('link', { name: /Devolver BIB-000001/ }))
   await usuario.click(await screen.findByRole('button', { name: 'Registrar devolución' }))

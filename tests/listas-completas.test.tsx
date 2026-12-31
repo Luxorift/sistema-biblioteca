@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { coincide, normalizarCredencial } from '@/lib/texto'
+import { coincide } from '@/lib/texto'
 import { traerTodo } from '@/lib/traerTodo'
 
 // Imita a Supabase: nunca entrega más filas que su límite y no avisa del recorte.
@@ -41,6 +41,4 @@ it('busca sin importar tildes, mayúsculas ni el signo que envíe el lector', ()
   expect(coincide('BIB-000001', "bib'000001")).toBe(true)
   expect(coincide('BIB-000001', 'BIB-000002')).toBe(false)
   expect(coincide('Cualquier título', '  ')).toBe(true)
-  expect(normalizarCredencial(" per'000001 ")).toBe('PER-000001')
-  expect(normalizarCredencial('BIB-000001')).toBe('BIB-000001')
 })

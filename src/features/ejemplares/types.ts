@@ -1,9 +1,5 @@
 export type EstadoEjemplar =
-  | 'disponible'
-  | 'prestado'
-  | 'en_reparacion'
-  | 'perdido'
-  | 'baja'
+  'disponible' | 'prestado' | 'en_reparacion' | 'perdido' | 'baja'
 
 export interface PrestamoActivoResumen {
   prestamoId: number
@@ -33,3 +29,9 @@ export interface DatosActualizarEjemplar {
   ubicacionId: number | null
   observaciones: string
 }
+
+/** Lo que se necesita saber de una copia al escanear su etiqueta. */
+export type CopiaConsultada = Pick<
+  EjemplarDetallado,
+  'id' | 'codigo' | 'titulo' | 'ubicacion' | 'estado' | 'observaciones' | 'prestamoActivo'
+>

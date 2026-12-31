@@ -7,7 +7,7 @@ const variantes: Record<VarianteBoton, string> = {
   secundario: 'border-borde bg-white text-tinta hover:border-tinta-suave hover:bg-papel',
   peligro: 'border-transparent bg-peligro text-white hover:opacity-95',
   'peligro-suave':
-    'border-red-300 bg-red-50 text-red-900 hover:border-red-400 hover:bg-red-100 active:bg-red-200',
+    'border-red-300 bg-red-50 text-red-900 hover:border-red-400 hover:bg-red-100 active:bg-red-200 dark:border-red-500 dark:bg-red-950/30 dark:text-red-300 dark:hover:bg-red-950/60',
 }
 
 // Lo comparten los botones y los enlaces que se ven como botón: área táctil cómoda
