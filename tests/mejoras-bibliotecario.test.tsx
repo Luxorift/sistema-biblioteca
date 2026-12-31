@@ -68,6 +68,9 @@ const prestamo = (cambios: Partial<PrestamoHistorico> = {}): PrestamoHistorico =
   persona: 'Pérez, Ana',
   dni: '12345678',
   tipoPersona: 'Alumno',
+  grado: null,
+  seccion: null,
+  celular: null,
   fechaPrestamo: hoy,
   fechaLimite: null,
   fechaDevolucion: null,
@@ -256,6 +259,9 @@ const persona: Persona = {
   apellidoMaterno: null,
   dni: '12345678',
   correo: null,
+  grado: 9,
+  seccion: 'B',
+  celular: null,
   activo: true,
 }
 function montarEdicion() {
@@ -378,6 +384,9 @@ it('la lista de Excel omite a quien ya está registrado y pide confirmar', async
       nombres: 'Luis',
       tipo: 'Alumno',
       correo: '',
+      grado: null,
+      seccion: '',
+      celular: '',
     },
   ])
 })

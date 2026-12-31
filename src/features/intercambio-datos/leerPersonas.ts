@@ -1,6 +1,7 @@
 import type ExcelJS from 'exceljs'
 import { z } from 'zod'
 import { esquemaPersona } from '@/features/personas'
+import { leerSalon, nombreGrado, type Nivel } from '@/lib/salon'
 import { normalizarTexto } from '@/lib/texto'
 import { abrirLibro, valorCelda } from './leerExcel'
 import type { ArchivoPersonas, PersonaExcel } from './types'
@@ -13,29 +14,54 @@ export const columnasPersonas: Record<CampoPersona, string> = {
   apellidoMaterno: 'Apellido materno',
   nombres: 'Nombres',
   tipo: 'Tipo',
+  grado: 'Grado',
+  seccion: 'Sección',
+  celular: 'Celular',
   correo: 'Correo',
 }
 
-const aliasColumnas: Record<CampoPersona, string[]> = {
+// "Nivel" solo completa el grado: hay listas que lo ponen en su propia columna.
+type ColumnaExcel = CampoPersona | 'nivel'
+
+const aliasColumnas: Record<ColumnaExcel, string[]> = {
   dni: ['dni', 'numero de dni', 'n dni', 'nro dni', 'numero de documento', 'documento'],
   apellidoPaterno: ['apellido paterno', 'ap paterno', 'ape paterno', 'paterno'],
   apellidoMaterno: ['apellido materno', 'ap materno', 'ape materno', 'materno'],
   nombres: ['nombres', 'nombre'],
   tipo: ['tipo', 'tipo de persona', 'cargo'],
+  grado: ['grado', 'grado y seccion', 'salon', 'aula', 'ano y seccion'],
+  nivel: ['nivel'],
+  seccion: ['seccion'],
+  celular: [
+    'celular',
+    'telefono',
+    'celular del apoderado',
+    'telefono del apoderado',
+    'celular apoderado',
+    'telefono apoderado',
+    'whatsapp',
+  ],
   correo: ['correo', 'correo electronico', 'email', 'e mail'],
 }
-const campos = Object.keys(aliasColumnas) as CampoPersona[]
+const campos = Object.keys(columnasPersonas) as CampoPersona[]
+const columnas = Object.keys(aliasColumnas) as ColumnaExcel[]
 const obligatorios: CampoPersona[] = ['dni', 'apellidoPaterno', 'nombres']
 
 const MAXIMO_FILAS = 5000
 const FILAS_PARA_BUSCAR_CABECERA = 20
 
-const esquemaFila = esquemaPersona.omit({ tipoPersonaId: true }).extend({
+const esquemaFila = esquemaPersona.omit({ tipoPersonaId: true, grado: true }).extend({
   tipo: z
     .string()
     .trim()
     .min(1, 'Falta el tipo de persona.')
     .max(80, 'El tipo de persona es demasiado largo.'),
+  grado: z
+    .string()
+    .refine(
+      (valor) => !valor || leerSalon(valor),
+      'No se entiende el grado. Escríbelo como "3 secundaria" o "5 primaria".',
+    ),
 })
 
 function nombreColumna(valor: ExcelJS.CellValue): string {
@@ -54,10 +80,10 @@ function buscarCabecera(hoja: ExcelJS.Worksheet) {
   const ultima = Math.min(hoja.rowCount, FILAS_PARA_BUSCAR_CABECERA)
   for (let numero = 1; numero <= ultima; numero++) {
     const fila = hoja.getRow(numero)
-    const posiciones: Partial<Record<CampoPersona, number>> = {}
+    const posiciones: Partial<Record<ColumnaExcel, number>> = {}
     fila.eachCell((celda, columna) => {
       const nombre = nombreColumna(celda.value)
-      const campo = campos.find((clave) => aliasColumnas[clave].includes(nombre))
+      const campo = columnas.find((clave) => aliasColumnas[clave].includes(nombre))
       if (campo) posiciones[campo] ??= columna
     })
     if (obligatorios.every((campo) => posiciones[campo])) return { numero, posiciones }
@@ -70,6 +96,7 @@ export async function leerArchivoPersonas(
   buffer: ArrayBuffer,
   nombre: string,
   tipoPorDefecto: string,
+  nivelPorDefecto: Nivel | '' = '',
 ): Promise<ArchivoPersonas> {
   const libro = await abrirLibro(buffer, nombre)
   const personas: PersonaExcel[] = []
@@ -83,17 +110,22 @@ export async function leerArchivoPersonas(
     conCabecera = true
     hoja.eachRow((fila, numero) => {
       if (numero <= cabecera.numero) return
-      const celda = (campo: CampoPersona) => {
+      const celda = (campo: ColumnaExcel) => {
         const columna = cabecera.posiciones[campo]
         return columna ? fila.getCell(columna).value : null
       }
-      const texto = (campo: CampoPersona) => String(valorCelda(celda(campo)) ?? '').trim()
+      const texto = (campo: ColumnaExcel) => String(valorCelda(celda(campo)) ?? '').trim()
+      const grado = `${texto('grado')} ${texto('nivel')}`.trim()
+      const salon = texto('grado') ? leerSalon(grado, nivelPorDefecto) : null
       const datos: PersonaExcel = {
         dni: leerDni(celda('dni')),
         apellidoPaterno: texto('apellidoPaterno'),
         apellidoMaterno: texto('apellidoMaterno'),
         nombres: texto('nombres'),
         tipo: texto('tipo') || tipoPorDefecto.trim(),
+        grado: salon ? nombreGrado(salon.grado) : texto('grado') && grado,
+        seccion: texto('seccion') || (salon?.seccion ?? ''),
+        celular: texto('celular'),
         correo: texto('correo'),
       }
       // Las filas sin datos de la persona son separadores o adornos de la hoja.

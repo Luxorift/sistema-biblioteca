@@ -1,30 +1,19 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Dialog } from '@/components/ui/Dialog'
+import { CamaraDiferida } from './components/CamaraDiferida'
 import { EntradaCodigo } from './components/EntradaCodigo'
 import { ResultadoEscaneo } from './components/ResultadoEscaneo'
-import type { CodigoEscaneado } from './identificarCodigo'
-import { LectorContext, type Atendedor } from './LectorContext'
+import { MOTIVO_ISBN, type CodigoEscaneado } from './identificarCodigo'
+import { LectorContext, type Atendedor, type AtenderIsbn } from './LectorContext'
 import { useLectorTeclado } from './useLectorTeclado'
-
-// El motor de lectura pesa: solo se descarga al abrir la cámara.
-const CamaraLector = lazy(async () => ({
-  default: (await import('./components/CamaraLector')).CamaraLector,
-}))
 
 const TITULOS = {
   persona: 'Credencial escaneada',
   libro: 'Libro escaneado',
+  isbn: 'Código de la editorial',
   desconocido: 'Código no reconocido',
 }
 
@@ -37,7 +26,8 @@ interface Lectura {
 export function LectorProvider({ children }: { children: ReactNode }) {
   const { key: pantalla } = useLocation()
   const atendedores = useRef(new Set<Atendedor>())
-  const [camaraAbierta, setCamaraAbierta] = useState(false)
+  const atendedoresIsbn = useRef(new Set<AtenderIsbn>())
+  const [camara, setCamara] = useState({ abierta: false, aceptaIsbn: false })
   const [lectura, setLectura] = useState<Lectura | null>(null)
   // Al ir a otra pantalla desde la ficha, la ventana se cierra sola.
   const visible = lectura?.pantalla === pantalla ? lectura : null
@@ -47,17 +37,25 @@ export function LectorProvider({ children }: { children: ReactNode }) {
     return () => void atendedores.current.delete(atendedor)
   }, [])
 
+  const registrarIsbn = useCallback((atender: AtenderIsbn) => {
+    atendedoresIsbn.current.add(atender)
+    return () => void atendedoresIsbn.current.delete(atender)
+  }, [])
+
   const recibir = useCallback(
     (codigo: CodigoEscaneado) => {
       let atendido = false
-      if (codigo.tipo !== 'desconocido') {
+      if (codigo.tipo === 'isbn') {
+        atendido = atendedoresIsbn.current.size > 0
+        atendedoresIsbn.current.forEach((atender) => atender(codigo.codigo))
+      } else if (codigo.tipo !== 'desconocido') {
         const enOrden = [...atendedores.current].sort(
           (a, b) => Number(a.respaldo) - Number(b.respaldo),
         )
         for (const { atender } of enOrden)
           atendido = atender(codigo, atendido) || atendido
       }
-      setCamaraAbierta(false)
+      setCamara({ abierta: false, aceptaIsbn: false })
       setLectura((anterior) =>
         atendido ? null : { numero: (anterior?.numero ?? 0) + 1, codigo, pantalla },
       )
@@ -67,23 +65,27 @@ export function LectorProvider({ children }: { children: ReactNode }) {
   useLectorTeclado(recibir)
 
   const lector = useMemo(
-    () => ({ recibir, registrar, abrirCamara: () => setCamaraAbierta(true) }),
-    [recibir, registrar],
+    () => ({
+      recibir,
+      registrar,
+      registrarIsbn,
+      abrirCamara: () =>
+        setCamara({ abierta: true, aceptaIsbn: atendedoresIsbn.current.size > 0 }),
+    }),
+    [recibir, registrar, registrarIsbn],
   )
 
   return (
     <LectorContext value={lector}>
       {children}
       <Dialog
-        abierto={camaraAbierta}
+        abierto={camara.abierta}
         titulo="Escanear con la cámara"
         anchoAmplio
-        onCerrar={() => setCamaraAbierta(false)}
+        onCerrar={() => setCamara({ abierta: false, aceptaIsbn: false })}
       >
         <div data-lector className="space-y-5">
-          <Suspense fallback={<IndicadorCarga mensaje="Preparando la cámara…" />}>
-            <CamaraLector onCodigo={recibir} />
-          </Suspense>
+          <CamaraDiferida onCodigo={recibir} aceptaIsbn={camara.aceptaIsbn} />
           <EntradaCodigo />
         </div>
       </Dialog>
@@ -93,14 +95,22 @@ export function LectorProvider({ children }: { children: ReactNode }) {
         anchoAmplio
         onCerrar={() => setLectura(null)}
       >
-        <div data-lector>
-          {visible?.codigo.tipo === 'desconocido' ? (
-            <Alert>{visible.codigo.motivo}</Alert>
-          ) : (
-            visible && <ResultadoEscaneo key={visible.numero} codigo={visible.codigo} />
-          )}
-        </div>
+        <div data-lector>{visible && <ContenidoLectura {...visible} />}</div>
       </Dialog>
     </LectorContext>
   )
+}
+
+function ContenidoLectura({ numero, codigo }: Lectura) {
+  if (codigo.tipo === 'desconocido') return <Alert>{codigo.motivo}</Alert>
+  if (codigo.tipo === 'isbn')
+    return (
+      <div className="space-y-4">
+        <p>{MOTIVO_ISBN}</p>
+        <BotonEnlace to={`/materiales?tab=agregar&isbn=${codigo.codigo}`}>
+          Registrar este libro o agregar copias
+        </BotonEnlace>
+      </div>
+    )
+  return <ResultadoEscaneo key={numero} codigo={codigo} />
 }

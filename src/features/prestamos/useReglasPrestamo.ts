@@ -1,16 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { guardarReglasPrestamo, obtenerReglasPrestamo } from './api'
+import { cambiarConsultaPublica, guardarReglasPrestamo, obtenerAjustes } from './api'
 
-const claveReglas = ['reglas-prestamo']
+const claveAjustes = ['ajustes']
 
-export function useReglasPrestamo() {
-  return useQuery({ queryKey: claveReglas, queryFn: obtenerReglasPrestamo })
+export function useAjustes() {
+  return useQuery({ queryKey: claveAjustes, queryFn: obtenerAjustes })
 }
 
-export function useGuardarReglasPrestamo() {
+function useCambiarAjustes<Datos>(cambiar: (datos: Datos) => Promise<void>) {
   const cliente = useQueryClient()
   return useMutation({
-    mutationFn: guardarReglasPrestamo,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: claveReglas }),
+    mutationFn: cambiar,
+    onSuccess: () => cliente.invalidateQueries({ queryKey: claveAjustes }),
   })
 }
+
+export const useGuardarReglasPrestamo = () => useCambiarAjustes(guardarReglasPrestamo)
+export const useCambiarConsultaPublica = () => useCambiarAjustes(cambiarConsultaPublica)

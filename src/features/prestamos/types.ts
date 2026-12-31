@@ -60,6 +60,10 @@ export interface PrestamoHistorico {
   persona: string
   dni: string
   tipoPersona: string
+  grado: number | null
+  seccion: string | null
+  /** Del apoderado, si es un alumno. */
+  celular: string | null
   fechaPrestamo: string
   fechaLimite: string | null
   fechaDevolucion: string | null
@@ -75,4 +79,10 @@ export interface ReglasPrestamo {
   maximoPorPersona: number | null
   /** Impide prestar a quien tiene materiales atrasados. */
   bloquearAtrasados: boolean
+}
+
+export interface AjustesBiblioteca {
+  reglas: ReglasPrestamo
+  /** Cualquiera puede buscar libros sin cuenta. */
+  consultaPublica: boolean
 }

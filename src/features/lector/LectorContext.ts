@@ -4,6 +4,8 @@ import type { CodigoBiblioteca, CodigoEscaneado } from './identificarCodigo'
 /** Devuelve true si la pantalla usó el código. */
 export type AtenderEscaneo = (codigo: CodigoBiblioteca, yaAtendido: boolean) => boolean
 
+export type AtenderIsbn = (isbn: string) => void
+
 export interface Atendedor {
   atender: AtenderEscaneo
   respaldo: boolean
@@ -14,12 +16,14 @@ interface Lector {
   recibir: (codigo: CodigoEscaneado) => void
   abrirCamara: () => void
   registrar: (atendedor: Atendedor) => () => void
+  registrarIsbn: (atender: AtenderIsbn) => () => void
 }
 
 export const LectorContext = createContext<Lector>({
   recibir: () => {},
   abrirCamara: () => {},
   registrar: () => () => {},
+  registrarIsbn: () => () => {},
 })
 
 export function useLector() {
@@ -39,4 +43,12 @@ export function useAtenderEscaneo(manejador: AtenderEscaneo, respaldo = false) {
       }),
     [registrar, respaldo],
   )
+}
+
+// Solo las pantallas de libros usan el código de la editorial. En las demás se explica
+// que hay que escanear la etiqueta de la biblioteca.
+export function useAtenderIsbn(manejador: AtenderIsbn) {
+  const { registrarIsbn } = useLector()
+  const atender = useEffectEvent(manejador)
+  useEffect(() => registrarIsbn((isbn) => atender(isbn)), [registrarIsbn])
 }

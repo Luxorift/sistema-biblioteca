@@ -26,6 +26,16 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
+    // Sin cuenta: solo qué libros hay. Ver la función catalogo_publico de la base.
+    path: '/catalogo',
+    lazy: async () => {
+      const { CatalogoPublicoPage } = await import('@/features/catalogo-publico')
+      return { Component: CatalogoPublicoPage }
+    },
+    errorElement: <ErrorPage />,
+    hydrateFallbackElement: <LoadingScreen />,
+  },
+  {
     // Todo lo de abajo exige sesión y perfil activo.
     element: <RequireAuth />,
     errorElement: <ErrorPage />,
@@ -125,11 +135,41 @@ export const router = createBrowserRouter([
             },
           },
           {
+            path: 'pasar-de-grado',
+            lazy: async () => {
+              const { PasarDeGradoPage } =
+                await import('@/features/personas/PasarDeGradoPage')
+              return { Component: PasarDeGradoPage }
+            },
+          },
+          {
+            path: 'constancia',
+            lazy: async () => {
+              const { ConstanciaPage } =
+                await import('@/features/personas/ConstanciaPage')
+              return { Component: ConstanciaPage }
+            },
+          },
+          {
             path: 'ejemplares',
             lazy: async () => {
               const { EjemplaresPage } =
                 await import('@/features/ejemplares/EjemplaresPage')
               return { Component: () => <EjemplaresPage /> }
+            },
+          },
+          {
+            path: 'reservas',
+            lazy: async () => {
+              const { ReservasPage } = await import('@/features/reservas')
+              return { Component: ReservasPage }
+            },
+          },
+          {
+            path: 'inventario',
+            lazy: async () => {
+              const { InventarioPage } = await import('@/features/inventario')
+              return { Component: InventarioPage }
             },
           },
           {

@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { ListaDatos } from '@/components/ui/ListaDatos'
 import { ResumenOperacion } from '@/components/ui/ResumenOperacion'
+import { ReservasPorEntregar } from '@/features/reservas'
 import { formatearFecha } from '@/lib/fechas'
 import type { DevolucionConfirmada } from '../types'
 
@@ -24,6 +25,7 @@ export function ResumenDevolucion({ devolucion, onOtra }: ResumenDevolucionProps
           ['Fecha de devolución', formatearFecha(devolucion.fechaDevolucion)],
         ]}
       />
+      <ReservasPorEntregar materialId={devolucion.materialId} />
     </ResumenOperacion>
   )
 }

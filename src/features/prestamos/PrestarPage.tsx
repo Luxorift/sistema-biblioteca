@@ -13,6 +13,7 @@ import { Tabla } from '@/components/ui/Tabla'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
 import { useAtenderEscaneo } from '@/features/lector'
+import { AvisoReservas } from '@/features/reservas'
 import { fechaBiblioteca } from '@/lib/fechas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { coincide, normalizarTexto } from '@/lib/texto'
@@ -423,6 +424,13 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
         )}
         {personaSeleccionada && (
           <AvisoAtrasos codigoPersona={personaSeleccionada.codigo} />
+        )}
+        {materialSeleccionado && (
+          <AvisoReservas
+            materialId={materialSeleccionado.id}
+            personaId={personaSeleccionada?.id}
+            disponibles={materialSeleccionado.copias.length}
+          />
         )}
         <TextField
           label="Filtrar personas"

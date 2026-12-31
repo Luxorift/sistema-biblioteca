@@ -2,6 +2,7 @@ import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Button } from '@/components/ui/Button'
 import { Insignia } from '@/components/ui/Insignia'
 import { Tabla } from '@/components/ui/Tabla'
+import { nombreSalon } from '@/lib/salon'
 import type { Persona } from '../types'
 
 interface TablaPersonasProps {
@@ -12,7 +13,15 @@ interface TablaPersonasProps {
 export function TablaPersonas({ personas, onEditar }: TablaPersonasProps) {
   return (
     <Tabla
-      columnas={['Persona', 'Credencial', 'DNI', 'Tipo', 'Correo', 'Estado', 'Acciones']}
+      columnas={[
+        'Persona',
+        'Credencial',
+        'DNI',
+        'Tipo y salón',
+        'Contacto',
+        'Estado',
+        'Acciones',
+      ]}
       anchoMinimo="min-w-225"
     >
       <tbody>
@@ -23,8 +32,16 @@ export function TablaPersonas({ personas, onEditar }: TablaPersonasProps) {
             </td>
             <td className="font-mono">{persona.codigo}</td>
             <td>{persona.dni}</td>
-            <td>{persona.tipoPersona}</td>
-            <td>{persona.correo ?? '—'}</td>
+            <td>
+              {persona.tipoPersona}
+              <span className="text-tinta-suave block">
+                {nombreSalon(persona.grado, persona.seccion)}
+              </span>
+            </td>
+            <td>
+              {persona.celular ?? (!persona.correo && '—')}
+              <span className="block">{persona.correo}</span>
+            </td>
             <td>
               <Insignia tono={persona.activo ? 'exito' : 'neutro'}>
                 {persona.activo ? 'Activo' : 'Inactivo'}

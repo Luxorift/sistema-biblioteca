@@ -28,6 +28,7 @@ export interface DatosMaterial {
   editorial: string
   anio: number | null
   autores: string[]
+  isbn: string
   cantidad: number
   ubicacionesIds: (number | null)[]
 }

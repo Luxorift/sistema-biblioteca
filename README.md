@@ -27,26 +27,28 @@ Al abrir la carpeta en VS Code acepta instalar las extensiones recomendadas
 3. Ejecuta `supabase/migrations/20261031010000_ubicaciones_copias.sql` para exigir y asignar ubicaciones al crear copias.
 4. Ejecuta `supabase/migrations/20261031020000_importacion_exportacion_excel.sql` para habilitar el intercambio de datos.
 5. Ejecuta `supabase/migrations/20261230000000_mejoras_bibliotecario.sql` para habilitar las reglas de préstamo,
-   la renovación, la anulación y las listas de personas. **Va siempre al final:** si repites una migración anterior,
-   vuelve a ejecutar esta después, porque redefine algunas de sus funciones.
-6. Crea tu usuario en **Authentication > Users** y copia su UUID.
-7. Dale un perfil (sin perfil activo, la seguridad de la base bloquea todo):
+   la renovación, la anulación y las listas de personas.
+6. Ejecuta `supabase/migrations/20261231000000_ampliaciones.sql` para habilitar grado y sección, ISBN, reservas,
+   inventario y la consulta pública. **Va siempre al final:** si repites una migración anterior, vuelve a
+   ejecutar esta después, porque redefine algunas de sus funciones.
+7. Crea tu usuario en **Authentication > Users** y copia su UUID.
+8. Dale un perfil (sin perfil activo, la seguridad de la base bloquea todo):
 
 ```sql
 insert into public.perfiles (id, nombre, rol)
 values ('UUID-DEL-USUARIO', 'Tu nombre', 'admin');   -- o 'bibliotecario'
 ```
 
-8. Despliega las funciones que administran cuentas:
+9. Despliega las funciones que administran cuentas:
 
 ```bash
 supabase functions deploy crear-usuario
 supabase functions deploy cambiar-contrasena
 ```
 
-9. En **Authentication > URL Configuration** pon la dirección de la web en **Site URL** y agrega
-   `https://TU-DOMINIO/nueva-contrasena` en **Redirect URLs**. Sin esto, el enlace para recuperar
-   la contraseña no abre la pantalla correcta.
+10. En **Authentication > URL Configuration** pon la dirección de la web en **Site URL** y agrega
+    `https://TU-DOMINIO/nueva-contrasena` en **Redirect URLs**. Sin esto, el enlace para recuperar
+    la contraseña no abre la pantalla correcta.
 
 ## 3. Estructura
 
@@ -146,9 +148,10 @@ subida a `dev` o `main` y en cada pull request. No necesita claves reales.
 ## 9. Estado actual
 
 Implementado: sesión y roles, búsqueda/registro/edición de materiales, ejemplares,
-personas, préstamos, devoluciones, historial, catálogos, etiquetas con códigos de
-barras/QR, intercambio con Excel, reportes, reglas de préstamo, contraseñas y
-administración de usuarios. Las pantallas se cargan por ruta.
+personas, préstamos, devoluciones, reservas, historial, inventario por escaneo,
+catálogos, etiquetas con códigos de barras/QR, intercambio con Excel, reportes,
+constancias, reglas de préstamo, consulta pública, contraseñas y administración de
+usuarios. Se puede instalar y permite consultar sin internet. Las pantallas se cargan por ruta.
 
 La edición de materiales se realiza con una RPC transaccional. PostgreSQL valida
 los estados de ejemplares, protege el historial e impide prestar a personas
@@ -168,8 +171,8 @@ Los cambios de inventario y circulación invalidan las consultas relacionadas.
    préstamos abiertos. Si hay varios préstamos abiertos para un ejemplar, falla y
    revierte la migración; primero hay que corregir esos registros.
 3. Ejecuta después, en orden, las migraciones más nuevas que falten. La última es
-   `20261230000000_mejoras_bibliotecario.sql`; no borra ni cambia registros.
-4. Vuelve a desplegar `crear-usuario` y `cambiar-contrasena` (sección 2, paso 8).
+   `20261231000000_ampliaciones.sql`; no borra ni cambia registros.
+4. Vuelve a desplegar `crear-usuario` y `cambiar-contrasena` (sección 2, paso 9).
 5. Publica el frontend actualizado después de aplicar la migración. Sus pantallas
    de edición, devolución y personas requieren las nuevas RPC.
 6. Comprueba con una cuenta de prueba: editar material, prestar, devolver y buscar
@@ -183,7 +186,7 @@ migraciones porque no incluye todas las funciones, políticas ni triggers.
 Requisitos para las pruebas: Node.js 22.18+ (recomendado Node.js 24 LTS).
 Ejecuta `npm test`, `npm run lint` y `npm run build`.
 
-Las pruebas SQL ejecutan las cinco migraciones completas en PostgreSQL embebido
+Las pruebas SQL ejecutan las seis migraciones completas en PostgreSQL embebido
 (PGlite), incluidas las extensiones `unaccent` y `pg_trgm`. Simulan el esquema
 mínimo de Auth y el rol `authenticated`; comprueban RLS, rollback, estados,
 préstamos, devoluciones y búsqueda paginada sin acceder al Supabase remoto.
@@ -361,8 +364,8 @@ respaldo completo de PostgreSQL ni restaura automáticamente toda la biblioteca.
 ### Personas desde Excel
 
 **Importar personas** (`/datos?tab=personas`) registra una lista de hasta 5.000 filas.
-Necesita las columnas DNI, Apellido paterno y Nombres; Apellido materno, Tipo y Correo
-son opcionales, y hay una plantilla para descargar. Se recuperan los ceros iniciales que
+Necesita las columnas DNI, Apellido paterno y Nombres; Apellido materno, Tipo, Grado,
+Sección, Celular y Correo son opcionales, y hay una plantilla para descargar. Se recuperan los ceros iniciales que
 Excel quita del DNI. Las filas con errores se muestran y no se registran; los DNI que ya
 existen se omiten sin cambiar sus datos, así que se puede volver a cargar la lista corregida.
 La RPC `importar_personas(p_filas)` guarda todo en una transacción.
@@ -373,7 +376,7 @@ La RPC `importar_personas(p_filas)` guarda todo en una transacción.
 - **Usuarios y accesos > Contraseña**: un administrador pone una nueva a otro usuario.
   Usa la función `cambiar-contrasena`, que comprueba el rol en el servidor.
 - **¿Olvidaste tu contraseña?** (`/recuperar`): envía un enlace que abre
-  `/nueva-contrasena`. Requiere las direcciones de la sección 2 (paso 9) y que Supabase
+  `/nueva-contrasena`. Requiere las direcciones de la sección 2 (paso 10) y que Supabase
   pueda enviar correos; para uso real conviene configurar un SMTP propio.
 
 ## 17. Corregir, renovar y anular
@@ -393,5 +396,53 @@ por persona y si se bloquea a quien tiene atrasos. **Ambas reglas vienen apagada
 La base las comprueba en `validar_prestamo`; al incumplirse responde con el código
 `BL001` y un mensaje que la pantalla muestra tal cual.
 
-`/reportes` muestra la lista de morosos, con filtro por tipo de persona, y los
+`/reportes` muestra la lista de morosos, con filtro por tipo de persona y salón, y los
 materiales y personas con más préstamos en un período. Ambos se pueden imprimir.
+
+## 19. Alumnos: salón, avisos y constancias
+
+- `personas.grado` va de 1 a 11: 1 a 6 son primaria y 7 a 11, de 1.° a 5.° de secundaria.
+  `src/lib/salon.ts` lo convierte en texto y entiende formas como «3ro B sec.».
+- **Pasar de grado** (`/pasar-de-grado`) avanza a todos con `pasar_de_grado(p_cambios)`. Quienes
+  terminan quedan inactivos, salvo los que aún deben libros. No se puede deshacer.
+- **WhatsApp:** abre un mensaje ya escrito para el celular del apoderado. El sistema no envía
+  nada por su cuenta: lo revisa y envía el bibliotecario.
+- **Constancia de no adeudo** (`/constancia`): solo aparece si la persona no tiene préstamos
+  abiertos, consultados en ese momento. El nombre de la escuela se recuerda en el equipo.
+
+## 20. Registrar libros por ISBN
+
+Al escanear o escribir el ISBN en **Registrar libro nuevo**, `buscarLibroPorIsbn` consulta Open
+Library y, si no lo tiene, Google Books. Solo se envía el ISBN. Muchos libros escolares peruanos no
+figuran en esos catálogos: entonces se completa a mano. Si el libro ya está registrado, se ofrece
+agregar copias.
+
+## 21. Reservas
+
+`/reservas` apunta quién espera un material. `reservas_pendientes()` calcula el turno y qué copias
+hay para cada quien. Al devolver un libro reservado se avisa para apartarlo, y al prestarlo o
+renovarlo se advierte si alguien lo espera; la decisión es del bibliotecario. Un trigger cierra la
+reserva cuando esa persona recibe el libro.
+
+## 22. Inventario
+
+`/inventario` compara lo escaneado en cada estante con lo registrado: lo que falta, lo que está en
+otro sitio y lo que figura prestado pero está ahí. Puede durar varios días y hacerse entre varios.
+Solo hay un inventario abierto a la vez. Escanear no cambia ninguna copia: cada corrección tiene su
+propio botón.
+
+## 23. Consulta pública
+
+`/catalogo` funciona sin cuenta. Usa `catalogo_publico()`, lo único que puede ejecutar el rol
+`anon`: devuelve títulos, autores y cuántas copias hay disponibles, nunca personas ni préstamos.
+Viene encendida; un administrador la apaga en `/reglas`, donde también se imprime un cartel con su QR.
+
+## 24. Aplicación instalable y uso sin internet
+
+- `vite.config.ts` genera `/sw.js` a partir de `src/app/service-worker.js`, con la lista de archivos
+  de cada versión. Solo se activa en producción. Con internet siempre se abre la versión más nueva.
+- `src/lib/sinConexion` guarda en IndexedDB los materiales, copias, préstamos pendientes, reservas y
+  catálogos. La copia vence a los 7 días y se borra al cerrar sesión. Incluye nombres y DNI de
+  quienes tienen libros: en un equipo compartido hay que cerrar sesión.
+- **Sin internet solo se consulta.** Guardar falla al momento y nunca queda en espera, para que un
+  préstamo no se registre horas después. Las pantallas sin datos guardados lo dicen.

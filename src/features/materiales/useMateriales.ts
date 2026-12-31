@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { agregarEjemplares, buscarSimilares, registrarMaterial } from './api'
+import {
+  agregarEjemplares,
+  buscarFichaPorIsbn,
+  buscarSimilares,
+  registrarMaterial,
+} from './api'
+import { buscarLibroPorIsbn } from './buscarLibroPorIsbn'
 import type { DatosMaterial } from './types'
 
 export function useSimilares(titulo: string) {
@@ -8,6 +14,14 @@ export function useSimilares(titulo: string) {
     queryFn: () => buscarSimilares(titulo),
     enabled: titulo.trim().length >= 3,
     staleTime: 30_000,
+  })
+}
+export function useBuscarIsbn() {
+  return useMutation({
+    mutationFn: async (isbn: string) => {
+      const ficha = await buscarFichaPorIsbn(isbn)
+      return { ficha, libro: ficha ? null : await buscarLibroPorIsbn(isbn) }
+    },
   })
 }
 export function useRegistrarMaterial() {

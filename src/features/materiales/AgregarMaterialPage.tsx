@@ -1,13 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { useCatalogo, useEditoriales, useUbicaciones } from '@/features/catalogos'
+import { useAtenderIsbn } from '@/features/lector'
 import { irAlPaso } from '@/lib/guiarNavegacion'
+import { BuscarPorIsbn } from './components/BuscarPorIsbn'
 import { CamposCopiasMaterial } from './components/CamposCopiasMaterial'
 import { FormularioMaterial } from './components/FormularioMaterial'
 import { NuevoCatalogoDialog } from './components/NuevoCatalogoDialog'
@@ -17,9 +20,26 @@ import { esquemaMaterial, type FormularioMaterial as DatosFormulario } from './s
 import type { MaterialSimilar, ResumenMaterial } from './types'
 import { exigirUbicaciones, completarUbicaciones } from './ubicacionesCopias'
 import { useDebouncedValue } from './useDebouncedValue'
-import { useAgregarEjemplares, useRegistrarMaterial, useSimilares } from './useMateriales'
+import {
+  useAgregarEjemplares,
+  useBuscarIsbn,
+  useRegistrarMaterial,
+  useSimilares,
+} from './useMateriales'
 
 type Dialogo = 'tipos_material' | 'categorias' | 'ubicacion' | null
+
+const fichaVacia: DatosFormulario = {
+  titulo: '',
+  tipoMaterialId: 0,
+  categoriaId: null,
+  editorial: '',
+  anio: null,
+  autores: [],
+  isbn: '',
+  cantidad: 1,
+  ubicacionesIds: [null],
+}
 
 export function AgregarMaterialPage() {
   const copiasRef = useRef<HTMLElement>(null)
@@ -28,16 +48,7 @@ export function AgregarMaterialPage() {
   const mensajesRef = useRef<HTMLElement>(null)
   const formulario = useForm<DatosFormulario>({
     resolver: zodResolver(esquemaMaterial),
-    defaultValues: {
-      titulo: '',
-      tipoMaterialId: 0,
-      categoriaId: null,
-      editorial: '',
-      anio: null,
-      autores: [],
-      cantidad: 1,
-      ubicacionesIds: [null],
-    },
+    defaultValues: fichaVacia,
   })
   const titulo = useWatch({ control: formulario.control, name: 'titulo' })
   const tituloConDemora = useDebouncedValue(titulo)
@@ -48,6 +59,8 @@ export function AgregarMaterialPage() {
   const similares = useSimilares(tituloConDemora)
   const registrar = useRegistrarMaterial()
   const agregarCopias = useAgregarEjemplares()
+  const busquedaIsbn = useBuscarIsbn()
+  const [parametros, setParametros] = useSearchParams()
   const [dialogo, setDialogo] = useState<Dialogo>(null)
   const [error, setError] = useState<string | null>(null)
   const [pendiente, setPendiente] = useState<{
@@ -63,6 +76,75 @@ export function AgregarMaterialPage() {
     editoriales.isLoading
   const errorCatalogos =
     tipos.isError || categorias.isError || ubicaciones.isError || editoriales.isError
+
+  const buscarIsbn = async (isbn: string) => {
+    setError(null)
+    setPendiente(null)
+    setResumen(null)
+    // Otro libro es otra ficha, pero suele ser del mismo tipo y del mismo estante.
+    const { tipoMaterialId, categoriaId, ubicacionesIds } = formulario.getValues()
+    formulario.reset({
+      ...fichaVacia,
+      tipoMaterialId,
+      categoriaId,
+      ubicacionesIds: [ubicacionesIds[0] ?? null],
+    })
+    formulario.setValue('isbn', isbn)
+    try {
+      const { ficha, libro } = await busquedaIsbn.mutateAsync(isbn)
+      if (ficha) {
+        setPendiente({ materialId: ficha.id, titulo: ficha.titulo })
+        irAlPaso(copiasRef)
+      } else if (libro) {
+        formulario.setValue('titulo', libro.titulo)
+        formulario.setValue('editorial', libro.editorial)
+        formulario.setValue('anio', libro.anio)
+        formulario.setValue(
+          'autores',
+          libro.autores.map((nombre) => ({ nombre })),
+        )
+        irAlPaso(registroRef)
+      }
+    } catch {
+      // El aviso se muestra junto al ISBN.
+    }
+  }
+  useAtenderIsbn((isbn) => void buscarIsbn(isbn))
+
+  // Llega desde la ventana que aparece al escanear una contratapa en otra pantalla.
+  const isbnPedido = parametros.get('isbn')
+  const atenderPedido = useEffectEvent((isbn: string) => {
+    const nuevos = new URLSearchParams(parametros)
+    nuevos.delete('isbn')
+    setParametros(nuevos, { replace: true })
+    void buscarIsbn(isbn)
+  })
+  useEffect(() => {
+    if (!isbnPedido) return
+    const espera = window.setTimeout(() => atenderPedido(isbnPedido))
+    return () => window.clearTimeout(espera)
+  }, [isbnPedido])
+
+  const mensajeIsbn = () => {
+    if (busquedaIsbn.isError)
+      return {
+        variante: 'error' as const,
+        texto:
+          'No se pudo buscar el libro en internet. Llena la ficha a mano: el ISBN ya quedó escrito.',
+      }
+    if (!busquedaIsbn.data || busquedaIsbn.data.ficha) return undefined
+    return busquedaIsbn.data.libro
+      ? {
+          variante: 'exito' as const,
+          texto:
+            'Datos encontrados. Compáralos con el libro, corrige lo que haga falta y elige el tipo y la ubicación.',
+        }
+      : {
+          variante: 'error' as const,
+          texto:
+            'Ese libro no está en los catálogos de internet. Llena la ficha a mano: el ISBN ya quedó escrito.',
+        }
+  }
 
   const crearCopias = async (
     materialId: number,
@@ -135,7 +217,8 @@ export function AgregarMaterialPage() {
   }
 
   const reiniciar = () => {
-    formulario.reset()
+    formulario.reset(fichaVacia)
+    busquedaIsbn.reset()
     setResumen(null)
     setPendiente(null)
     setError(null)
@@ -164,6 +247,12 @@ export function AgregarMaterialPage() {
         <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
           <Alert>{error}</Alert>
         </section>
+      )}
+      {!pendiente && (
+        <BuscarPorIsbn
+          estado={{ buscando: busquedaIsbn.isPending, mensaje: mensajeIsbn() }}
+          onBuscar={(isbn) => void buscarIsbn(isbn)}
+        />
       )}
       {tituloConDemora.trim().length >= 3 && (
         <Similares
@@ -203,6 +292,7 @@ export function AgregarMaterialPage() {
               variante="secundario"
               onClick={() => {
                 setPendiente(null)
+                busquedaIsbn.reset()
                 irAlPaso(registroRef)
               }}
             >

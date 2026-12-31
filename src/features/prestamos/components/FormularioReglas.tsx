@@ -32,7 +32,9 @@ export function FormularioReglas({ reglas }: { reglas: ReglasPrestamo }) {
   }
 
   return (
-    <Tarjeta>
+    <Tarjeta className="print:hidden">
+      <h2 className="text-2xl font-bold">Reglas de préstamo</h2>
+      <p className="text-tinta-suave">Si no marcas nada, se puede prestar sin límite.</p>
       <form
         noValidate
         className="space-y-5"

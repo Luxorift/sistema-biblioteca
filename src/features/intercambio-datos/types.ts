@@ -141,6 +141,10 @@ export interface PersonaExcel {
   apellidoMaterno: string
   nombres: string
   tipo: string
+  /** Ya entendido y escrito igual para todos: "3.° de secundaria". */
+  grado: string
+  seccion: string
+  celular: string
   correo: string
 }
 

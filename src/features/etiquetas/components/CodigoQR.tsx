@@ -28,7 +28,7 @@ export function CodigoQR({ codigo, tamano = 80 }: CodigoQRProps) {
     return (
       <div
         style={{ width: tamano, height: tamano }}
-        className="bg-gray-100 flex items-center justify-center text-xs"
+        className="flex items-center justify-center bg-gray-100 text-xs"
         aria-hidden
       />
     )

@@ -1,6 +1,7 @@
 import type ExcelJS from 'exceljs'
 import type { DatosExportacion } from './types'
 import { fechaBiblioteca } from '@/lib/fechas'
+import { nombreGrado } from '@/lib/salon'
 
 const hojas: Record<string, { nombre: string; columnas: [string, string][] }> = {
   materiales: {
@@ -13,6 +14,7 @@ const hojas: Record<string, { nombre: string; columnas: [string, string][] }> = 
       ['categoria', 'Categoría'],
       ['editorial', 'Editorial'],
       ['anio', 'Año'],
+      ['isbn', 'ISBN'],
       ['copias_totales', 'Copias totales'],
       ['copias_activas', 'Copias activas'],
       ['disponibles', 'Disponibles'],
@@ -46,6 +48,9 @@ const hojas: Record<string, { nombre: string; columnas: [string, string][] }> = 
       ['dni', 'DNI'],
       ['correo', 'Correo'],
       ['tipo', 'Tipo de persona'],
+      ['grado', 'Grado'],
+      ['seccion', 'Sección'],
+      ['celular', 'Celular'],
       ['activo', 'Activo'],
       ['prestamos_pendientes', 'Préstamos pendientes'],
       ['creado_en', 'Creado en'],
@@ -67,6 +72,18 @@ const hojas: Record<string, { nombre: string; columnas: [string, string][] }> = 
       ['dias_atraso', 'Días de atraso'],
       ['registrado_por', 'Registrado por (ID)'],
       ['observaciones', 'Observaciones'],
+    ],
+  },
+  reservas: {
+    nombre: 'Reservas',
+    columnas: [
+      ['id', 'ID'],
+      ['titulo', 'Título'],
+      ['credencial', 'Credencial'],
+      ['persona', 'Persona'],
+      ['fecha_reserva', 'Fecha de reserva'],
+      ['fecha_cierre', 'Fecha de cierre'],
+      ['estado', 'Estado'],
     ],
   },
   categorias: {
@@ -224,15 +241,17 @@ export async function crearExcelExportacion(
         valores[key] =
           valor === null || valor === undefined
             ? null
-            : esFecha && typeof valor === 'string'
-              ? fechaExcel(valor)
-              : typeof valor === 'object'
-                ? JSON.stringify(valor)
-                : typeof valor === 'string' ||
-                    typeof valor === 'number' ||
-                    typeof valor === 'boolean'
-                  ? valor
-                  : String(valor)
+            : key === 'grado' && typeof valor === 'number'
+              ? nombreGrado(valor)
+              : esFecha && typeof valor === 'string'
+                ? fechaExcel(valor)
+                : typeof valor === 'object'
+                  ? JSON.stringify(valor)
+                  : typeof valor === 'string' ||
+                      typeof valor === 'number' ||
+                      typeof valor === 'boolean'
+                    ? valor
+                    : String(valor)
       }
       // Las cadenas se escriben como texto, incluso si comienzan por =, + o @.
       hoja.addRow(valores)

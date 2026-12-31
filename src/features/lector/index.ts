@@ -1,6 +1,7 @@
 export { LectorProvider } from './LectorProvider'
+export { CamaraDiferida } from './components/CamaraDiferida'
 export { BotonEscanear } from './components/BotonEscanear'
 export { EntradaCodigo } from './components/EntradaCodigo'
 export { ResultadoEscaneo } from './components/ResultadoEscaneo'
 export type { CodigoBiblioteca } from './identificarCodigo'
-export { useAtenderEscaneo } from './LectorContext'
+export { useAtenderEscaneo, useAtenderIsbn, useLector } from './LectorContext'

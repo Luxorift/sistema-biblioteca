@@ -36,6 +36,10 @@ const migracionMejoras = await readFile(
   ),
   'utf8',
 )
+const migracionAmpliaciones = await readFile(
+  new URL('../supabase/migrations/20261231000000_ampliaciones.sql', import.meta.url),
+  'utf8',
+)
 before(async () => {
   await db.exec(`
     create schema auth; create schema extensions;
@@ -70,6 +74,7 @@ before(async () => {
   await db.exec(migracionUbicaciones)
   await db.exec(migracionExcel)
   await db.exec(migracionMejoras)
+  await db.exec(migracionAmpliaciones)
   assert.equal(
     (await db.query('select ubicacion_id from ejemplares')).rows[0].ubicacion_id,
     null,
@@ -81,7 +86,8 @@ before(async () => {
 beforeEach(async () => {
   await db.exec(`reset role;
     truncate public.importaciones_excel cascade;
-    update public.ajustes_prestamo set maximo_por_persona=null, bloquear_atrasados=false;
+    update public.ajustes_prestamo set maximo_por_persona=null, bloquear_atrasados=false, catalogo_publico=true;
+    truncate public.pases_grado, public.inventarios restart identity cascade;
     truncate public.prestamos, public.ejemplares, public.material_autores, public.materiales,
       public.autores, public.editoriales, public.personas, public.tipos_persona,
       public.tipos_material, public.ubicaciones restart identity cascade;
@@ -413,6 +419,7 @@ test('la migración se puede volver a aplicar', async () => {
   await db.exec(migracionUbicaciones)
   await db.exec(migracionExcel)
   await db.exec(migracionMejoras)
+  await db.exec(migracionAmpliaciones)
 })
 
 test('los días y atrasos usan el calendario de Lima', () => {
@@ -770,4 +777,187 @@ test('importar personas crea tipos, omite DNI registrados y guarda todo o nada',
     (await fila(`select count(*)::int n from personas where dni='00000009'`)).n,
     0,
   )
+})
+
+const insertarPersona = (nombres, dni, grado, seccion = 'A') =>
+  db.query(
+    `insert into personas(tipo_persona_id,nombres,apellido_paterno,dni,grado,seccion) values(1,$1,'Soto',$2,$3,$4)`,
+    [nombres, dni, grado, seccion],
+  )
+const pasar = async (cambios) =>
+  (await fila('select pasar_de_grado($1::jsonb) as r', [JSON.stringify(cambios)])).r
+
+test('las personas se buscan por grado y sección, y sus datos se validan', async () => {
+  await insertarPersona('Luis', '00000001', 8, 'B')
+  await insertarPersona('Eva', '00000002', 8, 'A')
+  const buscar = async (grado, seccion) =>
+    (
+      await fila(`select buscar_personas('',null,null,null,0,25,$1::smallint,$2) as r`, [
+        grado,
+        seccion,
+      ])
+    ).r
+  assert.equal((await buscar(8, null)).total, 2)
+  const { total, personas } = await buscar(8, ' b ')
+  assert.deepEqual([total, personas[0].nombres, personas[0].seccion], [1, 'Luis', 'B'])
+  await assert.rejects(insertarPersona('Mal', '00000003', 12))
+  await assert.rejects(insertarPersona('Mal', '00000003', 1, 'b'))
+  await assert.rejects(db.query(`update personas set celular='123' where id=1`))
+  await db.query(`update personas set celular='987654321' where id=1`)
+})
+
+test('pasar de grado avanza a todos una sola vez y no desactiva a quien debe libros', async () => {
+  await insertarPersona('Luis', '00000001', 10)
+  await insertarPersona('Eva', '00000002', 11)
+  await db.query('update personas set grado=11 where id=1')
+  await prestar()
+  const cambios = [
+    { origen: 10, destino: 11 },
+    { origen: 11, destino: null },
+  ]
+  assert.deepEqual(await pasar(cambios), { cambiadas: 1, egresadas: 1, deudoras: 1 })
+  const personas = (
+    await db.query('select nombres, grado, activo from personas order by id')
+  ).rows
+  assert.deepEqual(personas, [
+    { nombres: 'Ana', grado: 11, activo: true },
+    { nombres: 'Luis', grado: 11, activo: true },
+    { nombres: 'Eva', grado: 11, activo: false },
+  ])
+  assert.equal((await fila('select count(*)::int n from pases_grado')).n, 1)
+  await assert.rejects(pasar([cambios[0], cambios[0]]), /repetido/)
+  await assert.rejects(pasar([]), /qué grados/)
+})
+
+test('la lista de Excel acepta grado, sección y celular; sin ellos sigue funcionando', async () => {
+  const base = { tipo: 'Alumno', nombres: 'Luis', apellido_paterno: 'Soto', correo: '' }
+  await db.query('select importar_personas($1::jsonb)', [
+    JSON.stringify([
+      { ...base, dni: '00000001', grado: 9, seccion: ' c ', celular: '987654321' },
+      { ...base, dni: '00000002' },
+    ]),
+  ])
+  const personas = (
+    await db.query(
+      `select grado, seccion, celular from personas where apellido_paterno='Soto' order by dni`,
+    )
+  ).rows
+  assert.deepEqual(personas, [
+    { grado: 9, seccion: 'C', celular: '987654321' },
+    { grado: null, seccion: null, celular: null },
+  ])
+})
+
+test('el ISBN se guarda, completa fichas antiguas y no se pierde al editar', async () => {
+  const registrar = (titulo, isbn) =>
+    fila(`select * from registrar_material($1,1,p_isbn => $2)`, [titulo, isbn])
+  const isbnDe = async (id) =>
+    (await fila('select isbn from materiales where id=$1', [id])).isbn
+  const nuevo = await registrar('Nuevo', '9786124258176')
+  assert.equal(await isbnDe(nuevo.material_id), '9786124258176')
+  assert.equal((await registrar('Original', '9780140328721')).ya_existia, true)
+  assert.equal(await isbnDe(1), '9780140328721')
+  await registrar('Original', '9786124258176')
+  assert.equal(await isbnDe(1), '9780140328721')
+  await editar(2, 2)
+  assert.equal(await isbnDe(1), '9780140328721')
+  const editarIsbn = (isbn) =>
+    db.query(
+      `select actualizar_material_con_ubicaciones(1,'Original',1,null,null,null,'{}',2,2,'{}',$1)`,
+      [isbn],
+    )
+  await editarIsbn('')
+  assert.equal(await isbnDe(1), null)
+  await assert.rejects(editarIsbn('123'))
+  // La versión anterior de la web no envía el ISBN.
+  assert.equal(
+    (await fila(`select * from registrar_material('Sin ISBN',1)`)).ya_existia,
+    false,
+  )
+})
+
+test('las reservas respetan el turno y se cierran al prestar', async () => {
+  await insertarPersona('Luis', '00000001', 8)
+  const reservar = (persona) => db.query('select reservar_material(1,$1)', [persona])
+  const pendientes = async () => (await fila('select reservas_pendientes() as r')).r
+  await reservar(2)
+  await reservar(1)
+  await assert.rejects(reservar(1), { code: 'BL001' })
+  assert.deepEqual(
+    (await pendientes()).map(({ nombres, turno, copias_disponibles }) => [
+      nombres,
+      turno,
+      copias_disponibles.length,
+    ]),
+    [
+      ['Luis', 1, 2],
+      ['Ana', 2, 2],
+    ],
+  )
+  await prestar()
+  assert.deepEqual(
+    (await pendientes()).map(({ nombres, turno }) => [nombres, turno]),
+    [['Luis', 1]],
+  )
+  assert.equal(
+    (await fila('select atendida from reservas where persona_id=1')).atendida,
+    true,
+  )
+  await assert.rejects(reservar(1), /ya tiene una copia/)
+  await db.query('select cancelar_reserva(1)')
+  await assert.rejects(db.query('select cancelar_reserva(1)'), /ya no está pendiente/)
+  assert.deepEqual(await pendientes(), [])
+  // Reservar no impide eliminar a una persona registrada por error.
+  await db.query('delete from personas where id=2')
+})
+
+test('hay un solo inventario abierto y cada copia cuenta una vez', async () => {
+  await db.query('insert into inventarios default values')
+  await assert.rejects(db.query('insert into inventarios default values'), {
+    code: '23505',
+  })
+  const leer = (ubicacion) => db.query('select registrar_lectura(1,1,$1)', [ubicacion])
+  await leer(1)
+  await leer(2)
+  assert.deepEqual(
+    (await db.query('select ubicacion_id from inventario_lecturas')).rows,
+    [{ ubicacion_id: 2 }],
+  )
+  await db.query('select terminar_inventario(1)')
+  await assert.rejects(leer(1), { code: 'BL001' })
+  await db.query('insert into inventarios default values')
+})
+
+test('sin iniciar sesión solo se ve el catálogo, y el administrador lo puede apagar', async () => {
+  await prestar()
+  await db.query(`select set_config('request.jwt.claim.sub','',false)`)
+  await db.exec('reset role; set role anon')
+  const catalogo = async () => (await fila('select catalogo_publico() as r')).r
+  const [libro] = await catalogo()
+  assert.deepEqual(libro, {
+    id: 1,
+    titulo: 'Original',
+    tipo: 'Libro',
+    categoria: null,
+    editorial: null,
+    anio: null,
+    autores: ['García'],
+    copias: 2,
+    disponibles: 1,
+  })
+  for (const tabla of ['personas', 'prestamos', 'materiales', 'reservas', 'inventarios'])
+    await assert.rejects(db.query(`select * from ${tabla}`), /permission denied/)
+  for (const funcion of [
+    'reservas_pendientes()',
+    "pasar_de_grado('[]')",
+    'buscar_personas()',
+  ])
+    await assert.rejects(db.query(`select ${funcion}`), /permission denied/)
+  await db.exec(
+    'reset role; update ajustes_prestamo set catalogo_publico=false; set role anon',
+  )
+  assert.equal(await catalogo(), null)
+  await db.query(`select set_config('request.jwt.claim.sub',$1,false)`, [admin])
+  await db.exec('reset role; set role authenticated')
+  assert.equal((await catalogo()).length, 1)
 })

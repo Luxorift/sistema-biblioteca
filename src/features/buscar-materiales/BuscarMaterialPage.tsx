@@ -10,6 +10,7 @@ import { SinResultados } from '@/components/ui/SinResultados'
 import { Tabla } from '@/components/ui/Tabla'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
+import { BotonEscanear, useAtenderIsbn } from '@/features/lector'
 import { coincide } from '@/lib/texto'
 import { usePaginas } from '@/lib/usePaginas'
 import { EditarMaterialDialog } from './components/EditarMaterialDialog'
@@ -22,6 +23,7 @@ export function BuscarMaterialPage() {
   const [autor, setAutor] = useState('')
   const [editorial, setEditorial] = useState('')
   const [anio, setAnio] = useState('')
+  const [isbn, setIsbn] = useState('')
   const [tipo, setTipo] = useState('')
   const [categoria, setCategoria] = useState('')
   const [disponibilidad, setDisponibilidad] = useState('')
@@ -37,13 +39,14 @@ export function BuscarMaterialPage() {
           (!autor || material.autores.some((nombre) => coincide(nombre, autor))) &&
           coincide(material.editorial ?? '', editorial) &&
           coincide(String(material.anio ?? ''), anio) &&
+          (material.isbn ?? '').includes(isbn.replace(/\D/g, '')) &&
           (!tipo || material.tipo === tipo) &&
           (!categoria || material.categoria === categoria) &&
           (!disponibilidad ||
             (disponibilidad === 'disponible' ? disponibles : !disponibles))
         )
       }),
-    [materiales, titulo, autor, editorial, anio, tipo, categoria, disponibilidad],
+    [materiales, titulo, autor, editorial, anio, isbn, tipo, categoria, disponibilidad],
   )
   const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
   const opciones = (campo: (material: MaterialEncontrado) => string | null) =>
@@ -57,10 +60,15 @@ export function BuscarMaterialPage() {
     setAutor('')
     setEditorial('')
     setAnio('')
+    setIsbn('')
     setTipo('')
     setCategoria('')
     setDisponibilidad('')
   }
+  useAtenderIsbn((leido) => {
+    limpiar()
+    setIsbn(leido)
+  })
   return (
     <div className="space-y-6">
       {consulta.isLoading && (
@@ -102,6 +110,12 @@ export function BuscarMaterialPage() {
                 value={anio}
                 onChange={(evento) => setAnio(evento.target.value)}
               />
+              <TextField
+                label="ISBN"
+                inputMode="numeric"
+                value={isbn}
+                onChange={(evento) => setIsbn(evento.target.value)}
+              />
               <Select
                 label="Tipo"
                 value={tipo}
@@ -132,7 +146,10 @@ export function BuscarMaterialPage() {
                 <option value="sin-disponibles">Sin copias disponibles</option>
               </Select>
             </div>
-            <BotonLimpiarFiltros onClick={limpiar} />
+            <div className="flex flex-wrap gap-3">
+              <BotonEscanear texto="Escanear libro" />
+              <BotonLimpiarFiltros onClick={limpiar} />
+            </div>
           </Tarjeta>
           <p className="text-tinta-suave" aria-live="polite">
             {filtrados.length}{' '}
@@ -189,6 +206,11 @@ export function BuscarMaterialPage() {
                           <BotonEnlace to={`/ejemplares?materialId=${material.id}`}>
                             Copias
                           </BotonEnlace>
+                          {material.copias.length > 0 && disponibles === 0 && (
+                            <BotonEnlace to={`/reservas?materialId=${material.id}`}>
+                              Reservar
+                            </BotonEnlace>
+                          )}
                         </div>
                       </td>
                     </tr>

@@ -37,6 +37,7 @@ export async function actualizarMaterial(
     p_cantidad_total: datos.cantidadCopias,
     p_cantidad_disponibles: datos.cantidadDisponibles,
     p_ubicaciones_nuevas: datos.ubicacionesNuevas,
+    p_isbn: datos.isbn,
   })
   if (!error) return
   if (error.code === '23505') throw new Error('MATERIAL_DUPLICADO')
@@ -55,7 +56,7 @@ export async function buscarMateriales(): Promise<MaterialEncontrado[]> {
     supabase
       .from('materiales')
       .select(
-        'id, titulo, anio_publicacion, tipo_material_id, categoria_id, editorial_id',
+        'id, titulo, anio_publicacion, isbn, tipo_material_id, categoria_id, editorial_id',
         { count: 'exact' },
       )
       .order('titulo')
@@ -168,6 +169,7 @@ export async function buscarMateriales(): Promise<MaterialEncontrado[]> {
       id: number
       titulo: string
       anio_publicacion: number | null
+      isbn: string | null
       tipo_material_id: number
       categoria_id: number | null
       editorial_id: number | null
@@ -185,6 +187,7 @@ export async function buscarMateriales(): Promise<MaterialEncontrado[]> {
       ? (editorialesPorId.get(fila.editorial_id) ?? null)
       : null,
     anio: fila.anio_publicacion,
+    isbn: fila.isbn,
     autores: autoresPorMaterial.get(fila.id) ?? [],
     copias: copiasPorMaterial.get(fila.id) ?? [],
   }))

@@ -35,6 +35,20 @@ export async function buscarSimilares(titulo: string): Promise<MaterialSimilar[]
     copias: copiasPorMaterial.get(material.id) ?? 0,
   }))
 }
+/** Una ficha ya registrada con ese ISBN: entonces solo hay que agregar copias. */
+export async function buscarFichaPorIsbn(
+  isbn: string,
+): Promise<{ id: number; titulo: string } | null> {
+  const { data, error } = await supabase
+    .from('materiales')
+    .select('id, titulo')
+    .eq('isbn', isbn)
+    .order('id')
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  return data
+}
 export async function registrarMaterial(
   datos: DatosMaterial,
 ): Promise<ResultadoRegistro> {
@@ -45,6 +59,7 @@ export async function registrarMaterial(
     p_editorial: datos.editorial || null,
     p_anio: datos.anio,
     p_autores: datos.autores,
+    p_isbn: datos.isbn || null,
   })
   if (error) throw error
   const resultado = (data as { material_id: number; ya_existia: boolean }[] | null)?.[0]

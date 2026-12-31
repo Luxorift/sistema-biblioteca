@@ -10,15 +10,17 @@ export function ActionTile({ accion }: { accion: AccionInicio }) {
     <Link
       to={accion.ruta}
       className={cn(
-        'flex min-h-48 flex-col justify-between rounded-2xl p-6 text-white transition-all duration-200 ease-in-out cursor-pointer',
-        'shadow-md hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] active:shadow-md active:translate-y-0',
+        'flex min-h-48 cursor-pointer flex-col justify-between rounded-2xl p-6 text-white transition-all duration-200 ease-in-out',
+        'shadow-md hover:-translate-y-1 hover:shadow-xl active:translate-y-0 active:scale-[0.99] active:shadow-md',
         accion.color,
       )}
     >
       <Icono aria-hidden size={48} strokeWidth={2.2} />
       <span>
         <span className="block text-3xl font-bold tracking-tight">{accion.titulo}</span>
-        <span className="mt-1.5 block text-lg opacity-95 leading-snug">{accion.descripcion}</span>
+        <span className="mt-1.5 block text-lg leading-snug opacity-95">
+          {accion.descripcion}
+        </span>
       </span>
     </Link>
   )

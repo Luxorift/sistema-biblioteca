@@ -84,7 +84,10 @@ export function LoginPage() {
           >
             {isSubmitting ? 'Entrando…' : 'Entrar'}
           </Button>
-          <Enlace to="/recuperar">¿Olvidaste tu contraseña?</Enlace>
+          <div className="grid">
+            <Enlace to="/recuperar">¿Olvidaste tu contraseña?</Enlace>
+            <Enlace to="/catalogo">Buscar un libro sin iniciar sesión</Enlace>
+          </div>
         </form>
       </main>
     </div>

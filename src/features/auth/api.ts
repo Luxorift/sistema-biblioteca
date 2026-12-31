@@ -1,6 +1,8 @@
 // Todas las llamadas a Supabase de la autenticación viven aquí.
 // Los componentes NO llaman a supabase directamente: usan estas funciones.
+import { esFaltaDeConexion } from '@/lib/sinConexion/conexion'
 import { supabase } from '@/lib/supabase'
+import { olvidarSesion } from './sesionGuardada'
 import type { Perfil } from './types'
 
 export async function iniciarSesion(correo: string, contrasena: string) {
@@ -13,7 +15,9 @@ export async function iniciarSesion(correo: string, contrasena: string) {
 
 export async function cerrarSesion() {
   const { error } = await supabase.auth.signOut()
-  if (error) throw error
+  if (!error) return
+  if (!esFaltaDeConexion(error)) throw error
+  olvidarSesion()
 }
 
 // Quien deja la sesión abierta no expone su cuenta: se comprueba la contraseña actual.
