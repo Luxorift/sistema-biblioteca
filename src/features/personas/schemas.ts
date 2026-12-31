@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { ULTIMO_GRADO } from '@/lib/salon'
+import { limpiarCelular } from '@/lib/whatsapp'
 
 export const esquemaPersona = z.object({
   tipoPersonaId: z.number().positive('Elige el tipo de persona.'),
@@ -24,6 +26,15 @@ export const esquemaPersona = z.object({
     .refine(
       (valor) => !valor || z.email().safeParse(valor).success,
       'El correo no parece válido.',
+    ),
+  grado: z.number().int().min(1).max(ULTIMO_GRADO).nullable(),
+  seccion: z.string().trim().toUpperCase().max(20, 'La sección es demasiado larga.'),
+  celular: z
+    .string()
+    .transform(limpiarCelular)
+    .refine(
+      (valor) => !valor || /^9\d{8}$/.test(valor),
+      'El celular debe tener 9 números y empezar con 9.',
     ),
 })
 

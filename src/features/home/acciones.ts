@@ -1,6 +1,8 @@
 import {
   Barcode,
+  BookmarkCheck,
   ChartColumn,
+  ClipboardCheck,
   BookOpen,
   BookUp,
   FolderKanban,
@@ -43,6 +45,14 @@ export const accionesInicio: AccionInicio[] = [
     color: 'bg-lomo-azul',
   },
   {
+    id: 'reservas',
+    titulo: 'Reservas',
+    descripcion: 'Apunta quién espera un libro y avísale cuando vuelva.',
+    ruta: '/reservas',
+    icono: BookmarkCheck,
+    color: 'bg-lomo-vino',
+  },
+  {
     id: 'personas',
     titulo: 'Personas',
     descripcion: 'Registra a docentes, alumnos y personal escolar.',
@@ -65,6 +75,14 @@ export const accionesInicio: AccionInicio[] = [
     ruta: '/etiquetas',
     icono: Barcode,
     color: 'bg-lomo-azul',
+  },
+  {
+    id: 'inventario',
+    titulo: 'Inventario',
+    descripcion: 'Escanea los estantes y descubre qué falta o está mal puesto.',
+    ruta: '/inventario',
+    icono: ClipboardCheck,
+    color: 'bg-lomo-verde',
   },
   {
     id: 'catalogos',
@@ -92,8 +110,8 @@ export const accionesInicio: AccionInicio[] = [
   },
   {
     id: 'reglas',
-    titulo: 'Reglas de préstamo',
-    descripcion: 'Fija cuántos libros puede llevar cada persona.',
+    titulo: 'Reglas y consulta para alumnos',
+    descripcion: 'Fija límites de préstamo y deja buscar libros sin cuenta.',
     ruta: '/reglas',
     icono: SlidersHorizontal,
     color: 'bg-lomo-vino',

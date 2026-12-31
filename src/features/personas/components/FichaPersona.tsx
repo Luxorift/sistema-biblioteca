@@ -1,7 +1,11 @@
+import { BotonWhatsApp } from '@/components/ui/BotonWhatsApp'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Enlace } from '@/components/ui/Enlace'
 import { formatearFecha } from '@/lib/fechas'
+import { nombrePersona } from '@/lib/nombrePersona'
+import { nombreSalon } from '@/lib/salon'
+import { mensajeAtraso } from '@/lib/whatsapp'
 import type { ConsultaCredencial, PersonaCredencial } from '../types'
 
 interface FichaPersonaProps {
@@ -15,16 +19,19 @@ const enDias = (dias: number) => `${dias} ${dias === 1 ? 'día' : 'días'}`
 // Quién es la persona escaneada, qué debe y qué se puede hacer con ella ahora.
 export function FichaPersona({ credencial, textoPrestar, onPrestar }: FichaPersonaProps) {
   const { persona, prestamos, pendientes, atrasados, maxDiasAtraso } = credencial
+  const descripcion = [
+    persona.codigo,
+    persona.tipoPersona,
+    nombreSalon(persona.grado, persona.seccion),
+    persona.activo ? 'Persona activa' : 'Persona inactiva',
+  ]
   return (
     <div className="space-y-4">
       <div>
         <h3 className="text-xl font-bold">
           {persona.nombres} {persona.apellidoPaterno} {persona.apellidoMaterno ?? ''}
         </h3>
-        <p>
-          {persona.codigo} · {persona.tipoPersona} ·{' '}
-          {persona.activo ? 'Persona activa' : 'Persona inactiva'}
-        </p>
+        <p>{descripcion.filter(Boolean).join(' · ')}</p>
       </div>
       {!persona.activo && (
         <Alert>
@@ -40,9 +47,21 @@ export function FichaPersona({ credencial, textoPrestar, onPrestar }: FichaPerso
           Hay préstamos atrasados. El mayor atraso es de {enDias(maxDiasAtraso)}.
         </Alert>
       )}
-      <Button disabled={!persona.activo} onClick={() => onPrestar(persona)}>
-        {textoPrestar}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button disabled={!persona.activo} onClick={() => onPrestar(persona)}>
+          {textoPrestar}
+        </Button>
+        {persona.celular && atrasados > 0 && (
+          <BotonWhatsApp
+            celular={persona.celular}
+            destinatario={persona.nombres}
+            mensaje={mensajeAtraso(
+              nombrePersona(persona),
+              prestamos.filter(({ estaAtrasado }) => estaAtrasado),
+            )}
+          />
+        )}
+      </div>
       {prestamos.length > 0 ? (
         <ul className="space-y-3" aria-label="Préstamos de la credencial">
           {prestamos.map((prestamo) => (
@@ -68,7 +87,12 @@ export function FichaPersona({ credencial, textoPrestar, onPrestar }: FichaPerso
           ))}
         </ul>
       ) : (
-        <p>No tiene libros pendientes de devolución.</p>
+        <div>
+          <p>No tiene libros pendientes de devolución.</p>
+          <Enlace to={`/constancia?codigo=${persona.codigo}`}>
+            Imprimir constancia de no adeudo
+          </Enlace>
+        </div>
       )}
     </div>
   )

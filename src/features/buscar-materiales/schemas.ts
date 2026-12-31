@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { leerIsbn } from '@/lib/isbn'
 
 const anioMaximo = new Date().getFullYear() + 1
 
@@ -23,6 +24,11 @@ export const esquemaEditarMaterial = z
         nombre: z.string().trim().max(200, 'El autor es demasiado largo.'),
       }),
     ),
+    isbn: z
+      .string()
+      .trim()
+      .refine((valor) => !valor || leerIsbn(valor), 'Ese número no es un ISBN.')
+      .transform((valor) => leerIsbn(valor) ?? ''),
     ubicacionesNuevas: z.array(z.number().positive().nullable()),
     cantidadCopias: z
       .number()

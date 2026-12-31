@@ -4,6 +4,7 @@ import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
 import type { FormularioPersona } from '../schemas'
 import type { TipoPersona } from '../types'
+import { CamposSalonYCelular } from './CamposSalonYCelular'
 
 interface FormularioPersonaProps {
   formulario: UseFormReturn<FormularioPersona>
@@ -79,6 +80,16 @@ export function FormularioPersona({
           {...register('correo')}
         />
       </div>
+      <CamposSalonYCelular
+        campos={{
+          grado: register('grado', {
+            setValueAs: (valor) => (valor ? Number(valor) : null),
+          }),
+          seccion: register('seccion'),
+          celular: register('celular'),
+        }}
+        errores={errors}
+      />
       <Button type="submit" disabled={guardando}>
         {guardando ? 'Guardando…' : 'Guardar persona'}
       </Button>

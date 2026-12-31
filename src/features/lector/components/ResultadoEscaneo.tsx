@@ -80,7 +80,13 @@ function ResultadoCopia({
 }
 
 interface ResultadoProps {
-  consulta: { isFetching: boolean; isError: boolean; isSuccess: boolean; data?: unknown }
+  consulta: {
+    isFetching: boolean
+    isPaused: boolean
+    isError: boolean
+    isSuccess: boolean
+    data?: unknown
+  }
   inexistente: string
   children: ReactNode
 }
@@ -88,7 +94,7 @@ interface ResultadoProps {
 function Resultado({ consulta, inexistente, children }: ResultadoProps) {
   const referencia = useRef<HTMLElement>(null)
   const enfocado = useRef(false)
-  const { isFetching, isError, isSuccess, data } = consulta
+  const { isFetching, isPaused, isError, isSuccess, data } = consulta
 
   // Lleva al resultado una sola vez: no al actualizar datos en segundo plano.
   useEffect(() => {
@@ -106,7 +112,7 @@ function Resultado({ consulta, inexistente, children }: ResultadoProps) {
       aria-live="polite"
     >
       {isFetching && !data && <p role="status">Consultando el código…</p>}
-      {isError && (
+      {(isError || (isPaused && !data)) && (
         <Alert>
           No se pudo consultar el código. Revisa la conexión e intenta de nuevo.
         </Alert>

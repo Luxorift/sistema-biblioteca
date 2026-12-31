@@ -13,15 +13,30 @@ import {
   mensajeCamara,
 } from '../camara'
 import { descifrarVideo } from '../descifrar'
-import { identificarCodigo, type CodigoBiblioteca } from '../identificarCodigo'
+import {
+  identificarCodigo,
+  MOTIVO_ISBN,
+  type CodigoBiblioteca,
+  type CodigoIsbn,
+} from '../identificarCodigo'
 
 const ESPERA_ENTRE_LECTURAS_MS = 120
+// En modo continuo, una etiqueta que sigue a la vista no cuenta otra vez.
+const OLVIDAR_ETIQUETA_MS = 3000
 
 interface CamaraLectorProps {
-  onCodigo: (codigo: CodigoBiblioteca) => void
+  onCodigo: (codigo: CodigoBiblioteca | CodigoIsbn) => void
+  /** Sin esto, el código de la editorial se ignora: suele verse junto a la etiqueta. */
+  aceptaIsbn?: boolean
+  /** Sigue leyendo después de cada código, para pasar muchos libros seguidos. */
+  continuo?: boolean
 }
 
-export function CamaraLector({ onCodigo }: CamaraLectorProps) {
+export function CamaraLector({
+  onCodigo,
+  aceptaIsbn = false,
+  continuo = false,
+}: CamaraLectorProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   // "intento" permite volver a abrir la misma cámara después de un error.
   const [pedido, setPedido] = useState({ camara: camaraGuardada(), intento: 0 })
@@ -30,7 +45,8 @@ export function CamaraLector({ onCodigo }: CamaraLectorProps) {
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
 
-  const entregar = useEffectEvent((codigo: CodigoBiblioteca) => {
+  const entregar = useEffectEvent((codigo: CodigoBiblioteca | CodigoIsbn) => {
+    setAviso(null)
     avisarLectura()
     onCodigo(codigo)
   })
@@ -42,6 +58,7 @@ export function CamaraLector({ onCodigo }: CamaraLectorProps) {
     let flujo: MediaStream | null = null
     let cerrada = false
     let espera = 0
+    const vistas = new Map<string, number>()
 
     const apagar = () => {
       cerrada = true
@@ -62,13 +79,23 @@ export function CamaraLector({ onCodigo }: CamaraLectorProps) {
     const leer = async () => {
       const leidos = (await descifrarVideo(video, lienzo)).map(identificarCodigo)
       if (cerrada) return
+      let utiles = 0
       for (const codigo of leidos) {
         if (codigo.tipo === 'desconocido') continue
-        apagar()
-        entregar(codigo)
-        return
+        if (codigo.tipo === 'isbn' && !aceptaIsbn) continue
+        utiles++
+        if (!continuo) {
+          apagar()
+          entregar(codigo)
+          return
+        }
+        const ultimaVez = vistas.get(codigo.codigo) ?? -Infinity
+        vistas.set(codigo.codigo, performance.now())
+        if (performance.now() - ultimaVez > OLVIDAR_ETIQUETA_MS) entregar(codigo)
       }
-      if (leidos[0]?.tipo === 'desconocido') setAviso(leidos[0].motivo)
+      const [ajeno] = leidos
+      if (ajeno && !utiles)
+        setAviso(ajeno.tipo === 'desconocido' ? ajeno.motivo : MOTIVO_ISBN)
       espera = window.setTimeout(
         () => void leer().catch(fallar),
         ESPERA_ENTRE_LECTURAS_MS,
@@ -97,7 +124,7 @@ export function CamaraLector({ onCodigo }: CamaraLectorProps) {
       navigator.mediaDevices?.removeEventListener?.('devicechange', actualizarLista)
       apagar()
     }
-  }, [pedido])
+  }, [pedido, aceptaIsbn, continuo])
 
   const abrir = (camara: string | null) => {
     setError(null)

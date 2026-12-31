@@ -184,11 +184,13 @@ describe('reconocer el código', () => {
   ])('%s es %s', (entrada, tipo, codigo) => {
     expect(identificarCodigo(entrada)).toEqual({ tipo, codigo })
   })
-  it('explica por qué no sirve el código de la editorial ni uno ajeno', () => {
-    expect(identificarCodigo('978-612-345-678-9')).toMatchObject({
-      motivo: expect.stringMatching(/código de la editorial/),
+  it('distingue el código de la editorial de uno ajeno', () => {
+    expect(identificarCodigo('978-612-345-678-8')).toEqual({
+      tipo: 'isbn',
+      codigo: '9786123456788',
     })
-    for (const ajeno of ['', 'BIB-12', 'XBIB-000001', '7751234567890'])
+    // El último es un ISBN con un número equivocado.
+    for (const ajeno of ['', 'BIB-12', 'XBIB-000001', '7751234567890', '9786123456789'])
       expect(identificarCodigo(ajeno)).toMatchObject({
         tipo: 'desconocido',
         motivo: expect.stringMatching(/no es de la biblioteca/),
@@ -262,7 +264,7 @@ describe('lector de barras USB o Bluetooth', () => {
 
   it('avisa si el código no es de la biblioteca o no existe', async () => {
     montar('/')
-    escanear('9786123456789')
+    escanear('9786123456788')
     expect(await screen.findByText(/código de la editorial/)).toBeTruthy()
     escanear('BIB-999999')
     expect(await screen.findByText(/No existe un libro con ese código/)).toBeTruthy()
@@ -429,7 +431,7 @@ describe('cámara', () => {
 
   it('permite elegir otra cámara y la recuerda; si se desconectó, usa otra', async () => {
     conectar()
-    vi.mocked(descifrarVideo).mockResolvedValue(['9786123456789'])
+    vi.mocked(descifrarVideo).mockResolvedValue(['9786123456788'])
     montar('/')
     const usuario = userEvent.setup()
     await usuario.click(screen.getByRole('button', { name: 'Escanear' }))

@@ -9,10 +9,14 @@ import { Dialog } from '@/components/ui/Dialog'
 import { useAuth } from '@/features/auth'
 import { BotonEscanear, LectorProvider } from '@/features/lector'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
+import { AvisoSinConexion } from './AvisoSinConexion'
+import { ContenidoPagina } from './ContenidoPagina'
+import { usePrepararSinConexion } from './usePrepararSinConexion'
 
 // Marco común de las pantallas internas: barra superior limpia y contenido centrado.
 export function AppShell() {
   const { perfil, salir } = useAuth()
+  usePrepararSinConexion()
   const ubicacion = useLocation()
   const contenidoRef = useEnfocarAlCambiar(ubicacion.pathname)
   const [confirmarSalida, setConfirmarSalida] = useState(false)
@@ -32,7 +36,7 @@ export function AppShell() {
 
   return (
     <LectorProvider>
-      <div className="bg-papel text-tinta min-h-dvh transition-colors duration-200">
+      <div className="bg-papel text-tinta min-h-dvh transition-colors duration-200 print:bg-white">
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-lg focus:bg-white focus:p-3"
@@ -87,6 +91,7 @@ export function AppShell() {
             </div>
           </div>
         </header>
+        <AvisoSinConexion />
 
         {/* Contenido centrado y equilibrado en pantallas grandes */}
         <main
@@ -95,7 +100,9 @@ export function AppShell() {
           id="contenido"
           className="destino-flujo mx-auto max-w-5xl px-4 py-8 max-sm:pb-24"
         >
-          <Outlet />
+          <ContenidoPagina>
+            <Outlet />
+          </ContenidoPagina>
         </main>
 
         {/* Modal accesible de confirmación para cerrar sesión */}

@@ -9,8 +9,8 @@ prepareZXingModule({
   },
 })
 
-// Lee el cuadro actual del video. EAN-13 es el código de la editorial: se lee para
-// poder explicar que hay que escanear la etiqueta de la biblioteca.
+// Lee el cuadro actual del video. EAN-13 es el código de la editorial: sirve para
+// registrar un libro y, en las demás pantallas, para explicar qué hay que escanear.
 export async function descifrarVideo(
   video: HTMLVideoElement,
   lienzo: HTMLCanvasElement,

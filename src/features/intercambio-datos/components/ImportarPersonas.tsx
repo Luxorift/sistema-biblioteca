@@ -5,9 +5,11 @@ import { CampoArchivo } from '@/components/ui/CampoArchivo'
 import { Dialog } from '@/components/ui/Dialog'
 import { Enlace } from '@/components/ui/Enlace'
 import { Paginacion } from '@/components/ui/Paginacion'
+import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
 import { useTiposPersona } from '@/features/personas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
+import type { Nivel } from '@/lib/salon'
 import { usePaginas } from '@/lib/usePaginas'
 import { descargarExcel } from '../descargarExcel'
 import { crearPlantillaPersonas, leerArchivoPersonas } from '../leerPersonas'
@@ -21,6 +23,7 @@ export function ImportarPersonas() {
   const registrados = useDnisRegistrados()
   const importar = useImportarPersonas()
   const [tipoPorDefecto, setTipoPorDefecto] = useState('Alumno')
+  const [nivelPorDefecto, setNivelPorDefecto] = useState<Nivel | ''>('')
   const [leyendo, setLeyendo] = useState(false)
   const [archivo, setArchivo] = useState<ArchivoPersonas | null>(null)
   const [confirmar, setConfirmar] = useState(false)
@@ -42,7 +45,12 @@ export function ImportarPersonas() {
     setResultado(null)
     try {
       setArchivo(
-        await leerArchivoPersonas(await file.arrayBuffer(), file.name, tipoPorDefecto),
+        await leerArchivoPersonas(
+          await file.arrayBuffer(),
+          file.name,
+          tipoPorDefecto,
+          nivelPorDefecto,
+        ),
       )
       irAlPaso(revisionRef)
     } catch (causa) {
@@ -73,7 +81,8 @@ export function ImportarPersonas() {
       <p>
         El Excel necesita las columnas <strong>DNI</strong>,{' '}
         <strong>Apellido paterno</strong> y <strong>Nombres</strong>. También puede tener
-        Apellido materno, Tipo y Correo. No se guarda nadie hasta que confirmes.
+        Apellido materno, Tipo, Grado, Sección, Celular (el del apoderado, si es un
+        alumno) y Correo. No se guarda nadie hasta que confirmes.
       </p>
       <Button
         variante="secundario"
@@ -102,6 +111,16 @@ export function ImportarPersonas() {
           Escríbelo antes de elegir el archivo. Si el tipo no existe, se crea.
         </p>
       </div>
+      <Select
+        label="Nivel, si la lista solo dice el número de grado"
+        value={nivelPorDefecto}
+        disabled={Boolean(archivo)}
+        onChange={(evento) => setNivelPorDefecto(evento.target.value as Nivel | '')}
+      >
+        <option value="">La lista ya lo indica</option>
+        <option value="primaria">Primaria</option>
+        <option value="secundaria">Secundaria</option>
+      </Select>
       <CampoArchivo
         label="Lista de personas (.xlsx, hasta 5.000 filas)"
         accept=".xlsx"

@@ -2,6 +2,7 @@ import { fechaBiblioteca, diasEntreFechas, instantePrestamo } from '@/lib/fechas
 import { supabase } from '@/lib/supabase'
 import { traerTodo } from '@/lib/traerTodo'
 import type {
+  AjustesBiblioteca,
   CopiaDisponible,
   DatosPrestamo,
   MaterialPrestable,
@@ -271,6 +272,9 @@ interface FilaPersona {
   apellido_materno: string | null
   dni: string
   tipo_persona_id: number
+  grado: number | null
+  seccion: string | null
+  celular: string | null
 }
 
 interface FilaTipoPersona {
@@ -325,7 +329,7 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
         supabase
           .from('personas')
           .select(
-            'id, nombres, apellido_paterno, apellido_materno, dni, tipo_persona_id',
+            'id, nombres, apellido_paterno, apellido_materno, dni, tipo_persona_id, grado, seccion, celular',
             { count: 'exact' },
           )
           .order('id')
@@ -375,6 +379,9 @@ export async function obtenerPrestamosHistoricos(): Promise<PrestamoHistorico[]>
         persona: nombreCompleto,
         dni: persona.dni,
         tipoPersona: tipoPorId.get(persona.tipo_persona_id) ?? 'Sin tipo',
+        grado: persona.grado,
+        seccion: persona.seccion,
+        celular: persona.celular,
         fechaPrestamo: fechaBiblioteca(fila.fecha_prestamo),
         fechaLimite: fila.fecha_limite ? fila.fecha_limite.slice(0, 10) : null,
         fechaDevolucion: fila.fecha_devolucion
@@ -399,28 +406,39 @@ export async function anularPrestamo(prestamoId: number, motivo: string): Promis
 
 // ─── Reglas de préstamo ──────────────────────────────────────────────────────
 
-export async function obtenerReglasPrestamo(): Promise<ReglasPrestamo> {
+export async function obtenerAjustes(): Promise<AjustesBiblioteca> {
   const { data, error } = await supabase
     .from('ajustes_prestamo')
-    .select('maximo_por_persona, bloquear_atrasados')
+    .select('maximo_por_persona, bloquear_atrasados, catalogo_publico')
     .single()
   if (error) throw error
   return {
-    maximoPorPersona: data.maximo_por_persona,
-    bloquearAtrasados: data.bloquear_atrasados,
+    reglas: {
+      maximoPorPersona: data.maximo_por_persona,
+      bloquearAtrasados: data.bloquear_atrasados,
+    },
+    consultaPublica: data.catalogo_publico,
   }
 }
 
-export async function guardarReglasPrestamo(reglas: ReglasPrestamo): Promise<void> {
+async function guardarAjustes(ajustes: Record<string, unknown>): Promise<void> {
   // .single() falla si no se actualizó la fila, por ejemplo si ya no es administrador.
   const { error } = await supabase
     .from('ajustes_prestamo')
-    .update({
-      maximo_por_persona: reglas.maximoPorPersona,
-      bloquear_atrasados: reglas.bloquearAtrasados,
-    })
+    .update(ajustes)
     .eq('id', true)
     .select('id')
     .single()
   if (error) throw error
+}
+
+export async function guardarReglasPrestamo(reglas: ReglasPrestamo): Promise<void> {
+  await guardarAjustes({
+    maximo_por_persona: reglas.maximoPorPersona,
+    bloquear_atrasados: reglas.bloquearAtrasados,
+  })
+}
+
+export async function cambiarConsultaPublica(activa: boolean): Promise<void> {
+  await guardarAjustes({ catalogo_publico: activa })
 }

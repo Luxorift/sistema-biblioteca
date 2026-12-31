@@ -5,16 +5,19 @@ import {
   crearPersona,
   crearTipoPersona,
   eliminarPersona,
+  obtenerAlumnosPorGrado,
   obtenerPersonas,
   obtenerTiposPersona,
+  pasarDeGrado,
 } from './api'
 import type { FiltrosPersonas } from './api'
 import type { DatosActualizarPersona } from './types'
 
-export function usePersonas(filtros: FiltrosPersonas) {
+export function usePersonas(filtros: FiltrosPersonas, activa = true) {
   return useQuery({
     queryKey: ['personas', 'lista', filtros],
     queryFn: () => obtenerPersonas(filtros),
+    enabled: activa,
   })
 }
 export function useTiposPersona() {
@@ -58,6 +61,26 @@ export function useEliminarPersona() {
   return useMutation({
     mutationFn: eliminarPersona,
     onSuccess: () => cliente.invalidateQueries({ queryKey: ['personas'] }),
+  })
+}
+export function useAlumnosPorGrado() {
+  return useQuery({
+    queryKey: ['personas', 'por-grado'],
+    queryFn: obtenerAlumnosPorGrado,
+    // Se va a cambiar a todos: el número que se confirma debe ser el de ahora.
+    staleTime: 0,
+  })
+}
+export function usePasarDeGrado() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: pasarDeGrado,
+    onSuccess: () =>
+      Promise.all(
+        ['personas', 'credenciales', 'prestamos', 'reservas'].map((clave) =>
+          cliente.invalidateQueries({ queryKey: [clave] }),
+        ),
+      ),
   })
 }
 export function useCrearTipoPersona() {

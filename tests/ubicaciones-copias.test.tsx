@@ -22,6 +22,7 @@ const { guardarEdicion, agregarCopias } = vi.hoisted(() => ({
 }))
 vi.mock('@/features/materiales/useMateriales', () => ({
   useRegistrarMaterial: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useBuscarIsbn: () => ({ isPending: false, isError: false, reset: vi.fn() }),
   useAgregarEjemplares: () => ({ mutateAsync: agregarCopias, isPending: false }),
   useSimilares: () => ({
     data: [

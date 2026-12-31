@@ -15,11 +15,12 @@ import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { EditarPersonaDialog } from './components/EditarPersonaDialog'
+import { FiltroSalon } from './components/FiltroSalon'
 import { FormularioPersona } from './components/FormularioPersona'
 import { NuevoTipoPersonaDialog } from './components/NuevoTipoPersonaDialog'
 import { TablaPersonas } from './components/TablaPersonas'
 import { esquemaPersona, type FormularioPersona as DatosFormulario } from './schemas'
-import { PERSONAS_POR_PAGINA, type Persona } from './types'
+import { PERSONAS_POR_PAGINA, todosLosSalones, type Persona } from './types'
 import { useCrearPersona, usePersonas, useTiposPersona } from './usePersonas'
 
 export function PersonasPage() {
@@ -36,6 +37,9 @@ export function PersonasPage() {
       apellidoMaterno: '',
       dni: '',
       correo: '',
+      grado: null,
+      seccion: '',
+      celular: '',
     },
   })
   const tipos = useTiposPersona()
@@ -44,6 +48,7 @@ export function PersonasPage() {
   const [tipoFiltro, setTipoFiltro] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('')
   const [correoFiltro, setCorreoFiltro] = useState('')
+  const [salonFiltro, setSalonFiltro] = useState(todosLosSalones)
   const [confirmar, setConfirmar] = useState<DatosFormulario | null>(null)
   const [nuevoTipo, setNuevoTipo] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -55,6 +60,7 @@ export function PersonasPage() {
     tipo: tipoFiltro,
     estado: estadoFiltro,
     correo: correoFiltro,
+    ...salonFiltro,
     pagina,
   })
   const filtradas = personas.data?.personas ?? []
@@ -65,6 +71,7 @@ export function PersonasPage() {
     setTipoFiltro('')
     setEstadoFiltro('')
     setCorreoFiltro('')
+    setSalonFiltro(todosLosSalones)
   }
   const guardar = async (datos: DatosFormulario) => {
     setError(null)
@@ -92,6 +99,8 @@ export function PersonasPage() {
       <div className="flex flex-wrap gap-x-8">
         <Enlace to="/credenciales">Imprimir credenciales de biblioteca</Enlace>
         <Enlace to="/datos?tab=personas">Registrar una lista desde Excel</Enlace>
+        <Enlace to="/pasar-de-grado">Pasar a los alumnos de grado</Enlace>
+        <Enlace to="/constancia">Constancia de no adeudo</Enlace>
       </div>
       {error && (
         <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
@@ -132,7 +141,7 @@ export function PersonasPage() {
       )}
       <Tarjeta>
         <h2 className="text-2xl font-bold">Buscar personas</h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <TextField
             label="Nombre, DNI, correo o credencial"
             value={buscar}
@@ -181,6 +190,13 @@ export function PersonasPage() {
             <option value="con-correo">Con correo</option>
             <option value="sin-correo">Sin correo</option>
           </Select>
+          <FiltroSalon
+            salon={salonFiltro}
+            onCambiar={(salon) => {
+              setPagina(0)
+              setSalonFiltro(salon)
+            }}
+          />
         </div>
         <BotonLimpiarFiltros onClick={limpiarFiltros} />
       </Tarjeta>

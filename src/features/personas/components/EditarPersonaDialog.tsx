@@ -10,6 +10,7 @@ import { ErrorDniRepetido, ErrorPersonaConPrestamosActivos } from '../api'
 import { esquemaEditarPersona, type FormularioEditarPersona } from '../schemas'
 import type { Persona, TipoPersona } from '../types'
 import { useActualizarPersona } from '../usePersonas'
+import { CamposSalonYCelular } from './CamposSalonYCelular'
 import { EliminarPersona } from './EliminarPersona'
 import { NuevoTipoPersonaDialog } from './NuevoTipoPersonaDialog'
 
@@ -30,6 +31,9 @@ function valoresIniciales(persona: Persona): FormularioEditarPersona {
     apellidoMaterno: persona.apellidoMaterno ?? '',
     dni: persona.dni,
     correo: persona.correo ?? '',
+    grado: persona.grado,
+    seccion: persona.seccion ?? '',
+    celular: persona.celular ?? '',
     activo: persona.activo,
   }
 }
@@ -187,6 +191,17 @@ export function EditarPersonaDialog({
             type="email"
             error={errors.correo?.message}
             {...register('correo')}
+          />
+
+          <CamposSalonYCelular
+            campos={{
+              grado: register('grado', {
+                setValueAs: (valor) => (valor ? Number(valor) : null),
+              }),
+              seccion: register('seccion'),
+              celular: register('celular'),
+            }}
+            errores={errors}
           />
 
           <div className="space-y-1">

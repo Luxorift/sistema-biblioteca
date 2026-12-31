@@ -4,6 +4,7 @@ import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { cambiarContrasena } from './api'
 import { FormularioContrasena } from './components/FormularioContrasena'
+import { InstalarAplicacion } from './components/InstalarAplicacion'
 import { mensajeErrorContrasena } from './mensajesError'
 import { etiquetaRol } from './types'
 import { useAuth } from './useAuth'
@@ -18,7 +19,7 @@ export function MiCuentaPage() {
     <div className="space-y-6">
       <EncabezadoPagina
         titulo="Mi cuenta"
-        descripcion="Tus datos de acceso y tu contraseña."
+        descripcion="Tus datos de acceso, tu contraseña y la aplicación en este equipo."
       />
       {perfil && (
         <Tarjeta>
@@ -28,6 +29,7 @@ export function MiCuentaPage() {
           </p>
         </Tarjeta>
       )}
+      <InstalarAplicacion />
       <Tarjeta>
         <h2 className="text-2xl font-bold">Cambiar mi contraseña</h2>
         {cambios > 0 && (

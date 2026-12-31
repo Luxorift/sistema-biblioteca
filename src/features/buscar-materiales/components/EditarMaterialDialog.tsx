@@ -39,6 +39,7 @@ function valoresIniciales(material: MaterialEncontrado): FormularioEditarMateria
     categoriaId: material.categoriaId,
     editorial: material.editorial ?? '',
     anio: material.anio,
+    isbn: material.isbn ?? '',
     autores: material.autores.length
       ? material.autores.map((nombre) => ({ nombre }))
       : [{ nombre: '' }],
@@ -151,6 +152,7 @@ export function EditarMaterialDialog({
           categoriaId: datos.categoriaId,
           editorial: datos.editorial,
           anio: datos.anio,
+          isbn: datos.isbn,
           autores: datos.autores.map(({ nombre }) => nombre).filter(Boolean),
           cantidadCopias: datos.cantidadCopias,
           cantidadDisponibles: datos.cantidadDisponibles,
@@ -278,6 +280,12 @@ export function EditarMaterialDialog({
                 setValueAs: (valor) =>
                   valor === '' || valor === null ? null : Number(valor),
               })}
+            />
+            <TextField
+              label="ISBN (opcional)"
+              inputMode="numeric"
+              error={errors.isbn?.message}
+              {...register('isbn')}
             />
           </div>
           <fieldset className="space-y-3">

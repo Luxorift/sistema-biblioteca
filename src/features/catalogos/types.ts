@@ -14,11 +14,7 @@ export type TipoCatalogo = 'tipos_material' | 'categorias'
 
 // Catálogos simples basados en id + nombre
 export type TipoCatalogoSimple =
-  | 'tipos_material'
-  | 'categorias'
-  | 'editoriales'
-  | 'autores'
-  | 'tipos_persona'
+  'tipos_material' | 'categorias' | 'editoriales' | 'autores' | 'tipos_persona'
 
 // Todas las secciones administrables
 export type CatalogoSeccion = TipoCatalogoSimple | 'ubicaciones'
@@ -36,14 +32,16 @@ export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
     id: 'tipos_material',
     titulo: 'Tipos de material',
     singular: 'tipo de material',
-    descripcion: 'Formatos físicos de los materiales (libro, enciclopedia, revista, lámina, etc.).',
+    descripcion:
+      'Formatos físicos de los materiales (libro, enciclopedia, revista, lámina, etc.).',
     placeholder: 'Ej: Enciclopedia, Diccionario, Obra literaria',
   },
   {
     id: 'categorias',
     titulo: 'Categorías temáticas',
     singular: 'categoría',
-    descripcion: 'Áreas temáticas o clasificaciones de los libros (ciencias, literatura, historia, etc.).',
+    descripcion:
+      'Áreas temáticas o clasificaciones de los libros (ciencias, literatura, historia, etc.).',
     placeholder: 'Ej: Ciencias Sociales, Matemática, Plan Lector',
   },
   {
@@ -64,14 +62,16 @@ export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
     id: 'ubicaciones',
     titulo: 'Ubicaciones físicas',
     singular: 'ubicación',
-    descripcion: 'Distribución física en la sala: estante (letra A-Z) y nivel (piso o balda 1-9).',
+    descripcion:
+      'Distribución física en la sala: estante (letra A-Z) y nivel (piso o balda 1-9).',
     placeholder: 'Estante y nivel',
   },
   {
     id: 'tipos_persona',
     titulo: 'Tipos de persona',
     singular: 'tipo de persona',
-    descripcion: 'Clasificación de quienes reciben préstamos (docentes, estudiantes, personal, etc.).',
+    descripcion:
+      'Clasificación de quienes reciben préstamos (docentes, estudiantes, personal, etc.).',
     placeholder: 'Ej: Docente, Alumno de Primaria, Auxiliar de Educación',
   },
 ]

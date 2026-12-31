@@ -111,6 +111,12 @@ export function FormularioMaterial({
           error={errors.anio?.message}
           {...register('anio', { setValueAs: (valor) => (valor ? Number(valor) : null) })}
         />
+        <TextField
+          label="ISBN de la ficha (opcional)"
+          inputMode="numeric"
+          error={errors.isbn?.message}
+          {...register('isbn')}
+        />
       </div>
       <fieldset className="space-y-3">
         <legend className="text-lg font-bold">Autores (opcional)</legend>

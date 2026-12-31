@@ -1,5 +1,6 @@
 export interface PrestamoPendiente {
   id: number
+  materialId: number
   codigo: string
   titulo: string
   persona: string
@@ -10,6 +11,7 @@ export interface PrestamoPendiente {
 }
 
 export interface DevolucionConfirmada {
+  materialId: number
   codigo: string
   titulo: string
   persona: string

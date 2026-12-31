@@ -3,6 +3,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Dialog } from '@/components/ui/Dialog'
+import { AvisoReservas } from '@/features/reservas'
 import { fechaBiblioteca, formatearFecha, sumarDias } from '@/lib/fechas'
 import type { PrestamoPendiente } from '../types'
 import { useRenovarPrestamo } from '../useDevoluciones'
@@ -50,6 +51,7 @@ export function RenovarPrestamoDialog({
           <strong>{prestamo.titulo}</strong> ({prestamo.codigo}). Fecha límite actual:{' '}
           <strong>{formatearFecha(fechaLimite, 'sin fecha límite')}</strong>.
         </p>
+        <AvisoReservas materialId={prestamo.materialId} />
         <DatePicker
           label="Nueva fecha límite"
           value={fecha}

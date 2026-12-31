@@ -1,22 +1,28 @@
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
+import { ConsultaPublica } from './components/ConsultaPublica'
 import { FormularioReglas } from './components/FormularioReglas'
-import { useReglasPrestamo } from './useReglasPrestamo'
+import { useAjustes } from './useReglasPrestamo'
 
 export function ReglasPrestamoPage() {
-  const reglas = useReglasPrestamo()
+  const ajustes = useAjustes()
   return (
     <div className="space-y-6">
       <EncabezadoPagina
-        titulo="Reglas de préstamo"
-        descripcion="Si no marcas nada, se puede prestar sin límite."
+        titulo="Reglas de préstamo y consulta"
+        descripcion="Decide cuánto se presta y si los alumnos pueden buscar libros sin cuenta."
       />
-      {reglas.isLoading && <IndicadorCarga mensaje="Cargando las reglas…" />}
-      {reglas.isError && (
+      {ajustes.isLoading && <IndicadorCarga mensaje="Cargando las reglas…" />}
+      {ajustes.isError && (
         <Alert>No se pudieron cargar las reglas. Recarga la página.</Alert>
       )}
-      {reglas.data && <FormularioReglas reglas={reglas.data} />}
+      {ajustes.data && (
+        <>
+          <FormularioReglas reglas={ajustes.data.reglas} />
+          <ConsultaPublica activa={ajustes.data.consultaPublica} />
+        </>
+      )}
     </div>
   )
 }

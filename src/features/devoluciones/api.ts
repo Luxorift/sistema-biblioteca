@@ -89,6 +89,7 @@ export async function obtenerPrestamosPendientes(): Promise<PrestamoPendiente[]>
     return [
       {
         id: fila.id,
+        materialId: ejemplar.material_id,
         codigo: ejemplar.codigo,
         titulo: tituloPorId.get(ejemplar.material_id) ?? 'Material sin título',
         persona:
@@ -115,6 +116,7 @@ export async function registrarDevolucion(
   })
   if (error) throw error
   return {
+    materialId: prestamo.materialId,
     codigo: prestamo.codigo,
     titulo: prestamo.titulo,
     persona: prestamo.persona,

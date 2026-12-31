@@ -1,9 +1,13 @@
 import { supabase } from '@/lib/supabase'
+import { traerTodo } from '@/lib/traerTodo'
 import {
+  type AlumnosPorGrado,
+  type CambioGrado,
   type ConsultaCredencial,
   type DatosActualizarPersona,
   type DatosPersona,
   type Persona,
+  type ResultadoPase,
   type TipoPersona,
   PERSONAS_POR_PAGINA,
 } from './types'
@@ -17,8 +21,14 @@ type FilaPersona = {
   apellido_materno: string | null
   dni: string
   correo: string | null
+  grado: number | null
+  seccion: string | null
+  celular: string | null
   activo: boolean
 }
+
+const COLUMNAS_PERSONA =
+  'id, codigo, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni, correo, grado, seccion, celular, activo'
 
 function convertirPersona(
   fila: FilaPersona,
@@ -35,6 +45,9 @@ function convertirPersona(
     apellidoMaterno: fila.apellido_materno,
     dni: fila.dni,
     correo: fila.correo,
+    grado: fila.grado,
+    seccion: fila.seccion,
+    celular: fila.celular,
     activo: fila.activo,
     prestamosActivos,
   }
@@ -64,11 +77,29 @@ export interface FiltrosPersonas {
   tipo: string
   estado: string
   correo: string
+  grado: string
+  seccion: string
   pagina: number
+}
+
+// El máximo de filas que entrega la base en cada consulta.
+const LOTE = 100
+
+/** Todas las que cumplen los filtros, no solo una página: para imprimir un salón entero. */
+export async function obtenerTodasLasPersonas(
+  filtros: Omit<FiltrosPersonas, 'pagina'>,
+): Promise<Persona[]> {
+  const todas: Persona[] = []
+  for (let pagina = 0; ; pagina++) {
+    const { personas, total } = await obtenerPersonas({ ...filtros, pagina }, LOTE)
+    todas.push(...personas)
+    if (!personas.length || todas.length >= total) return todas
+  }
 }
 
 export async function obtenerPersonas(
   filtros: FiltrosPersonas,
+  tamano = PERSONAS_POR_PAGINA,
 ): Promise<{ personas: Persona[]; total: number }> {
   const { data, error } = await supabase.rpc('buscar_personas', {
     p_buscar: filtros.buscar.trim(),
@@ -76,7 +107,9 @@ export async function obtenerPersonas(
     p_activo: filtros.estado ? filtros.estado === 'activo' : null,
     p_correo: filtros.correo ? filtros.correo === 'con-correo' : null,
     p_pagina: filtros.pagina,
-    p_tamano: PERSONAS_POR_PAGINA,
+    p_tamano: tamano,
+    p_grado: filtros.grado ? Number(filtros.grado) : null,
+    p_seccion: filtros.seccion,
   })
   if (error) throw error
   const resultado = data as {
@@ -95,20 +128,27 @@ export async function obtenerPersonas(
   }
 }
 
+// Lo que se guarda al registrar y al editar.
+function filaDe(datos: DatosPersona) {
+  return {
+    tipo_persona_id: datos.tipoPersonaId,
+    nombres: datos.nombres.trim(),
+    apellido_paterno: datos.apellidoPaterno.trim(),
+    apellido_materno: datos.apellidoMaterno.trim() || null,
+    dni: datos.dni.trim(),
+    correo: datos.correo.trim() || null,
+    grado: datos.grado,
+    // Una sección sin grado no indica ningún salón.
+    seccion: (datos.grado && datos.seccion) || null,
+    celular: datos.celular || null,
+  }
+}
+
 export async function crearPersona(datos: DatosPersona): Promise<Persona> {
   const { data, error } = await supabase
     .from('personas')
-    .insert({
-      tipo_persona_id: datos.tipoPersonaId,
-      nombres: datos.nombres.trim(),
-      apellido_paterno: datos.apellidoPaterno.trim(),
-      apellido_materno: datos.apellidoMaterno.trim() || null,
-      dni: datos.dni.trim(),
-      correo: datos.correo.trim() || null,
-    })
-    .select(
-      'id, codigo, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni, correo, activo',
-    )
+    .insert(filaDe(datos))
+    .select(COLUMNAS_PERSONA)
     .single()
   if (error) throw error
   const { data: tipo, error: errorTipo } = await supabase
@@ -159,19 +199,9 @@ export async function actualizarPersona(
 
   const { data, error } = await supabase
     .from('personas')
-    .update({
-      tipo_persona_id: datos.tipoPersonaId,
-      nombres: datos.nombres.trim(),
-      apellido_paterno: datos.apellidoPaterno.trim(),
-      apellido_materno: datos.apellidoMaterno.trim() || null,
-      dni: datos.dni.trim(),
-      correo: datos.correo.trim() || null,
-      activo: datos.activo,
-    })
+    .update({ ...filaDe(datos), activo: datos.activo })
     .eq('id', personaId)
-    .select(
-      'id, codigo, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni, correo, activo',
-    )
+    .select(COLUMNAS_PERSONA)
     .single()
   if (error?.code === DUPLICADO) throw new ErrorDniRepetido()
   if (error) throw error
@@ -195,6 +225,37 @@ export async function actualizarPersona(
     new Map([[tipoConsulta.data.id, tipoConsulta.data.nombre]]),
     prestamosConsulta.count ?? 0,
   )
+}
+
+export async function obtenerAlumnosPorGrado(): Promise<AlumnosPorGrado> {
+  const [alumnos, pase] = await Promise.all([
+    traerTodo((desde, hasta) =>
+      supabase
+        .from('personas')
+        .select('id, grado', { count: 'exact' })
+        .eq('activo', true)
+        .not('grado', 'is', null)
+        .order('id')
+        .range(desde, hasta),
+    ),
+    supabase
+      .from('pases_grado')
+      .select('hecho_en')
+      .order('id', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ])
+  if (pase.error) throw pase.error
+  const porGrado = new Map<number, number>()
+  for (const { grado } of alumnos as { grado: number }[])
+    porGrado.set(grado, (porGrado.get(grado) ?? 0) + 1)
+  return { porGrado, ultimoPase: pase.data?.hecho_en ?? null }
+}
+
+export async function pasarDeGrado(cambios: CambioGrado[]): Promise<ResultadoPase> {
+  const { data, error } = await supabase.rpc('pasar_de_grado', { p_cambios: cambios })
+  if (error) throw error
+  return data as ResultadoPase
 }
 
 // La consulta solo reconoce la credencial; las operaciones requieren confirmación.
@@ -232,6 +293,9 @@ export async function consultarCredencial(
       apellidoMaterno: fila.persona.apellido_materno,
       dni: fila.persona.dni,
       tipoPersona: fila.persona.tipo_persona,
+      grado: fila.persona.grado,
+      seccion: fila.persona.seccion,
+      celular: fila.persona.celular,
       activo: fila.persona.activo,
     },
     pendientes: fila.resumen.prestamos_pendientes,

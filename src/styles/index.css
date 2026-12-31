@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* En papel siempre se imprime con los colores claros. */
+@custom-variant dark {
+  @media not print {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 /*
   Sistema de diseño (tokens). Cambiar un color aquí lo cambia en toda la app.
@@ -149,6 +156,31 @@
   }
   .credenciales-hoja {
     grid-template-columns: repeat(2, 85.6mm);
+  }
+}
+
+/* Documento para firmar: siempre negro sobre blanco. */
+.constancia {
+  display: grid;
+  gap: 2rem;
+  max-width: 210mm;
+  padding: clamp(5mm, 5vw, 15mm);
+  border: 0.3mm solid #111111;
+  background: #ffffff !important;
+  color: #111111 !important;
+  font-size: 1.15rem;
+  line-height: 1.8;
+}
+.constancia-firma {
+  width: min(80mm, 100%);
+  margin: 25mm auto 0;
+  padding-top: 2mm;
+  border-top: 0.3mm solid #111111;
+  text-align: center;
+}
+@media print {
+  .constancia {
+    border: 0;
   }
 }
 

@@ -1,0 +1,1 @@
+export { CatalogoPublicoPage } from './CatalogoPublicoPage'

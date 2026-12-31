@@ -1,5 +1,13 @@
 export const PERSONAS_POR_PAGINA = 25
 
+/** Lo que se elige para filtrar. Vacío incluye todos los salones. */
+export interface Salon {
+  grado: string
+  seccion: string
+}
+
+export const todosLosSalones: Salon = { grado: '', seccion: '' }
+
 export interface TipoPersona {
   id: number
   nombre: string
@@ -15,6 +23,9 @@ export interface Persona {
   apellidoMaterno: string | null
   dni: string
   correo: string | null
+  grado: number | null
+  seccion: string | null
+  celular: string | null
   activo: boolean
   prestamosActivos?: number
 }
@@ -27,6 +38,9 @@ export interface PersonaCredencial {
   apellidoMaterno: string | null
   dni: string
   tipoPersona: string
+  grado: number | null
+  seccion: string | null
+  celular: string | null
   activo: boolean
 }
 
@@ -55,6 +69,27 @@ export interface DatosPersona {
   apellidoMaterno: string
   dni: string
   correo: string
+  grado: number | null
+  seccion: string
+  celular: string
+}
+
+/** Sin destino, el grado egresa: sus alumnos quedan inactivos. */
+export interface CambioGrado {
+  origen: number
+  destino: number | null
+}
+
+export interface ResultadoPase {
+  cambiadas: number
+  egresadas: number
+  /** Egresarían, pero siguen activas porque todavía deben materiales. */
+  deudoras: number
+}
+
+export interface AlumnosPorGrado {
+  porGrado: Map<number, number>
+  ultimoPase: string | null
 }
 
 export interface DatosActualizarPersona extends DatosPersona {

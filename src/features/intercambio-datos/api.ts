@@ -1,3 +1,4 @@
+import { leerSalon } from '@/lib/salon'
 import { supabase } from '@/lib/supabase'
 import { traerTodo } from '@/lib/traerTodo'
 import type {
@@ -75,6 +76,9 @@ export async function importarPersonas(
       apellido_materno: persona.apellidoMaterno,
       dni: persona.dni,
       correo: persona.correo,
+      grado: leerSalon(persona.grado)?.grado ?? null,
+      seccion: persona.seccion,
+      celular: persona.celular,
     })),
   })
   if (error) throw error

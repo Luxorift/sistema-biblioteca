@@ -14,6 +14,7 @@ export interface MaterialEncontrado {
   categoria: string | null
   editorial: string | null
   anio: number | null
+  isbn: string | null
   autores: string[]
   copias: CopiaEncontrada[]
 }
@@ -24,6 +25,7 @@ export interface DatosActualizarMaterial {
   categoriaId: number | null
   editorial: string
   anio: number | null
+  isbn: string
   autores: string[]
   cantidadCopias: number
   cantidadDisponibles: number

@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
@@ -9,9 +10,15 @@ import { SinResultados } from '@/components/ui/SinResultados'
 import { TextField } from '@/components/ui/TextField'
 import { useAtenderEscaneo } from '@/features/lector'
 import { irAlPaso } from '@/lib/guiarNavegacion'
+import { nombreSalon } from '@/lib/salon'
+import { obtenerTodasLasPersonas } from './api'
 import { CredencialImprimible } from './components/CredencialImprimible'
-import { PERSONAS_POR_PAGINA, type Persona } from './types'
+import { FiltroSalon } from './components/FiltroSalon'
+import { PERSONAS_POR_PAGINA, todosLosSalones, type Persona } from './types'
 import { usePersonas } from './usePersonas'
+
+// Más credenciales juntas harían muy lenta la vista previa y la impresión.
+const MAXIMO_POR_TANDA = 500
 
 export function CredencialesPage() {
   const vistaPreviaRef = useRef<HTMLElement>(null)
@@ -20,7 +27,9 @@ export function CredencialesPage() {
   const codigoInicial = parametros.get('codigo') ?? ''
   const [buscar, setBuscar] = useState(codigoInicial)
   const [pagina, setPagina] = useState(0)
-  const personas = usePersonas({ buscar, tipo: '', estado: '', correo: '', pagina })
+  const [salon, setSalon] = useState(todosLosSalones)
+  const filtros = { buscar, tipo: '', estado: '', correo: '', ...salon }
+  const personas = usePersonas({ ...filtros, pagina })
   // Guardamos las personas elegidas para conservar la selección entre páginas.
   const [seleccion, setSeleccion] = useState<Map<number, Persona> | null>(null)
   const filas = personas.data?.personas ?? []
@@ -33,14 +42,15 @@ export function CredencialesPage() {
     )
   const total = personas.data?.total ?? 0
 
-  const cambiarBusqueda = (texto: string) => {
+  const cambiarFiltros = (texto: string, nuevoSalon: typeof salon) => {
     setSeleccion(new Map(seleccionadas))
     setPagina(0)
     setBuscar(texto)
+    setSalon(nuevoSalon)
   }
   useAtenderEscaneo(({ tipo, codigo }) => {
     if (tipo !== 'persona') return false
-    cambiarBusqueda(codigo)
+    cambiarFiltros(codigo, todosLosSalones)
     return true
   })
 
@@ -50,6 +60,13 @@ export function CredencialesPage() {
     else nuevas.set(persona.id, persona)
     setSeleccion(nuevas)
   }
+
+  const seleccionar = (nuevas: Persona[]) =>
+    setSeleccion(new Map([...seleccionadas, ...nuevas.map((p) => [p.id, p] as const)]))
+  const seleccionarTodas = useMutation({
+    mutationFn: () => obtenerTodasLasPersonas(filtros),
+    onSuccess: seleccionar,
+  })
 
   return (
     <div className="space-y-6">
@@ -70,11 +87,17 @@ export function CredencialesPage() {
           {seleccionadas.size} credenciales seleccionadas. Puedes seguir eligiendo en
           otras páginas y después revisar la vista previa.
         </p>
-        <TextField
-          label="Buscar por nombre, DNI o código"
-          value={buscar}
-          onChange={(evento) => cambiarBusqueda(evento.target.value)}
-        />
+        <div className="grid gap-4 md:grid-cols-3">
+          <TextField
+            label="Buscar por nombre, DNI o código"
+            value={buscar}
+            onChange={(evento) => cambiarFiltros(evento.target.value, salon)}
+          />
+          <FiltroSalon
+            salon={salon}
+            onCambiar={(nuevo) => cambiarFiltros(buscar, nuevo)}
+          />
+        </div>
         {personas.isLoading && <IndicadorCarga mensaje="Cargando personas…" />}
         {personas.isError && (
           <Alert>
@@ -83,17 +106,29 @@ export function CredencialesPage() {
         )}
         {personas.isSuccess && (
           <>
-            <Button
-              variante="secundario"
-              onClick={() => {
-                const nuevas = new Map(seleccionadas)
-                filas.forEach((persona) => nuevas.set(persona.id, persona))
-                setSeleccion(nuevas)
-              }}
-              disabled={filas.length === 0}
-            >
-              Seleccionar esta página
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variante="secundario"
+                onClick={() => seleccionar(filas)}
+                disabled={filas.length === 0}
+              >
+                Seleccionar esta página
+              </Button>
+              {total > filas.length && total <= MAXIMO_POR_TANDA && (
+                <Button
+                  variante="secundario"
+                  onClick={() => seleccionarTodas.mutate()}
+                  disabled={seleccionarTodas.isPending}
+                >
+                  {seleccionarTodas.isPending
+                    ? 'Seleccionando…'
+                    : `Seleccionar las ${total} encontradas`}
+                </Button>
+              )}
+            </div>
+            {seleccionarTodas.isError && (
+              <Alert>No se pudo seleccionar a todas. Revisa la conexión.</Alert>
+            )}
             {filas.length > 0 ? (
               <ul className="border-borde divide-borde divide-y-2 rounded-2xl border-2 bg-white">
                 {filas.map((persona) => (
@@ -108,6 +143,8 @@ export function CredencialesPage() {
                       <span>
                         {persona.codigo} · {persona.nombres} {persona.apellidoPaterno}{' '}
                         {persona.apellidoMaterno ?? ''} · {persona.tipoPersona}
+                        {persona.grado &&
+                          ` · ${nombreSalon(persona.grado, persona.seccion)}`}
                         {!persona.activo && ' · Inactiva'}
                       </span>
                     </label>
