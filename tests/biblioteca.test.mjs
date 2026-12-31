@@ -40,6 +40,10 @@ const migracionAmpliaciones = await readFile(
   new URL('../supabase/migrations/20261231000000_ampliaciones.sql', import.meta.url),
   'utf8',
 )
+const migracionArreglos = await readFile(
+  new URL('../supabase/migrations/20261231010000_arreglos_testeo.sql', import.meta.url),
+  'utf8',
+)
 before(async () => {
   await db.exec(`
     create schema auth; create schema extensions;
@@ -75,6 +79,7 @@ before(async () => {
   await db.exec(migracionExcel)
   await db.exec(migracionMejoras)
   await db.exec(migracionAmpliaciones)
+  await db.exec(migracionArreglos)
   assert.equal(
     (await db.query('select ubicacion_id from ejemplares')).rows[0].ubicacion_id,
     null,
@@ -305,6 +310,9 @@ test('busca personas fuera de las primeras 100 y pagina con filtros y conteos', 
   await prestar()
   assert.equal((await buscar('Perez')).personas[0].prestamos_activos, 1)
   assert.equal((await buscar('', 99)).total, 131)
+  assert.equal((await buscar('apellido 20000130')).total, 1)
+  assert.equal((await buscar('  APELLIDO   20000130 persona ')).total, 1)
+  assert.equal((await buscar('apellido nadie')).total, 0)
 })
 
 test('RLS y funciones bloquean a un usuario sin perfil y al rol anónimo', async () => {
@@ -420,6 +428,7 @@ test('la migración se puede volver a aplicar', async () => {
   await db.exec(migracionExcel)
   await db.exec(migracionMejoras)
   await db.exec(migracionAmpliaciones)
+  await db.exec(migracionArreglos)
 })
 
 test('los días y atrasos usan el calendario de Lima', () => {
@@ -811,6 +820,10 @@ test('pasar de grado avanza a todos una sola vez y no desactiva a quien debe lib
   await insertarPersona('Eva', '00000002', 11)
   await db.query('update personas set grado=11 where id=1')
   await prestar()
+  // Luis también debe un libro, pero solo llega al último grado: no se cuenta.
+  await db.query(`insert into prestamos(ejemplar_id,persona_id,fecha_prestamo)
+    select e.id, p.id, now() from ejemplares e, personas p
+    where e.id=2 and p.nombres='Luis'`)
   const cambios = [
     { origen: 10, destino: 11 },
     { origen: 11, destino: null },

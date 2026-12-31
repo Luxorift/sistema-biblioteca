@@ -10,7 +10,7 @@ interface TablaRankingProps {
 
 export function TablaRanking({ titulo, puestos }: TablaRankingProps) {
   return (
-    <section className="space-y-3">
+    <section className="min-w-0 space-y-3">
       <h3 className="text-xl font-bold">{titulo}</h3>
       <Tabla columnas={['Puesto', 'Nombre', 'Préstamos']}>
         <tbody>

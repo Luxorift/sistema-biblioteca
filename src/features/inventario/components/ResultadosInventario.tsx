@@ -54,6 +54,8 @@ export function ResultadosInventario({
       },
     })
 
+  const corregida = copias.find(({ id }) => id === actualizar.variables?.ejemplarId)
+
   if (!soloEste && !lecturas.length)
     return (
       <SinResultados titulo="Todavía no se escaneó ningún libro">
@@ -99,6 +101,13 @@ export function ResultadosInventario({
         />
         <TarjetaCifra titulo="Prestados" valor={prestadas.length} tono="info" />
       </div>
+      {actualizar.isSuccess && (
+        <Alert variante="exito">
+          {actualizar.variables.datos.estado === 'perdido'
+            ? `${corregida?.codigo} quedó como perdido. Si aparece, escanéalo aquí o cambia su estado en Mantenimiento de copias.`
+            : `Se guardó la corrección de ${corregida?.codigo}.`}
+        </Alert>
+      )}
       {actualizar.isError && (
         <Alert>
           No se pudo corregir la copia. Revisa tu conexión e intenta de nuevo.

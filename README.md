@@ -29,24 +29,27 @@ Al abrir la carpeta en VS Code acepta instalar las extensiones recomendadas
 5. Ejecuta `supabase/migrations/20261230000000_mejoras_bibliotecario.sql` para habilitar las reglas de préstamo,
    la renovación, la anulación y las listas de personas.
 6. Ejecuta `supabase/migrations/20261231000000_ampliaciones.sql` para habilitar grado y sección, ISBN, reservas,
-   inventario y la consulta pública. **Va siempre al final:** si repites una migración anterior, vuelve a
-   ejecutar esta después, porque redefine algunas de sus funciones.
-7. Crea tu usuario en **Authentication > Users** y copia su UUID.
-8. Dale un perfil (sin perfil activo, la seguridad de la base bloquea todo):
+   inventario y la consulta pública.
+7. Ejecuta `supabase/migrations/20261231010000_arreglos_testeo.sql` para encontrar personas por nombre y
+   apellido en cualquier orden y contar bien a quienes deben al pasar de grado. **Las dos últimas van
+   siempre al final:** si repites una migración anterior, vuelve a ejecutar la 6 y la 7 después, porque
+   redefinen algunas de sus funciones.
+8. Crea tu usuario en **Authentication > Users** y copia su UUID.
+9. Dale un perfil (sin perfil activo, la seguridad de la base bloquea todo):
 
 ```sql
 insert into public.perfiles (id, nombre, rol)
 values ('UUID-DEL-USUARIO', 'Tu nombre', 'admin');   -- o 'bibliotecario'
 ```
 
-9. Despliega las funciones que administran cuentas:
+10. Despliega las funciones que administran cuentas:
 
 ```bash
 supabase functions deploy crear-usuario
 supabase functions deploy cambiar-contrasena
 ```
 
-10. En **Authentication > URL Configuration** pon la dirección de la web en **Site URL** y agrega
+11. En **Authentication > URL Configuration** pon la dirección de la web en **Site URL** y agrega
     `https://TU-DOMINIO/nueva-contrasena` en **Redirect URLs**. Sin esto, el enlace para recuperar
     la contraseña no abre la pantalla correcta.
 
@@ -178,8 +181,8 @@ Los cambios de inventario y circulación invalidan las consultas relacionadas.
    préstamos abiertos. Si hay varios préstamos abiertos para un ejemplar, falla y
    revierte la migración; primero hay que corregir esos registros.
 3. Ejecuta después, en orden, las migraciones más nuevas que falten. La última es
-   `20261231000000_ampliaciones.sql`; no borra ni cambia registros.
-4. Vuelve a desplegar `crear-usuario` y `cambiar-contrasena` (sección 2, paso 9).
+   `20261231010000_arreglos_testeo.sql`; no borra ni cambia registros.
+4. Vuelve a desplegar `crear-usuario` y `cambiar-contrasena` (sección 2, paso 10).
 5. Publica el frontend actualizado después de aplicar la migración. Sus pantallas
    de edición, devolución y personas requieren las nuevas RPC.
 6. Comprueba con una cuenta de prueba: editar material, prestar, devolver y buscar

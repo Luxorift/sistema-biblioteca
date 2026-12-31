@@ -97,7 +97,7 @@ export async function obtenerMaterialesPrestables(): Promise<MaterialPrestable[]
   const ubicacionPorId = new Map(
     (ubicaciones as { id: number; estante: string; nivel: number }[]).map((fila) => [
       fila.id,
-      `Estante ${fila.estante}, nivel ${fila.nivel}`,
+      `Estante ${fila.estante}, Nivel ${fila.nivel}`,
     ]),
   )
   const autoresPorMaterial = new Map<number, string[]>()

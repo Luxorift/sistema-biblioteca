@@ -48,7 +48,7 @@ export function TablaCatalogoSimple({ elementos, meta, onEditar, onEliminar }: P
         >
           {busqueda
             ? 'Prueba escribiendo otro término de búsqueda.'
-            : `Usa el botón "Agregar nuevo ${meta.singular}" para registrar el primero.`}
+            : `Usa el botón "Agregar ${meta.singular}" para registrar el primero.`}
         </SinResultados>
       ) : (
         <Tabla columnas={['Nombre', 'Acciones']} anchoMinimo="min-w-[500px]">
