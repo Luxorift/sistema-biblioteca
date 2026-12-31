@@ -44,10 +44,17 @@ const migracionArreglos = await readFile(
   new URL('../supabase/migrations/20261231010000_arreglos_testeo.sql', import.meta.url),
   'utf8',
 )
+const migracionUsuarios = await readFile(
+  new URL(
+    '../supabase/migrations/20261231020000_permiso_registrar_usuarios.sql',
+    import.meta.url,
+  ),
+  'utf8',
+)
 before(async () => {
   await db.exec(`
     create schema auth; create schema extensions;
-    create role authenticated; create role anon;
+    create role authenticated; create role anon; create role service_role bypassrls;
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
       $$select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid$$;
@@ -80,6 +87,7 @@ before(async () => {
   await db.exec(migracionMejoras)
   await db.exec(migracionAmpliaciones)
   await db.exec(migracionArreglos)
+  await db.exec(migracionUsuarios)
   assert.equal(
     (await db.query('select ubicacion_id from ejemplares')).rows[0].ubicacion_id,
     null,
@@ -429,6 +437,7 @@ test('la migración se puede volver a aplicar', async () => {
   await db.exec(migracionMejoras)
   await db.exec(migracionAmpliaciones)
   await db.exec(migracionArreglos)
+  await db.exec(migracionUsuarios)
 })
 
 test('los días y atrasos usan el calendario de Lima', () => {
@@ -973,4 +982,19 @@ test('sin iniciar sesión solo se ve el catálogo, y el administrador lo puede a
   await db.query(`select set_config('request.jwt.claim.sub',$1,false)`, [admin])
   await db.exec('reset role; set role authenticated')
   assert.equal((await catalogo()).length, 1)
+})
+
+test('el servidor puede guardar el perfil de un usuario nuevo', async () => {
+  const nuevo = '00000000-0000-0000-0000-000000000009'
+  await db.exec(`reset role; insert into auth.users values ('${nuevo}');
+    set role service_role`)
+  // Lo mismo que envía la función crear-usuario.
+  const guardado = await fila(
+    `insert into perfiles(id,nombre,rol,activo) values ($1,'Ana','bibliotecario',true)
+     on conflict (id) do update set nombre=excluded.nombre, rol=excluded.rol, activo=excluded.activo
+     returning nombre, rol, activo`,
+    [nuevo],
+  )
+  await db.exec(`reset role; delete from auth.users where id='${nuevo}'`)
+  assert.deepEqual(guardado, { nombre: 'Ana', rol: 'bibliotecario', activo: true })
 })
