@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
@@ -44,7 +45,11 @@ export function ExportarDatos() {
           claves
         </Casilla>
       )}
-      <Button disabled={exportacion.isPending} onClick={() => exportacion.mutate()}>
+      <Button
+        icono={Download}
+        disabled={exportacion.isPending}
+        onClick={() => exportacion.mutate()}
+      >
         {exportacion.isPending ? 'Preparando Excel…' : 'Descargar Excel de la biblioteca'}
       </Button>
       {exportacion.isError && <Alert>{exportacion.error.message}</Alert>}

@@ -6,14 +6,16 @@ import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { BotonTema } from '@/components/ui/BotonTema'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
+import { botonCabecera } from '@/components/ui/estilos'
 import { useAuth } from '@/features/auth'
 import { BotonEscanear, LectorProvider } from '@/features/lector'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
 import { AvisoSinConexion } from './AvisoSinConexion'
 import { ContenidoPagina } from './ContenidoPagina'
+import { MenuCelular, MenuPrincipal } from './MenuPrincipal'
 import { usePrepararSinConexion } from './usePrepararSinConexion'
 
-// Marco común de las pantallas internas: barra superior limpia y contenido centrado.
+// Marco común de las pantallas internas: barra superior, menú y contenido centrado.
 export function AppShell() {
   const { perfil, salir } = useAuth()
   usePrepararSinConexion()
@@ -21,8 +23,6 @@ export function AppShell() {
   const contenidoRef = useEnfocarAlCambiar(ubicacion.pathname)
   const [confirmarSalida, setConfirmarSalida] = useState(false)
   const [errorSalida, setErrorSalida] = useState(false)
-
-  const primerNombre = perfil?.nombre ? perfil.nombre.split(' ')[0] : 'Bibliotecario'
 
   const ejecutarCerrarSesion = async () => {
     setErrorSalida(false)
@@ -44,53 +44,50 @@ export function AppShell() {
           Saltar al contenido
         </a>
 
-        {/* Barra Superior (Header) limpia: saludo a la izquierda, controles a la derecha */}
-        <header className="border-borde border-b-2 bg-white transition-colors duration-200">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:py-4">
-            {/* Parte izquierda: ícono de biblioteca y saludo claro */}
-            <div className="flex items-center gap-3 sm:gap-4">
-              <Link
-                to="/"
-                className="text-primario flex min-h-12 items-center justify-center rounded-xl transition-transform active:scale-[0.98]"
-                title="Ir al inicio de la biblioteca"
-                aria-label="Ir al inicio de la biblioteca"
-              >
-                <BookOpen aria-hidden size={36} strokeWidth={2.2} />
-              </Link>
-
-              <div className="leading-tight">
-                <span className="text-tinta block text-2xl font-bold tracking-tight sm:text-3xl">
-                  Hola, {primerNombre}
+        <header className="border-borde border-b bg-white">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+            <Link
+              to="/"
+              className="flex min-h-12 min-w-0 items-center gap-3 rounded-xl"
+              title="Ir al inicio de la biblioteca"
+              aria-label="Ir al inicio de la biblioteca"
+            >
+              <span className="bg-lomo-verde grid size-12 shrink-0 place-items-center rounded-xl text-white">
+                <BookOpen aria-hidden size={28} strokeWidth={2.2} />
+              </span>
+              <span className="min-w-0 leading-tight max-sm:hidden">
+                <span className="font-titulo block text-2xl font-bold">Biblioteca</span>
+                <span className="text-tinta-suave block truncate">
+                  {perfil?.nombre ?? 'Sistema escolar'}
                 </span>
-                <span className="text-tinta-suave block text-base sm:text-lg">
-                  ¿Qué quieres hacer hoy?
-                </span>
-              </div>
-            </div>
+              </span>
+            </Link>
 
-            {/* Parte derecha: botón de tema, cuenta y botón rojo de Cerrar Sesión */}
-            <div className="flex items-center gap-3">
-              {/* En el celular queda fijo abajo, al alcance del pulgar */}
-              <BotonEscanear className="max-sm:fixed max-sm:right-4 max-sm:bottom-4 max-sm:z-10 max-sm:shadow-lg" />
+            <div className="flex items-center gap-2 sm:gap-3">
+              <BotonEscanear className="max-sm:hidden" />
               <BotonTema />
-
-              <BotonEnlace to="/mi-cuenta" aria-label="Mi cuenta y contraseña">
-                <CircleUserRound aria-hidden size={20} />
-                <span className="hidden sm:inline">Mi cuenta</span>
+              <BotonEnlace
+                to="/mi-cuenta"
+                icono={CircleUserRound}
+                className={botonCabecera}
+                aria-label="Mi cuenta y contraseña"
+              >
+                Mi cuenta
               </BotonEnlace>
-
               <Button
                 variante="peligro-suave"
+                icono={LogOut}
                 onClick={() => setConfirmarSalida(true)}
+                className={botonCabecera}
                 aria-label="Cerrar sesión en el sistema"
               >
-                <LogOut aria-hidden size={20} />
-                <span className="hidden sm:inline">Cerrar Sesión</span>
-                <span className="sm:hidden">Salir</span>
+                <span className="hidden md:inline">Cerrar sesión</span>
+                <span className="md:hidden">Salir</span>
               </Button>
             </div>
           </div>
         </header>
+        <MenuPrincipal />
         <AvisoSinConexion />
 
         {/* Contenido centrado y equilibrado en pantallas grandes */}
@@ -98,12 +95,13 @@ export function AppShell() {
           ref={contenidoRef}
           tabIndex={-1}
           id="contenido"
-          className="destino-flujo mx-auto max-w-5xl px-4 py-8 max-sm:pb-24"
+          className="destino-flujo mx-auto max-w-5xl px-4 py-8 max-sm:pb-32"
         >
           <ContenidoPagina>
             <Outlet />
           </ContenidoPagina>
         </main>
+        <MenuCelular />
 
         {/* Modal accesible de confirmación para cerrar sesión */}
         <Dialog
@@ -119,17 +117,16 @@ export function AppShell() {
             )}
             <div>
               <p className="text-tinta text-2xl font-bold">
-                ¿Está seguro que desea cerrar sesión?
+                ¿Seguro que quieres cerrar sesión?
               </p>
               <p className="text-tinta-suave mt-2 text-lg">
-                Tendrá que volver a escribir su correo y contraseña para acceder
-                nuevamente a la biblioteca.
+                Tendrás que volver a escribir tu correo y tu contraseña para entrar a la
+                biblioteca.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Button variante="peligro" onClick={ejecutarCerrarSesion}>
-                <LogOut aria-hidden size={20} />
+              <Button variante="peligro" icono={LogOut} onClick={ejecutarCerrarSesion}>
                 Sí, cerrar sesión
               </Button>
               <Button variante="secundario" onClick={() => setConfirmarSalida(false)}>

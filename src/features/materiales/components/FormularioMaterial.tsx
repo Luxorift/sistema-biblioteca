@@ -1,3 +1,4 @@
+import { ArrowRight, Plus, X } from 'lucide-react'
 import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
@@ -66,7 +67,11 @@ export function FormularioMaterial({
               </option>
             ))}
           </Select>
-          <Button variante="secundario" onClick={() => onNuevo('tipos_material')}>
+          <Button
+            icono={Plus}
+            variante="secundario"
+            onClick={() => onNuevo('tipos_material')}
+          >
             Agregar nuevo tipo
           </Button>
         </div>
@@ -86,7 +91,11 @@ export function FormularioMaterial({
               </option>
             ))}
           </Select>
-          <Button variante="secundario" onClick={() => onNuevo('categorias')}>
+          <Button
+            icono={Plus}
+            variante="secundario"
+            onClick={() => onNuevo('categorias')}
+          >
             Agregar nueva área o categoría
           </Button>
         </div>
@@ -129,12 +138,12 @@ export function FormularioMaterial({
                 {...register(`autores.${indice}.nombre`)}
               />
             </div>
-            <Button variante="secundario" onClick={() => remove(indice)}>
+            <Button icono={X} variante="secundario" onClick={() => remove(indice)}>
               Quitar
             </Button>
           </div>
         ))}
-        <Button variante="secundario" onClick={() => append({ nombre: '' })}>
+        <Button icono={Plus} variante="secundario" onClick={() => append({ nombre: '' })}>
           Agregar autor
         </Button>
       </fieldset>
@@ -145,7 +154,7 @@ export function FormularioMaterial({
         cargando={cargandoCatalogos}
         onNuevaUbicacion={() => onNuevo('ubicacion')}
       />
-      <Button type="submit" disabled={guardando}>
+      <Button type="submit" icono={ArrowRight} disabled={guardando}>
         {guardando ? 'Guardando…' : 'Revisar material y copias'}
       </Button>
     </form>

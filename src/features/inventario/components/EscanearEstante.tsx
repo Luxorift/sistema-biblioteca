@@ -124,10 +124,10 @@ export function EscanearEstante({
             libro y otro: suena un pitido con cada uno.
           </p>
           <Button
+            icono={ScanLine}
             variante={camara ? 'secundario' : 'primario'}
             onClick={() => setCamara(!camara)}
           >
-            <ScanLine aria-hidden size={22} />
             {camara ? 'Cerrar la cámara' : 'Escanear con la cámara'}
           </Button>
           {camara && <CamaraDiferida continuo onCodigo={recibir} />}

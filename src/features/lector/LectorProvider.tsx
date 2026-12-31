@@ -1,3 +1,4 @@
+import { BookPlus } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
@@ -107,7 +108,10 @@ function ContenidoLectura({ numero, codigo }: Lectura) {
     return (
       <div className="space-y-4">
         <p>{MOTIVO_ISBN}</p>
-        <BotonEnlace to={`/materiales?tab=agregar&isbn=${codigo.codigo}`}>
+        <BotonEnlace
+          icono={BookPlus}
+          to={`/materiales?tab=agregar&isbn=${codigo.codigo}`}
+        >
           Registrar este libro o agregar copias
         </BotonEnlace>
       </div>

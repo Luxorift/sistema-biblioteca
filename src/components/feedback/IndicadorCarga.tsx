@@ -28,7 +28,7 @@ export function IndicadorCarga({
         <div className="border-borde border-t-primario h-16 w-16 animate-spin rounded-full border-4" />
 
         {/* Icono central de libro con pulso sutil */}
-        <div className="text-primario absolute animate-pulse">
+        <div className="text-realce absolute animate-pulse">
           <BookOpen aria-hidden size={26} />
         </div>
       </div>

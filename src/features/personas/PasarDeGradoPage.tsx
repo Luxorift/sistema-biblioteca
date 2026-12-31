@@ -1,10 +1,11 @@
+import { ArrowRight, ChartColumn, Check } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Select } from '@/components/ui/Select'
 import { SinResultados } from '@/components/ui/SinResultados'
 import { Tabla } from '@/components/ui/Tabla'
@@ -93,8 +94,10 @@ export function PasarDeGradoPage() {
           <Alert>
             {alumnos(resultado.deudoras)} del último grado{' '}
             {resultado.deudoras === 1 ? 'sigue activo' : 'siguen activos'} porque todavía{' '}
-            {resultado.deudoras === 1 ? 'debe' : 'deben'} libros. Mira la lista en{' '}
-            <Enlace to="/reportes">Morosos y reportes</Enlace>.
+            {resultado.deudoras === 1 ? 'debe' : 'deben'} libros.
+            <BotonEnlace icono={ChartColumn} to="/reportes" className="mt-3 flex w-fit">
+              Ver quiénes deben
+            </BotonEnlace>
           </Alert>
         )}
       </section>
@@ -149,7 +152,11 @@ export function PasarDeGradoPage() {
             La sección no cambia. Si un alumno repite de grado o cambia de sección,
             corrígelo después en Personas. Quien termina la escuela conserva su historial.
           </p>
-          <Button disabled={!cambios.length} onClick={() => setConfirmar(true)}>
+          <Button
+            icono={ArrowRight}
+            disabled={!cambios.length}
+            onClick={() => setConfirmar(true)}
+          >
             Revisar y pasar de grado
           </Button>
         </>
@@ -173,7 +180,11 @@ export function PasarDeGradoPage() {
             botón para deshacerlo.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button disabled={pasar.isPending} onClick={() => void guardar()}>
+            <Button
+              icono={Check}
+              disabled={pasar.isPending}
+              onClick={() => void guardar()}
+            >
               {pasar.isPending ? 'Guardando…' : 'Sí, pasar de grado'}
             </Button>
             <Button variante="secundario" onClick={() => setConfirmar(false)}>

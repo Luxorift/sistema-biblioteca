@@ -50,18 +50,26 @@ const obligatorios: CampoPersona[] = ['dni', 'apellidoPaterno', 'nombres']
 const MAXIMO_FILAS = 5000
 const FILAS_PARA_BUSCAR_CABECERA = 20
 
+const FALTA_NIVEL = 'Falta decir si el grado es de primaria o de secundaria.'
+const GRADO_DESCONOCIDO =
+  'No se entiende el grado. Escríbelo como "3 secundaria" o "5 primaria".'
+
+const soloFaltaNivel = (grado: string) =>
+  !leerSalon(grado) && Boolean(leerSalon(grado, 'primaria'))
+
 const esquemaFila = esquemaPersona.omit({ tipoPersonaId: true, grado: true }).extend({
   tipo: z
     .string()
     .trim()
     .min(1, 'Falta el tipo de persona.')
     .max(80, 'El tipo de persona es demasiado largo.'),
-  grado: z
-    .string()
-    .refine(
-      (valor) => !valor || leerSalon(valor),
-      'No se entiende el grado. Escríbelo como "3 secundaria" o "5 primaria".',
-    ),
+  grado: z.string().superRefine((valor, contexto) => {
+    if (!valor || leerSalon(valor)) return
+    contexto.addIssue({
+      code: 'custom',
+      message: soloFaltaNivel(valor) ? FALTA_NIVEL : GRADO_DESCONOCIDO,
+    })
+  }),
 })
 
 function nombreColumna(valor: ExcelJS.CellValue): string {
@@ -103,6 +111,7 @@ export async function leerArchivoPersonas(
   const problemas: ArchivoPersonas['problemas'] = []
   const lugarPorDni = new Map<string, string>()
   let conCabecera = false
+  let faltaNivel = false
 
   for (const hoja of libro.worksheets) {
     const cabecera = buscarCabecera(hoja)
@@ -140,6 +149,7 @@ export async function leerArchivoPersonas(
       if (!revision.success) {
         const motivo = revision.error.issues.map((problema) => problema.message).join(' ')
         problemas.push({ lugar, quien, motivo })
+        faltaNivel ||= soloFaltaNivel(datos.grado)
       } else if (repetida) {
         problemas.push({ lugar, quien, motivo: `Su DNI ya aparece en ${repetida}.` })
       } else {
@@ -156,7 +166,7 @@ export async function leerArchivoPersonas(
   if (personas.length + problemas.length > MAXIMO_FILAS) {
     throw new Error('Usa como máximo 5.000 personas por archivo.')
   }
-  return { nombre, personas, problemas }
+  return { nombre, personas, problemas, faltaNivel }
 }
 
 export async function crearPlantillaPersonas(): Promise<ArrayBuffer> {

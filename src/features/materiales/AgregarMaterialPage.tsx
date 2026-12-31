@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -283,6 +284,7 @@ export function AgregarMaterialPage() {
           />
           <div className="flex flex-wrap gap-3">
             <Button
+              icono={Check}
               onClick={() => void agregarAlExistente()}
               disabled={agregarCopias.isPending}
             >
@@ -350,6 +352,7 @@ export function AgregarMaterialPage() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={Check}
                 onClick={() => {
                   void guardar(datosPorConfirmar)
                   setDatosPorConfirmar(null)

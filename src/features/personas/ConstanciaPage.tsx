@@ -91,8 +91,7 @@ export function ConstanciaPage() {
               <p className="text-tinta-suave">
                 Se recuerda en este equipo para las próximas constancias.
               </p>
-              <Button onClick={() => window.print()}>
-                <Printer aria-hidden size={20} />
+              <Button icono={Printer} onClick={() => window.print()}>
                 Imprimir constancia
               </Button>
             </Tarjeta>

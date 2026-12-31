@@ -38,8 +38,7 @@ export function UsuariosPage() {
         titulo="Gestión de usuarios"
         descripcion="Control de cuentas, roles y permisos de acceso al sistema bibliotecario."
       >
-        <Button onClick={() => setModalCrearAbierto(true)}>
-          <UserPlus aria-hidden size={20} />
+        <Button icono={UserPlus} onClick={() => setModalCrearAbierto(true)}>
           Registrar nuevo usuario
         </Button>
       </EncabezadoPagina>

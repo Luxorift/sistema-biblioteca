@@ -1,3 +1,4 @@
+import { BookCopy, BookUp, Circle, CircleCheck, UserPlus } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -5,7 +6,7 @@ import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { PasosFlujo } from '@/components/ui/PasosFlujo'
 import { SinResultados } from '@/components/ui/SinResultados'
@@ -385,6 +386,9 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
                           ? 'primario'
                           : 'secundario'
                       }
+                      icono={
+                        materialSeleccionado?.id === material.id ? CircleCheck : Circle
+                      }
                       aria-pressed={materialSeleccionado?.id === material.id}
                       onClick={() => elegirMaterial(material)}
                     >
@@ -399,7 +403,9 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
           </Tabla>
         ) : (
           <SinResultados titulo="No hay materiales disponibles con ese filtro">
-            <Enlace to="/materiales">Revisar el inventario</Enlace>
+            <BotonEnlace icono={BookCopy} to="/materiales">
+              Revisar el inventario
+            </BotonEnlace>
           </SinResultados>
         )}
         <Paginacion
@@ -451,6 +457,9 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
                       variante={
                         personaSeleccionada?.id === persona.id ? 'primario' : 'secundario'
                       }
+                      icono={
+                        personaSeleccionada?.id === persona.id ? CircleCheck : Circle
+                      }
                       aria-pressed={personaSeleccionada?.id === persona.id}
                       onClick={() =>
                         elegir(materialSeleccionado, copiasSeleccionadas, persona)
@@ -467,7 +476,9 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
           </Tabla>
         ) : (
           <SinResultados titulo="No se encontraron personas activas con ese dato">
-            <Enlace to="/personas">Registrar o revisar personas</Enlace>
+            <BotonEnlace icono={UserPlus} to="/personas">
+              Registrar o revisar personas
+            </BotonEnlace>
           </SinResultados>
         )}
         <Paginacion
@@ -543,6 +554,7 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
             </p>
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={BookUp}
                 disabled={registrar.isPending}
                 onClick={() => void guardar(confirmar)}
               >

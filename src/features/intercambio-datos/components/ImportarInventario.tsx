@@ -1,8 +1,9 @@
+import { ArrowLeft, ArrowRight, BookCopy, Check, Printer, RotateCcw } from 'lucide-react'
 import { useRef } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { CampoArchivo } from '@/components/ui/CampoArchivo'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { ListaDatos } from '@/components/ui/ListaDatos'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
@@ -43,7 +44,11 @@ export function ImportarInventario() {
       {asistente.contexto.isError && (
         <Alert>
           No se pudo consultar el inventario.{' '}
-          <Button variante="secundario" onClick={() => void asistente.contexto.refetch()}>
+          <Button
+            icono={RotateCcw}
+            variante="secundario"
+            onClick={() => void asistente.contexto.refetch()}
+          >
             Reintentar conexión
           </Button>
         </Alert>
@@ -87,6 +92,7 @@ export function ImportarInventario() {
               tipos={datos.catalogos.tipo.map((t) => t.nombre)}
             />
             <Button
+              icono={ArrowRight}
               disabled={!asistente.contexto.isSuccess || Boolean(asistente.importada)}
               onClick={asistente.analizar}
             >
@@ -113,10 +119,15 @@ export function ImportarInventario() {
               {asistente.gruposPendientes} grupos pendientes de decisión.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button variante="secundario" onClick={() => cambiarPaso(1)}>
+              <Button
+                icono={ArrowLeft}
+                variante="secundario"
+                onClick={() => cambiarPaso(1)}
+              >
                 Volver a las hojas
               </Button>
               <Button
+                icono={ArrowRight}
                 disabled={asistente.gruposPendientes > 0}
                 onClick={() => cambiarPaso(3)}
               >
@@ -186,10 +197,15 @@ export function ImportarInventario() {
               </Alert>
             )}
             <div className="flex flex-wrap gap-3">
-              <Button variante="secundario" onClick={() => cambiarPaso(2)}>
+              <Button
+                icono={ArrowLeft}
+                variante="secundario"
+                onClick={() => cambiarPaso(2)}
+              >
                 Volver a equivalencias
               </Button>
               <Button
+                icono={ArrowRight}
                 disabled={carga.pendientes.length > 0}
                 onClick={() => cambiarPaso(4)}
               >
@@ -232,6 +248,7 @@ export function ImportarInventario() {
             )}
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={ArrowLeft}
                 variante="secundario"
                 disabled={asistente.guardando}
                 onClick={() => cambiarPaso(3)}
@@ -239,6 +256,7 @@ export function ImportarInventario() {
                 Volver a revisar
               </Button>
               <Button
+                icono={Check}
                 disabled={
                   asistente.guardando ||
                   carga.pendientes.length > 0 ||
@@ -271,8 +289,12 @@ export function ImportarInventario() {
               etiquetas.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Enlace to="/materiales">Revisar materiales</Enlace>
-              <Enlace to="/etiquetas">Imprimir etiquetas</Enlace>
+              <BotonEnlace icono={BookCopy} to="/materiales">
+                Revisar materiales
+              </BotonEnlace>
+              <BotonEnlace icono={Printer} to="/etiquetas">
+                Imprimir etiquetas
+              </BotonEnlace>
             </div>
           </>
         )}

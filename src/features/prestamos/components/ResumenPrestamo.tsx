@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ListaDatos } from '@/components/ui/ListaDatos'
 import { ResumenOperacion } from '@/components/ui/ResumenOperacion'
@@ -14,7 +15,11 @@ export function ResumenPrestamo({ prestamo, onOtro }: ResumenPrestamoProps) {
     <ResumenOperacion
       titulo="Préstamo registrado"
       descripcion="La copia quedó marcada como prestada."
-      acciones={<Button onClick={onOtro}>Registrar otro préstamo</Button>}
+      acciones={
+        <Button icono={Plus} onClick={onOtro}>
+          Registrar otro préstamo
+        </Button>
+      }
     >
       <ListaDatos
         datos={[

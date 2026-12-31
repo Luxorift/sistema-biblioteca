@@ -80,7 +80,7 @@ export async function crearCatalogoSimple(
 
   if (error) {
     if (error.code === '23505') {
-      throw new Error('Ya existe un registro registrado con ese nombre.')
+      throw new Error('Ya existe uno con ese nombre.')
     }
     throw new Error(`Error al crear en ${tabla}: ${error.message}`)
   }

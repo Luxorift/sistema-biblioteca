@@ -277,7 +277,7 @@ describe('mostrador', () => {
   it('con una persona y un libro escaneados ofrece prestar directamente', async () => {
     montar('/prestamos?tab=historial')
     const usuario = userEvent.setup()
-    const campo = screen.getByLabelText('Código de libro o persona')
+    const campo = screen.getByLabelText('Código de libro, credencial o DNI')
     fireEvent.change(campo, { target: { value: 'per-000001' } })
     await usuario.click(screen.getByRole('button', { name: 'Consultar' }))
     await screen.findByText('Préstamos pendientes: 1. Atrasados: 1.')
@@ -305,7 +305,7 @@ describe('mostrador', () => {
 
   it('rechaza en el campo un código que no es de la biblioteca', async () => {
     montar('/prestamos?tab=historial')
-    const campo = screen.getByLabelText('Código de libro o persona')
+    const campo = screen.getByLabelText('Código de libro, credencial o DNI')
     fireEvent.change(campo, { target: { value: 'hola' } })
     await userEvent.click(screen.getByRole('button', { name: 'Consultar' }))
     expect(screen.getByText(/no es de la biblioteca/)).toBeTruthy()
@@ -317,7 +317,7 @@ describe('mostrador', () => {
     escanear('PER-000001')
     const resultado = await screen.findByRole('region', { name: 'Resultado del escaneo' })
     await waitFor(() => expect(document.activeElement).toBe(resultado))
-    const campo = screen.getByLabelText('Código de libro o persona')
+    const campo = screen.getByLabelText('Código de libro, credencial o DNI')
     campo.focus()
     await act(() => cliente.invalidateQueries({ queryKey: ['credenciales'] }))
     expect(document.activeElement).toBe(campo)
@@ -472,7 +472,7 @@ describe('cámara', () => {
     const usuario = userEvent.setup()
     await usuario.click(screen.getByRole('button', { name: 'Escanear' }))
     expect(await screen.findByText(/dirección segura \(https\)/)).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Código de libro o persona'), {
+    fireEvent.change(screen.getByLabelText('Código de libro, credencial o DNI'), {
       target: { value: 'BIB-000001' },
     })
     await usuario.click(screen.getByRole('button', { name: 'Consultar' }))

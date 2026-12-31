@@ -1,3 +1,4 @@
+import { LogOut, RotateCcw } from 'lucide-react'
 import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from './useAuth'
@@ -14,8 +15,14 @@ export function SinConexionPage() {
         administrador.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Button onClick={reintentar}>Reintentar</Button>
-        <Button variante="secundario" onClick={() => void salir().catch(() => {})}>
+        <Button icono={RotateCcw} onClick={reintentar}>
+          Reintentar
+        </Button>
+        <Button
+          icono={LogOut}
+          variante="secundario"
+          onClick={() => void salir().catch(() => {})}
+        >
           Salir
         </Button>
       </div>

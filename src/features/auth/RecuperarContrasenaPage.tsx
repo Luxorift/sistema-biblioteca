@@ -1,10 +1,11 @@
+import { ArrowLeft, Mail } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { TextField } from '@/components/ui/TextField'
 import { pedirRecuperacion } from './api'
 import { mensajeErrorContrasena } from './mensajesError'
@@ -55,7 +56,7 @@ export function RecuperarContrasenaPage() {
           error={errors.correo?.message}
           {...register('correo')}
         />
-        <Button type="submit" disabled={isSubmitting} className="w-full">
+        <Button icono={Mail} type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? 'Enviando…' : 'Enviar enlace'}
         </Button>
       </form>
@@ -63,7 +64,9 @@ export function RecuperarContrasenaPage() {
         ¿No te llega? Pide a un administrador que te ponga una contraseña nueva desde{' '}
         <strong>Usuarios y accesos</strong>.
       </p>
-      <Enlace to="/login">Volver a iniciar sesión</Enlace>
+      <BotonEnlace icono={ArrowLeft} to="/login">
+        Volver a iniciar sesión
+      </BotonEnlace>
     </PaginaCentrada>
   )
 }

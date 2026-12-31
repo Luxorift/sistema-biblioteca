@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Alert } from './Alert'
 import { Button } from './Button'
@@ -31,7 +32,12 @@ export function ConfirmarEliminacion({
           {children} <strong>No se puede deshacer.</strong>
         </p>
         <div className="flex flex-wrap gap-3">
-          <Button variante="peligro" disabled={eliminando} onClick={onConfirmar}>
+          <Button
+            icono={Check}
+            variante="peligro"
+            disabled={eliminando}
+            onClick={onConfirmar}
+          >
             {eliminando ? 'Eliminando…' : 'Sí, eliminar'}
           </Button>
           <Button variante="secundario" onClick={onCerrar}>

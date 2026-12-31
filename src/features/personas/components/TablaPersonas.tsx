@@ -1,3 +1,4 @@
+import { IdCard, Pencil } from 'lucide-react'
 import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Button } from '@/components/ui/Button'
 import { Insignia } from '@/components/ui/Insignia'
@@ -28,7 +29,10 @@ export function TablaPersonas({ personas, onEditar }: TablaPersonasProps) {
         {personas.map((persona) => (
           <tr key={persona.id}>
             <td className="font-bold">
-              {persona.apellidoPaterno} {persona.apellidoMaterno ?? ''}, {persona.nombres}
+              {[persona.apellidoPaterno, persona.apellidoMaterno]
+                .filter(Boolean)
+                .join(' ')}
+              , {persona.nombres}
             </td>
             <td className="font-mono">{persona.codigo}</td>
             <td>{persona.dni}</td>
@@ -49,10 +53,14 @@ export function TablaPersonas({ personas, onEditar }: TablaPersonasProps) {
             </td>
             <td>
               <div className="flex flex-wrap gap-2">
-                <Button variante="secundario" onClick={() => onEditar(persona)}>
+                <Button
+                  icono={Pencil}
+                  variante="secundario"
+                  onClick={() => onEditar(persona)}
+                >
                   Editar datos
                 </Button>
-                <BotonEnlace to={`/credenciales?codigo=${persona.codigo}`}>
+                <BotonEnlace icono={IdCard} to={`/credenciales?codigo=${persona.codigo}`}>
                   Ver credencial
                 </BotonEnlace>
               </div>

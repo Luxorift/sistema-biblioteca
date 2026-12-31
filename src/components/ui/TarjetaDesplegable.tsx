@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 interface TarjetaDesplegableProps {
@@ -7,11 +8,16 @@ interface TarjetaDesplegableProps {
 
 export function TarjetaDesplegable({ titulo, children }: TarjetaDesplegableProps) {
   return (
-    <details className="border-borde rounded-2xl border-2 bg-white p-5">
-      <summary className="min-h-12 cursor-pointer content-center font-bold">
-        {titulo}
+    <details className="group border-borde shadow-tarjeta rounded-2xl border bg-white p-2">
+      <summary className="hover:bg-suave flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-3 font-bold [&::-webkit-details-marker]:hidden">
+        <span>{titulo}</span>
+        <ChevronDown
+          aria-hidden
+          size={26}
+          className="text-realce shrink-0 transition-transform group-open:rotate-180"
+        />
       </summary>
-      <div className="space-y-4 pt-3">{children}</div>
+      <div className="space-y-4 p-3">{children}</div>
     </details>
   )
 }

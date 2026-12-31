@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react'
+import { ListChecks, Printer } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { Tarjeta } from '@/components/ui/Tarjeta'
@@ -51,6 +51,7 @@ export function FiltrosEtiquetas({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <div className="flex flex-wrap items-center gap-2">
           <Button
+            icono={ListChecks}
             type="button"
             variante="secundario"
             onClick={onToggleTodas}
@@ -68,8 +69,12 @@ export function FiltrosEtiquetas({
           </span>
         </div>
 
-        <Button type="button" onClick={onImprimir} disabled={totalSeleccionadas === 0}>
-          <Printer aria-hidden size={20} />
+        <Button
+          icono={Printer}
+          type="button"
+          onClick={onImprimir}
+          disabled={totalSeleccionadas === 0}
+        >
           Imprimir {totalSeleccionadas > 0 ? `(${totalSeleccionadas})` : ''}
         </Button>
       </div>

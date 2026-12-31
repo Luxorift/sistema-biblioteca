@@ -1,3 +1,4 @@
+import { RotateCcw } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -179,7 +180,11 @@ export function CamaraLector({
           ))}
         </Select>
       )}
-      {error && <Button onClick={() => abrir(pedido.camara)}>Reintentar</Button>}
+      {error && (
+        <Button icono={RotateCcw} onClick={() => abrir(pedido.camara)}>
+          Reintentar
+        </Button>
+      )}
     </div>
   )
 }

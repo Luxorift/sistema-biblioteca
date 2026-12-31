@@ -1,3 +1,4 @@
+import { ArrowRight, Check } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type FormEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -121,7 +122,7 @@ export function EditarEjemplarDialog({
             <p className="text-xl font-bold">{ejemplar.titulo}</p>
             <p className="font-mono text-base font-bold">Código: {ejemplar.codigo}</p>
             {ejemplar.prestamoActivo && (
-              <div className="border-borde mt-2 border-t-2 pt-2 text-base">
+              <div className="border-borde mt-2 border-t pt-2 text-base">
                 <strong>Préstamo activo:</strong> {ejemplar.prestamoActivo.persona} (DNI{' '}
                 {ejemplar.prestamoActivo.dni}) desde el{' '}
                 {formatearFecha(ejemplar.prestamoActivo.fechaPrestamo)}.
@@ -192,7 +193,7 @@ export function EditarEjemplarDialog({
           />
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <Button type="submit" disabled={actualizar.isPending}>
+            <Button icono={ArrowRight} type="submit" disabled={actualizar.isPending}>
               Revisar y guardar cambios
             </Button>
             <Button type="button" variante="secundario" onClick={onCerrar}>
@@ -245,6 +246,7 @@ export function EditarEjemplarDialog({
 
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={Check}
                 onClick={() => void guardar(confirmar)}
                 disabled={actualizar.isPending}
               >

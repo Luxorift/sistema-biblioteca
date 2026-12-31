@@ -1,3 +1,4 @@
+import { Ban } from 'lucide-react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -54,6 +55,7 @@ export function AnularPrestamoDialog({
         {error && <Alert>{error}</Alert>}
         <div className="flex flex-wrap gap-3">
           <Button
+            icono={Ban}
             variante="peligro"
             disabled={anular.isPending}
             onClick={() => void guardar()}

@@ -1,3 +1,4 @@
+import { Eraser } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Tarjeta } from '@/components/ui/Tarjeta'
@@ -46,13 +47,13 @@ export function AtencionMostrador() {
       <EntradaCodigo>
         <BotonEscanear texto="Usar la cámara" />
         {lecturas.length > 0 && (
-          <Button variante="secundario" onClick={() => setLecturas([])}>
+          <Button icono={Eraser} variante="secundario" onClick={() => setLecturas([])}>
             Limpiar consulta
           </Button>
         )}
       </EntradaCodigo>
       {lecturas.map(({ numero, codigo }) => (
-        <div key={numero} className="border-borde border-t-2 pt-4">
+        <div key={numero} className="border-borde border-t pt-4">
           <ResultadoEscaneo
             codigo={codigo}
             persona={persona?.activo ? persona : undefined}

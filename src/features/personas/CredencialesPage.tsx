@@ -1,3 +1,4 @@
+import { Eraser, Eye, ListChecks, Printer } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -108,6 +109,7 @@ export function CredencialesPage() {
           <>
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={ListChecks}
                 variante="secundario"
                 onClick={() => seleccionar(filas)}
                 disabled={filas.length === 0}
@@ -116,6 +118,7 @@ export function CredencialesPage() {
               </Button>
               {total > filas.length && total <= MAXIMO_POR_TANDA && (
                 <Button
+                  icono={ListChecks}
                   variante="secundario"
                   onClick={() => seleccionarTodas.mutate()}
                   disabled={seleccionarTodas.isPending}
@@ -130,7 +133,7 @@ export function CredencialesPage() {
               <Alert>No se pudo seleccionar a todas. Revisa la conexión.</Alert>
             )}
             {filas.length > 0 ? (
-              <ul className="border-borde divide-borde divide-y-2 rounded-2xl border-2 bg-white">
+              <ul className="border-borde divide-borde shadow-tarjeta divide-y rounded-2xl border bg-white">
                 {filas.map((persona) => (
                   <li key={persona.id}>
                     <label className="flex min-h-12 cursor-pointer items-center gap-3 p-4">
@@ -168,16 +171,22 @@ export function CredencialesPage() {
       </section>
       <div className="flex flex-wrap items-center gap-4 print:hidden">
         <Button
+          icono={Eye}
           variante="secundario"
           disabled={seleccionadas.size === 0}
           onClick={() => irAlPaso(vistaPreviaRef)}
         >
           Ver vista previa
         </Button>
-        <Button disabled={seleccionadas.size === 0} onClick={() => window.print()}>
+        <Button
+          icono={Printer}
+          disabled={seleccionadas.size === 0}
+          onClick={() => window.print()}
+        >
           Imprimir credenciales ({seleccionadas.size})
         </Button>
         <Button
+          icono={Eraser}
           variante="secundario"
           disabled={seleccionadas.size === 0}
           onClick={() => setSeleccion(new Map())}

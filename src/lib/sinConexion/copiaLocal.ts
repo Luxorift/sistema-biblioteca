@@ -60,8 +60,11 @@ export async function usarCopiaLocal(cliente: QueryClient): Promise<void> {
   try {
     const copia: Copia | undefined = await pedir('readonly', (tabla) => tabla.get(CLAVE))
     const vence = (copia?.guardadaEn ?? 0) + DIAS_VALIDA * 86_400_000
-    if (copia && vence > Date.now()) hydrate(cliente, copia.consultas)
-    else await borrarCopia()
+    if (copia && vence > Date.now()) {
+      hydrate(cliente, copia.consultas)
+      // Pudo quedar atrás de lo último que se guardó: se muestra, pero se consulta otra vez.
+      await cliente.invalidateQueries({ refetchType: 'none' })
+    } else await borrarCopia()
   } catch {
     // Navegación privada o disco lleno: se trabaja solo con internet.
     return

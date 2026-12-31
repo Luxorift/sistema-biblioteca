@@ -1,3 +1,4 @@
+import { Check, ClipboardCheck, Flag } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
@@ -67,7 +68,11 @@ export function InventarioPage() {
             Puedes hacerlo en varios días y entre varias personas: lo escaneado se guarda
             al momento. Mientras tanto se puede seguir prestando.
           </p>
-          <Button disabled={iniciar.isPending || fallo} onClick={() => iniciar.mutate()}>
+          <Button
+            icono={ClipboardCheck}
+            disabled={iniciar.isPending || fallo}
+            onClick={() => iniciar.mutate()}
+          >
             {iniciar.isPending ? 'Preparando…' : 'Empezar inventario'}
           </Button>
         </Tarjeta>
@@ -106,7 +111,11 @@ export function InventarioPage() {
             <Tarjeta className="print:hidden">
               <h2 className="text-2xl font-bold">3. Terminar</h2>
               <p>Cuando hayas revisado todos los estantes, termina el inventario.</p>
-              <Button variante="secundario" onClick={() => setConfirmarFin(true)}>
+              <Button
+                icono={Flag}
+                variante="secundario"
+                onClick={() => setConfirmarFin(true)}
+              >
                 Terminar inventario
               </Button>
             </Tarjeta>
@@ -124,7 +133,11 @@ export function InventarioPage() {
             seguir viendo hasta que empieces otro, y ninguna copia cambia de estado.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button disabled={terminar.isPending} onClick={() => void finalizar()}>
+            <Button
+              icono={Check}
+              disabled={terminar.isPending}
+              onClick={() => void finalizar()}
+            >
               {terminar.isPending ? 'Guardando…' : 'Sí, terminar'}
             </Button>
             <Button variante="secundario" onClick={() => setConfirmarFin(false)}>

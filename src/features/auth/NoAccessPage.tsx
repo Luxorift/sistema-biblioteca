@@ -1,3 +1,4 @@
+import { LogOut } from 'lucide-react'
 import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from './useAuth'
@@ -7,12 +8,13 @@ export function NoAccessPage() {
   const { salir } = useAuth()
 
   return (
-    <PaginaCentrada titulo="Tu cuenta aún no tiene acceso">
+    <PaginaCentrada titulo="Tu cuenta no tiene acceso">
       <p className="text-tinta-suave text-xl">
-        Tu usuario existe, pero el administrador todavía no lo habilitó. Avísale y vuelve
-        a entrar.
+        Tu usuario existe, pero está sin habilitar o fue desactivado. Avisa al
+        administrador y vuelve a entrar.
       </p>
       <Button
+        icono={LogOut}
         variante="secundario"
         onClick={() => void salir().catch(() => {})}
         className="self-start"

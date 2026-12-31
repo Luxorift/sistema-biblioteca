@@ -84,7 +84,7 @@ it('el mostrador transfiere la persona de la credencial al formulario de présta
   montar(<PrestamosPage />)
   const usuario = userEvent.setup()
   await usuario.type(
-    screen.getByLabelText('Código de libro o persona'),
+    screen.getByLabelText('Código de libro, credencial o DNI'),
     'PER-000001{Enter}',
   )
   await usuario.click(
@@ -101,12 +101,11 @@ it('el enlace de credencial filtra el préstamo y exige confirmación antes de d
     fechaDevolucion: '2026-10-31',
   })
   montar(<DevolverPage />, '/prestamos?tab=devolver&prestamoId=15')
-  await screen.findByText('Libro elegido')
+  await screen.findByRole('button', { name: 'Sí, registrar devolución' })
+  expect(screen.getAllByText('Libro elegido')).toHaveLength(2)
   expect(screen.queryByText('Otro libro')).toBeNull()
   expect(registrarDevolucion).not.toHaveBeenCalled()
   const usuario = userEvent.setup()
-  await usuario.click(screen.getByRole('button', { name: 'Registrar devolución' }))
-  expect(registrarDevolucion).not.toHaveBeenCalled()
   await usuario.click(
     await screen.findByRole('button', { name: 'Sí, registrar devolución' }),
   )
@@ -148,17 +147,18 @@ it('permite devolver un segundo libro desde la credencial sin quedarse en el pri
   montar(<PrestamosPage />)
   const usuario = userEvent.setup()
   await usuario.type(
-    screen.getByLabelText('Código de libro o persona'),
+    screen.getByLabelText('Código de libro, credencial o DNI'),
     "PER'000001{Enter}",
   )
   expect(vi.mocked(consultarCredencial).mock.calls[0][0]).toBe('PER-000001')
   await usuario.click(await screen.findByRole('link', { name: /Devolver BIB-000001/ }))
-  await usuario.click(await screen.findByRole('button', { name: 'Registrar devolución' }))
   await usuario.click(
     await screen.findByRole('button', { name: 'Sí, registrar devolución' }),
   )
   await screen.findByText(/Devolución registrada/)
   await usuario.click(screen.getByRole('link', { name: /Devolver BIB-000002/ }))
-  expect(await screen.findByRole('button', { name: 'Registrar devolución' })).toBeTruthy()
+  expect(
+    await screen.findByRole('button', { name: 'Sí, registrar devolución' }),
+  ).toBeTruthy()
   expect(screen.queryByText(/Devolución registrada/)).toBeNull()
 })

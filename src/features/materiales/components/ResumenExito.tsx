@@ -1,3 +1,4 @@
+import { Plus, Printer } from 'lucide-react'
 import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Button } from '@/components/ui/Button'
 import { ResumenOperacion } from '@/components/ui/ResumenOperacion'
@@ -16,8 +17,10 @@ export function ResumenExito({ resumen, onOtro }: ResumenExitoProps) {
       descripcion={`${resumen.titulo}. Se registraron ${cantidad} ${cantidad === 1 ? 'copia' : 'copias'}.`}
       acciones={
         <>
-          <Button onClick={onOtro}>Agregar otro material</Button>
-          <BotonEnlace to={`/etiquetas?materialId=${resumen.materialId}`}>
+          <Button icono={Plus} onClick={onOtro}>
+            Agregar otro material
+          </Button>
+          <BotonEnlace icono={Printer} to={`/etiquetas?materialId=${resumen.materialId}`}>
             Imprimir etiquetas
           </BotonEnlace>
         </>

@@ -1,3 +1,4 @@
+import { KeyRound } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
@@ -72,7 +73,7 @@ export function FormularioContrasena({
         {...register('repetida')}
       />
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button icono={KeyRound} type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Guardando…' : 'Guardar contraseña'}
         </Button>
         {children}

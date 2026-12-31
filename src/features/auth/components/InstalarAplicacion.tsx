@@ -18,8 +18,7 @@ export function InstalarAplicacion() {
         </p>
       )}
       {!instalada && instalar && (
-        <Button onClick={() => void instalar()}>
-          <Download aria-hidden size={20} />
+        <Button icono={Download} onClick={() => void instalar()}>
           Instalar
         </Button>
       )}

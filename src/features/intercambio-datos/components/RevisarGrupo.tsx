@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Tarjeta } from '@/components/ui/Tarjeta'
@@ -63,6 +64,7 @@ export function RevisarGrupo({
       </datalist>
       <div className="flex flex-wrap gap-3">
         <Button
+          icono={Check}
           disabled={!normalizarTexto(nombre)}
           onClick={() => onDecidir({ separar: false, destino: nombre.trim() })}
         >
@@ -71,6 +73,7 @@ export function RevisarGrupo({
         {new Set(grupo.valores.map(normalizarTexto)).size > 1 ||
         grupo.valores.length === 1 ? (
           <Button
+            icono={Check}
             variante="secundario"
             onClick={() => onDecidir({ separar: true, destino: '' })}
           >

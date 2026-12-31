@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -100,7 +101,7 @@ export function CrearUsuarioDialog({ abierto, onCerrar, onExito }: Props) {
         </Select>
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={isSubmitting}>
+          <Button icono={Check} type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Creando cuenta…' : 'Guardar usuario'}
           </Button>
           <Button

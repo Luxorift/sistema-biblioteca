@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
@@ -51,7 +52,12 @@ export function BuscarPorIsbn({ estado, onBuscar }: BuscarPorIsbnProps) {
             }}
           />
         </div>
-        <Button type="submit" variante="secundario" disabled={estado.buscando}>
+        <Button
+          icono={Search}
+          type="submit"
+          variante="secundario"
+          disabled={estado.buscando}
+        >
           {estado.buscando ? 'Buscando…' : 'Buscar datos'}
         </Button>
         <BotonEscanear texto="Escanear contratapa" />

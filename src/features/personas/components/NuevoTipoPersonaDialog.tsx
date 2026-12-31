@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -44,7 +45,7 @@ export function NuevoTipoPersonaDialog({
           autoFocus
         />
         <div className="flex flex-wrap gap-3">
-          <Button onClick={() => void guardar()} disabled={crear.isPending}>
+          <Button icono={Check} onClick={() => void guardar()} disabled={crear.isPending}>
             {crear.isPending ? 'Guardando…' : 'Guardar tipo'}
           </Button>
           <Button variante="secundario" onClick={onCerrar}>

@@ -57,14 +57,14 @@ src/
 ├─ app/            Arranque: App, providers, router y página 404
 ├─ components/
 │  ├─ ui/          Piezas genéricas: Button, TextField, PasswordField, Alert
-│  ├─ layout/      Marco de las pantallas internas (AppShell)
+│  ├─ layout/      Marco de las pantallas internas (AppShell) y menú principal
 │  └─ feedback/    Pantallas de estado: cargando, "próximamente"
 ├─ features/       Una carpeta por funcionalidad del negocio
 │  ├─ auth/        Login, sesión, perfil y rol
 │  ├─ home/        Inicio con un botón por tarea
 │  ├─ reportes/    Lista de morosos y materiales más prestados
 │  └─ …            Materiales, personas, préstamos, etiquetas, Excel y demás
-├─ lib/            Configuración y utilidades: supabase.ts, env.ts, cn.ts
+├─ lib/            Configuración y utilidades: supabase.ts, env.ts, secciones.ts
 └─ styles/         Tokens de diseño (colores, fuente) y estilos base
 supabase/migrations/   SQL de la base de datos, versionado
 supabase/functions/    Funciones para crear usuarios y ponerles contraseña
@@ -103,12 +103,17 @@ Dentro de cada feature:
 4. Exportar la página en `index.ts` y agregar su ruta en `app/router.tsx`.
 5. Usar las piezas de `components/ui` (`EncabezadoPagina`, `Pestanas`, `Tarjeta`, `Tabla`,
    `Insignia`, `SinResultados`…) en lugar de repetir clases, para mantener el mismo diseño.
+6. Agregar la sección a `lib/secciones.ts` con su icono, color y grupo: de ahí salen el inicio,
+   el menú (si tiene `enMenu`) y el icono del título de la pantalla.
 
 ## 6. Accesibilidad (criterios del proyecto)
 
-- Texto base de 18 px y fuente Atkinson Hyperlegible (diseñada para lectura fácil).
+- Texto base de 18 px y fuente Atkinson Hyperlegible (diseñada para lectura fácil); los títulos van en Literata.
 - Contraste alto, botones de al menos 48 px, foco de teclado siempre visible.
-- Cada botón lleva texto, no solo ícono. Los íconos son decorativos (`aria-hidden`).
+- Toda función se ve como botón: `Button` si actúa y `BotonEnlace` si lleva a otra pantalla. No hay
+  enlaces subrayados sueltos. Cada botón lleva texto, no solo ícono; el ícono se pasa en `icono` y
+  es decorativo (`aria-hidden`).
+- El borde de los campos usa `borde-campo`, con contraste mayor a 3:1.
 - Los errores se anuncian a lectores de pantalla (`role="alert"`) y no dependen solo del color.
 - Se respeta `prefers-reduced-motion`.
 
@@ -269,7 +274,8 @@ signo. El código puede llegar de tres formas y se atiende igual:
 - **Lector USB o Bluetooth** en modo teclado: funciona sin configurar nada y sin poner el
   cursor en un campo. Se distingue de una persona por la velocidad, con o sin Enter final,
   y no modifica el campo que se estuviera llenando.
-- **A mano**, en **Código de libro o persona**.
+- **A mano**, en **Código de libro, credencial o DNI**. Se pueden omitir los ceros (`BIB-2`) y
+  buscar a una persona por su DNI. Lo que lee la cámara o el lector sí debe venir completo.
 
 Según la pantalla (`useAtenderEscaneo`): en **Prestar** elige el libro, sus copias y la
 persona; en **Devolver** abre la confirmación del préstamo; en **Copias**, **Etiquetas** y
@@ -299,6 +305,10 @@ de asignar**. Sigue siendo posible registrar sus préstamos y devoluciones mient
 se completa el inventario.
 
 ## 14. Navegación guiada para el bibliotecario
+
+El menú con las secciones de cada día está siempre a la vista: arriba en la computadora y
+abajo en el celular. El inicio avisa en **Por atender** de los libros atrasados y las reservas
+listas para entregar.
 
 El mostrador muestra cuatro pasos: **Material**, **Persona**, **Copias** y
 **Fechas y revisión**. Al elegir un material, una persona o completar la cantidad

@@ -1,3 +1,4 @@
+import { BookCopy, BookDown, BookUp } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Button } from '@/components/ui/Button'
@@ -50,17 +51,22 @@ export function FichaCopia({ copia, textoPrestar, onPrestar }: FichaCopiaProps) 
       )}
       <div className="flex flex-wrap gap-3">
         {copia.estado === 'disponible' && (
-          <Button onClick={() => onPrestar(copia)}>{textoPrestar}</Button>
+          <Button icono={BookUp} onClick={() => onPrestar(copia)}>
+            {textoPrestar}
+          </Button>
         )}
         {prestamo && (
           <BotonEnlace
+            icono={BookDown}
             variante="primario"
             to={`/prestamos?tab=devolver&prestamoId=${prestamo.prestamoId}`}
           >
             Registrar devolución
           </BotonEnlace>
         )}
-        <BotonEnlace to={`/ejemplares?codigo=${copia.codigo}`}>Ver en Copias</BotonEnlace>
+        <BotonEnlace icono={BookCopy} to={`/ejemplares?codigo=${copia.codigo}`}>
+          Ver en Copias
+        </BotonEnlace>
       </div>
     </div>
   )

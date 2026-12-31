@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmarEliminacion } from '@/components/ui/ConfirmarEliminacion'
@@ -32,6 +33,7 @@ export function EliminarMaterial({ material, onEliminado }: EliminarMaterialProp
   return (
     <>
       <Button
+        icono={Trash2}
         variante="peligro-suave"
         onClick={() => {
           setError(null)

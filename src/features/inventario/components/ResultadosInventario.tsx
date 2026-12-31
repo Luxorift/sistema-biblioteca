@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react'
+import { BookDown, Check, MapPin, Printer, SearchX } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { BotonEnlace } from '@/components/ui/BotonEnlace'
@@ -72,8 +72,7 @@ export function ResultadosInventario({
             Ver todos los estantes ya revisados
           </Casilla>
         )}
-        <Button variante="secundario" onClick={() => window.print()}>
-          <Printer aria-hidden size={20} />
+        <Button icono={Printer} variante="secundario" onClick={() => window.print()}>
           Imprimir resultado
         </Button>
       </div>
@@ -117,6 +116,7 @@ export function ResultadosInventario({
         copias={faltan.map((copia) => ({ copia, detalle: copia.ubicacion }))}
         accion={(copia) => (
           <Button
+            icono={SearchX}
             variante="secundario"
             disabled={actualizar.isPending}
             onClick={() => corregir(copia, { estado: 'perdido' })}
@@ -135,6 +135,7 @@ export function ResultadosInventario({
         }))}
         accion={(copia, vista) => (
           <Button
+            icono={MapPin}
             variante="secundario"
             disabled={actualizar.isPending}
             onClick={() => corregir(copia, { ubicacionId: vista ?? null })}
@@ -157,12 +158,14 @@ export function ResultadosInventario({
         accion={(copia) =>
           copia.prestamoActivo ? (
             <BotonEnlace
+              icono={BookDown}
               to={`/prestamos?tab=devolver&prestamoId=${copia.prestamoActivo.prestamoId}`}
             >
               Registrar devolución
             </BotonEnlace>
           ) : (
             <Button
+              icono={Check}
               variante="secundario"
               disabled={actualizar.isPending}
               onClick={() => corregir(copia, { estado: 'disponible' })}

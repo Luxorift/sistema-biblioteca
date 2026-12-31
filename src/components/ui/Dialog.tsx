@@ -35,14 +35,19 @@ export function Dialog({
         evento.preventDefault()
         onCerrar()
       }}
-      className={`border-borde bg-papel text-tinta backdrop:bg-tinta/50 m-auto w-[calc(100%-2rem)] rounded-2xl border-2 p-0 ${anchoAmplio ? 'max-w-3xl' : 'max-w-lg'}`}
+      className={`border-borde bg-papel text-tinta m-auto w-[calc(100%-2rem)] rounded-3xl border p-0 shadow-2xl backdrop:bg-black/55 ${anchoAmplio ? 'max-w-3xl' : 'max-w-lg'}`}
     >
-      <div className="border-borde flex items-center justify-between border-b-2 p-5">
+      <div className="border-borde flex items-center justify-between gap-4 border-b bg-white px-5 py-4">
         <h2 id={tituloId} className="text-2xl font-bold">
           {titulo}
         </h2>
-        <Button variante="secundario" onClick={onCerrar} aria-label="Cerrar ventana">
-          <X aria-hidden size={22} /> Cerrar
+        <Button
+          variante="secundario"
+          icono={X}
+          onClick={onCerrar}
+          aria-label="Cerrar ventana"
+        >
+          Cerrar
         </Button>
       </div>
       <div className="p-5">{children}</div>

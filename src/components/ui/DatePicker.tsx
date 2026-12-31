@@ -66,7 +66,7 @@ export function DatePicker({ label, value, onChange, min, max, error }: DatePick
         <CalendarDays aria-hidden size={22} />
       </Button>
       {error && (
-        <p id={`${campoId}-error`} className="text-peligro text-base font-bold">
+        <p id={`${campoId}-error`} className="text-alerta text-base font-bold">
           {error}
         </p>
       )}

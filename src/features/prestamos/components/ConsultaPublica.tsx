@@ -1,8 +1,8 @@
-import { Printer } from 'lucide-react'
+import { Eye, Printer } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Casilla } from '@/components/ui/Casilla'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { CodigoQR } from '@/features/etiquetas/components/CodigoQR'
 import { useCambiarConsultaPublica } from '../useReglasPrestamo'
@@ -35,11 +35,12 @@ export function ConsultaPublica({ activa }: { activa: boolean }) {
         </Casilla>
         {activa && (
           <div className="flex flex-wrap items-center gap-3">
-            <Button variante="secundario" onClick={() => window.print()}>
-              <Printer aria-hidden size={20} />
+            <Button icono={Printer} variante="secundario" onClick={() => window.print()}>
               Imprimir cartel con código QR
             </Button>
-            <Enlace to={RUTA}>Ver la consulta</Enlace>
+            <BotonEnlace icono={Eye} to={RUTA}>
+              Ver la consulta
+            </BotonEnlace>
           </div>
         )}
       </Tarjeta>

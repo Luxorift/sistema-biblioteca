@@ -24,17 +24,18 @@ export function Pestanas<Id extends string>({
   return (
     <nav
       aria-label={etiqueta}
-      className="border-borde flex flex-wrap gap-3 border-b-2 pb-4 print:hidden"
+      className="border-borde shadow-tarjeta flex flex-wrap gap-2 rounded-2xl border bg-white p-2 print:hidden"
     >
       {pestanas.map(({ id, titulo, icono: Icono, deshabilitada }) => (
         <Button
           key={id}
           variante={id === activa ? 'primario' : 'secundario'}
+          icono={Icono}
+          className="max-sm:w-full max-sm:justify-start max-sm:text-left"
           aria-current={id === activa ? 'page' : undefined}
           disabled={deshabilitada}
           onClick={() => onCambiar(id)}
         >
-          {Icono && <Icono aria-hidden size={22} />}
           {titulo}
         </Button>
       ))}

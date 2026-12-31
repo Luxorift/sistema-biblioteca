@@ -1,3 +1,4 @@
+import { BookmarkCheck, BookmarkPlus, CalendarX, RotateCcw } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
@@ -93,7 +94,11 @@ export function ReservasPage() {
         <ul className="space-y-3">
           {filas.map((reserva) => (
             <TarjetaReserva key={reserva.id} reserva={reserva}>
-              <Button variante="peligro-suave" onClick={() => setPorCancelar(reserva)}>
+              <Button
+                icono={CalendarX}
+                variante="peligro-suave"
+                onClick={() => setPorCancelar(reserva)}
+              >
                 Cancelar reserva
               </Button>
             </TarjetaReserva>
@@ -131,7 +136,11 @@ export function ReservasPage() {
             <p>
               <strong>{nombrePersona(persona)}</strong> · DNI {persona.dni}
             </p>
-            <Button variante="secundario" onClick={() => setCodigoPersona('')}>
+            <Button
+              icono={RotateCcw}
+              variante="secundario"
+              onClick={() => setCodigoPersona('')}
+            >
               Cambiar persona
             </Button>
           </div>
@@ -150,6 +159,7 @@ export function ReservasPage() {
           <Alert>No existe una persona con ese código. Revisa la credencial.</Alert>
         )}
         <Button
+          icono={BookmarkPlus}
           disabled={!material || !persona || reservar.isPending}
           onClick={() => void guardar()}
         >
@@ -161,7 +171,7 @@ export function ReservasPage() {
         <Alert>No se pudieron cargar las reservas. Recarga la página.</Alert>
       )}
       {reservas.isSuccess && !pendientes.length && (
-        <SinResultados titulo="No hay reservas pendientes">
+        <SinResultados icono={BookmarkCheck} titulo="No hay reservas pendientes">
           Cuando alguien pida un libro que está prestado, resérvalo aquí.
         </SinResultados>
       )}
@@ -180,6 +190,7 @@ export function ReservasPage() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={CalendarX}
                 variante="peligro"
                 disabled={cancelar.isPending}
                 onClick={() => void confirmarCancelacion(porCancelar)}

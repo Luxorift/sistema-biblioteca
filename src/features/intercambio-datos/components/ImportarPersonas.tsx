@@ -1,11 +1,21 @@
+import {
+  Check,
+  Download,
+  FileSpreadsheet,
+  GraduationCap,
+  Printer,
+  RotateCcw,
+  UserPlus,
+} from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { CampoArchivo } from '@/components/ui/CampoArchivo'
 import { Dialog } from '@/components/ui/Dialog'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
 import { useTiposPersona } from '@/features/personas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
@@ -26,6 +36,7 @@ export function ImportarPersonas() {
   const [nivelPorDefecto, setNivelPorDefecto] = useState<Nivel | ''>('')
   const [leyendo, setLeyendo] = useState(false)
   const [archivo, setArchivo] = useState<ArchivoPersonas | null>(null)
+  const [excel, setExcel] = useState<File | null>(null)
   const [confirmar, setConfirmar] = useState(false)
   const [resultado, setResultado] = useState<ResultadoPersonas | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +49,9 @@ export function ImportarPersonas() {
   const problemas = archivo?.problemas ?? []
   const paginasProblemas = usePaginas(problemas)
 
-  const cargar = async (file: File) => {
+  const cargar = async (file: File, nivel = nivelPorDefecto) => {
+    setExcel(file)
+    setNivelPorDefecto(nivel)
     setLeyendo(true)
     setError(null)
     setArchivo(null)
@@ -49,7 +62,7 @@ export function ImportarPersonas() {
           await file.arrayBuffer(),
           file.name,
           tipoPorDefecto,
-          nivelPorDefecto,
+          nivel,
         ),
       )
       irAlPaso(revisionRef)
@@ -85,6 +98,7 @@ export function ImportarPersonas() {
         alumno) y Correo. No se guarda nadie hasta que confirmes.
       </p>
       <Button
+        icono={Download}
         variante="secundario"
         onClick={() =>
           void crearPlantillaPersonas()
@@ -131,7 +145,11 @@ export function ImportarPersonas() {
       {registrados.isError && (
         <Alert>
           No se pudo consultar a las personas ya registradas.{' '}
-          <Button variante="secundario" onClick={() => void registrados.refetch()}>
+          <Button
+            icono={RotateCcw}
+            variante="secundario"
+            onClick={() => void registrados.refetch()}
+          >
             Reintentar conexión
           </Button>
         </Alert>
@@ -152,7 +170,9 @@ export function ImportarPersonas() {
               {resultado.omitidas > 0 &&
                 ` Se ${resultado.omitidas === 1 ? 'omitió' : 'omitieron'} ${resultado.omitidas} que ya ${resultado.omitidas === 1 ? 'estaba registrada' : 'estaban registradas'}.`}
             </Alert>
-            <Enlace to="/credenciales">Imprimir credenciales</Enlace>
+            <BotonEnlace icono={Printer} to="/credenciales">
+              Imprimir credenciales
+            </BotonEnlace>
           </>
         )}
         {archivo && (
@@ -169,6 +189,29 @@ export function ImportarPersonas() {
                 <strong>{problemas.length}</strong> con algo por corregir: no se registran
               </li>
             </ul>
+            {archivo.faltaNivel && excel && (
+              <Tarjeta destacada>
+                <h4 className="text-xl font-bold">¿De qué nivel son estos alumnos?</h4>
+                <p>
+                  Tu lista dice el número de grado, pero no si es de primaria o de
+                  secundaria. Elígelo aquí: no hace falta cambiar tu Excel.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    icono={GraduationCap}
+                    onClick={() => void cargar(excel, 'primaria')}
+                  >
+                    Son de primaria
+                  </Button>
+                  <Button
+                    icono={GraduationCap}
+                    onClick={() => void cargar(excel, 'secundaria')}
+                  >
+                    Son de secundaria
+                  </Button>
+                </div>
+              </Tarjeta>
+            )}
             {problemas.length > 0 && (
               <section className="space-y-3">
                 <h4 className="text-xl font-bold">Filas por corregir</h4>
@@ -176,12 +219,12 @@ export function ImportarPersonas() {
                   Corrígelas en tu Excel y vuelve a cargarlo. Puedes registrar ahora a las
                   demás: no se duplicarán.
                 </p>
-                <ul className="border-borde divide-borde divide-y-2 rounded-2xl border-2 bg-white">
+                <ul className="border-borde divide-borde shadow-tarjeta divide-y rounded-2xl border bg-white">
                   {paginasProblemas.visibles.map(({ lugar, quien, motivo }) => (
                     <li key={lugar} className="p-4">
                       <strong>{lugar}</strong>
                       {quien && ` · ${quien}`}
-                      <span className="text-peligro block font-bold">{motivo}</span>
+                      <span className="text-alerta block font-bold">{motivo}</span>
                     </li>
                   ))}
                 </ul>
@@ -195,10 +238,18 @@ export function ImportarPersonas() {
             )}
             {nuevas.length > 0 && <TablaPersonasExcel personas={nuevas} />}
             <div className="flex flex-wrap gap-3">
-              <Button disabled={!nuevas.length} onClick={() => setConfirmar(true)}>
+              <Button
+                icono={UserPlus}
+                disabled={!nuevas.length}
+                onClick={() => setConfirmar(true)}
+              >
                 Registrar {nuevas.length} {nuevas.length === 1 ? 'persona' : 'personas'}
               </Button>
-              <Button variante="secundario" onClick={() => setArchivo(null)}>
+              <Button
+                icono={FileSpreadsheet}
+                variante="secundario"
+                onClick={() => setArchivo(null)}
+              >
                 Elegir otro archivo
               </Button>
             </div>
@@ -219,7 +270,11 @@ export function ImportarPersonas() {
             código de credencial.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button disabled={importar.isPending} onClick={() => void guardar()}>
+            <Button
+              icono={Check}
+              disabled={importar.isPending}
+              onClick={() => void guardar()}
+            >
               {importar.isPending ? 'Guardando…' : 'Sí, registrar'}
             </Button>
             <Button variante="secundario" onClick={() => setConfirmar(false)}>

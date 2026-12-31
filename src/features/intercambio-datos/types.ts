@@ -152,6 +152,8 @@ export interface ArchivoPersonas {
   nombre: string
   personas: PersonaExcel[]
   problemas: { lugar: string; quien: string; motivo: string }[]
+  /** Hay grados como "3", sin decir si son de primaria o de secundaria. */
+  faltaNivel: boolean
 }
 
 export interface ResultadoPersonas {

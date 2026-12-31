@@ -5,8 +5,8 @@ export function ListaDatos({ datos }: { datos: [nombre: string, valor: ReactNode
     <dl className="grid gap-3 sm:grid-cols-2">
       {datos.map(([nombre, valor]) => (
         <div key={nombre}>
-          <dt className="font-bold">{nombre}</dt>
-          <dd>{valor}</dd>
+          <dt className="text-tinta-suave text-base">{nombre}</dt>
+          <dd className="font-bold">{valor}</dd>
         </div>
       ))}
     </dl>

@@ -10,8 +10,8 @@ export function Tarjeta({ destacada = false, className, ...props }: TarjetaProps
   return (
     <section
       className={cn(
-        'space-y-4 rounded-2xl border-2 bg-white p-5',
-        destacada ? 'border-primario' : 'border-borde',
+        'shadow-tarjeta space-y-4 rounded-2xl bg-white p-5 sm:p-6',
+        destacada ? 'border-primario border-2' : 'border-borde border',
         className,
       )}
       {...props}

@@ -1,3 +1,4 @@
+import { UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -52,6 +53,7 @@ export function ElegirPersona({ onElegir }: ElegirPersonaProps) {
           {personas.data.personas.map((persona) => (
             <li key={persona.id}>
               <Button
+                icono={UserRound}
                 variante="secundario"
                 className="w-full justify-start text-left"
                 onClick={() => elegir(persona.codigo)}

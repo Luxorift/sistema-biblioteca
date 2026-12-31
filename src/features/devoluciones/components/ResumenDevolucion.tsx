@@ -1,3 +1,4 @@
+import { BookDown } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ListaDatos } from '@/components/ui/ListaDatos'
 import { ResumenOperacion } from '@/components/ui/ResumenOperacion'
@@ -15,7 +16,11 @@ export function ResumenDevolucion({ devolucion, onOtra }: ResumenDevolucionProps
     <ResumenOperacion
       titulo="Devolución registrada"
       descripcion="La copia quedó disponible para un nuevo préstamo."
-      acciones={<Button onClick={onOtra}>Registrar otra devolución</Button>}
+      acciones={
+        <Button icono={BookDown} onClick={onOtra}>
+          Registrar otra devolución
+        </Button>
+      }
     >
       <ListaDatos
         datos={[
