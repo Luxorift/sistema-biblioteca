@@ -1,10 +1,12 @@
-import { ArrowLeft, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { IndicadorCarga } from '@/components/feedback'
-import { ConfirmarEliminarDialog } from './components/ConfirmarEliminarDialog'
+import { ConfirmarEliminacion } from '@/components/ui/ConfirmarEliminacion'
+import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
+import { Pestanas } from '@/components/ui/Pestanas'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { CrearEditarCatalogoDialog } from './components/CrearEditarCatalogoDialog'
 import { CrearEditarUbicacionDialog } from './components/CrearEditarUbicacionDialog'
 import { TablaCatalogoSimple } from './components/TablaCatalogoSimple'
@@ -29,7 +31,9 @@ export function CatalogosPage() {
 
   // Modales de creación/edición
   const [modalSimpleAbierto, setModalSimpleAbierto] = useState(false)
-  const [elementoParaEditar, setElementoParaEditar] = useState<OpcionCatalogo | null>(null)
+  const [elementoParaEditar, setElementoParaEditar] = useState<OpcionCatalogo | null>(
+    null,
+  )
 
   const [modalUbicacionAbierto, setModalUbicacionAbierto] = useState(false)
   const [ubicacionParaEditar, setUbicacionParaEditar] = useState<Ubicacion | null>(null)
@@ -47,13 +51,17 @@ export function CatalogosPage() {
 
   // Consultas de datos según el tipo
   const consultaSimple = useCatalogoSimple(
-    seccionActiva !== 'ubicaciones' ? (seccionActiva as TipoCatalogoSimple) : 'tipos_material',
+    seccionActiva !== 'ubicaciones'
+      ? (seccionActiva as TipoCatalogoSimple)
+      : 'tipos_material',
   )
   const consultaUbicaciones = useUbicaciones()
 
   // Mutaciones de eliminación
   const eliminarSimpleMutation = useEliminarCatalogoSimple(
-    seccionActiva !== 'ubicaciones' ? (seccionActiva as TipoCatalogoSimple) : 'tipos_material',
+    seccionActiva !== 'ubicaciones'
+      ? (seccionActiva as TipoCatalogoSimple)
+      : 'tipos_material',
   )
   const eliminarUbicacionMutation = useEliminarUbicacion()
 
@@ -113,7 +121,9 @@ export function CatalogosPage() {
       }
       setElementoParaEliminar(null)
     } catch (err) {
-      setErrorEliminar(err instanceof Error ? err.message : 'Error al eliminar el registro.')
+      setErrorEliminar(
+        err instanceof Error ? err.message : 'Error al eliminar el registro.',
+      )
     }
   }
 
@@ -123,9 +133,7 @@ export function CatalogosPage() {
       : consultaSimple.isLoading
 
   const tieneError =
-    seccionActiva === 'ubicaciones'
-      ? consultaUbicaciones.isError
-      : consultaSimple.isError
+    seccionActiva === 'ubicaciones' ? consultaUbicaciones.isError : consultaSimple.isError
 
   const errorMensaje =
     seccionActiva === 'ubicaciones'
@@ -133,74 +141,41 @@ export function CatalogosPage() {
       : consultaSimple.error?.message
 
   return (
-    <div className="space-y-7">
-      {/* Encabezado */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Catálogos de la biblioteca</h1>
-          <p className="text-tinta-suave text-xl">
-            Gestiona los tipos de libros, categorías temáticas, editoriales, autores y estantes.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/"
-            className="border-borde inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all hover:bg-papel active:scale-[0.98]"
-          >
-            <ArrowLeft aria-hidden size={20} />
-            Volver al inicio
-          </Link>
-          <Button onClick={abrirCreacion}>
-            <Plus aria-hidden size={22} />
-            Agregar nuevo {metaActual.singular}
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <EncabezadoPagina
+        titulo="Catálogos de la biblioteca"
+        descripcion="Gestiona los tipos de libros, categorías temáticas, editoriales, autores y estantes."
+      >
+        <Button onClick={abrirCreacion}>
+          <Plus aria-hidden size={20} />
+          Agregar nuevo {metaActual.singular}
+        </Button>
+      </EncabezadoPagina>
 
-      {mensajeExito && (
-        <div className="rounded-xl border-2 border-green-500 bg-green-50 p-4 text-green-900 font-bold text-lg">
-          {mensajeExito}
-        </div>
-      )}
+      {mensajeExito && <Alert variante="exito">{mensajeExito}</Alert>}
 
       {/* Pestañas de selección de catálogo */}
-      <nav
-        aria-label="Selección de catálogo"
-        className="flex flex-wrap gap-2 border-b-2 border-borde pb-3"
-      >
-        {CATALOGOS_DISPONIBLES.map((cat) => {
-          const esActiva = cat.id === seccionActiva
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => {
-                setSeccionActiva(cat.id)
-                setErrorEliminar(null)
-              }}
-              aria-current={esActiva ? 'page' : undefined}
-              className={`min-h-12 rounded-xl px-4 py-2 text-lg font-bold transition-colors cursor-pointer ${
-                esActiva
-                  ? 'bg-primario text-white shadow-xs'
-                  : 'bg-white text-tinta border-2 border-borde hover:bg-papel'
-              }`}
-            >
-              {cat.titulo}
-            </button>
-          )
-        })}
-      </nav>
+      <Pestanas
+        etiqueta="Selección de catálogo"
+        pestanas={CATALOGOS_DISPONIBLES}
+        activa={seccionActiva}
+        onCambiar={(seccion) => {
+          setSeccionActiva(seccion)
+          setErrorEliminar(null)
+        }}
+      />
 
       {/* Descripción del catálogo activo */}
-      <section className="rounded-2xl border-2 border-borde bg-white p-5 space-y-4">
+      <Tarjeta>
         <div>
           <h2 className="text-2xl font-bold">{metaActual.titulo}</h2>
-          <p className="text-tinta-suave text-lg mt-1">{metaActual.descripcion}</p>
+          <p className="text-tinta-suave mt-1 text-lg">{metaActual.descripcion}</p>
         </div>
 
         {tieneError && (
           <Alert>
-            {errorMensaje || 'No se pudieron cargar los datos del catálogo. Recarga la página.'}
+            {errorMensaje ||
+              'No se pudieron cargar los datos del catálogo. Recarga la página.'}
           </Alert>
         )}
 
@@ -223,7 +198,7 @@ export function CatalogosPage() {
             onEliminar={abrirConfirmarEliminarSimple}
           />
         )}
-      </section>
+      </Tarjeta>
 
       {/* Diálogos modales */}
       {seccionActiva !== 'ubicaciones' && (
@@ -243,22 +218,24 @@ export function CatalogosPage() {
         onExito={mostrarExito}
       />
 
-      <ConfirmarEliminarDialog
+      <ConfirmarEliminacion
         abierto={Boolean(elementoParaEliminar)}
         titulo={`Eliminar ${metaActual.singular}`}
-        mensaje={`¿Estás seguro de que deseas eliminar "${elementoParaEliminar?.nombre}" del catálogo?`}
         error={errorEliminar}
-        guardando={
+        eliminando={
           elementoParaEliminar?.tipo === 'ubicacion'
             ? eliminarUbicacionMutation.isPending
             : eliminarSimpleMutation.isPending
         }
-        onConfirmar={ejecutarEliminacion}
+        onConfirmar={() => void ejecutarEliminacion()}
         onCerrar={() => {
           setElementoParaEliminar(null)
           setErrorEliminar(null)
         }}
-      />
+      >
+        Vas a eliminar <strong>{elementoParaEliminar?.nombre}</strong> del catálogo. Si
+        algún libro o persona lo usa, el sistema no dejará eliminarlo.
+      </ConfirmarEliminacion>
     </div>
   )
 }

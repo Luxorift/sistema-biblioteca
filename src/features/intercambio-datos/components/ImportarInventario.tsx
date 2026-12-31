@@ -1,16 +1,18 @@
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { CampoArchivo } from '@/components/ui/CampoArchivo'
+import { Enlace } from '@/components/ui/Enlace'
+import { ListaDatos } from '@/components/ui/ListaDatos'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
-import { useAsistenteImportacion } from '../useAsistenteImportacion'
-import { agruparMateriales } from '../prepararImportacion'
 import { claveMaterial } from '../normalizacion'
+import { agruparMateriales } from '../prepararImportacion'
+import { useAsistenteImportacion } from '../useAsistenteImportacion'
 import { ConfiguracionImportacion } from './ConfiguracionImportacion'
+import { RevisionCoincidencias } from './RevisionCoincidencias'
 import { RevisionEquivalencias } from './RevisionEquivalencias'
 import { RevisionFilas } from './RevisionFilas'
-import { RevisionCoincidencias } from './RevisionCoincidencias'
 
 export function ImportarInventario() {
   const asistente = useAsistenteImportacion()
@@ -28,20 +30,12 @@ export function ImportarInventario() {
         Sube un .xlsx, revisa sus nombres y corrige los datos pendientes. No se guarda
         nada hasta confirmar el resumen final.
       </p>
-      <label className="border-borde block space-y-2 rounded-xl border-2 bg-white p-4 font-bold">
-        Archivo de inventario (.xlsx, hasta 10 MB)
-        <input
-          className="block min-h-12 w-full"
-          type="file"
-          accept=".xlsx"
-          disabled={asistente.guardando || asistente.leyendo}
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            if (file) void asistente.cargar(file)
-            e.target.value = ''
-          }}
-        />
-      </label>
+      <CampoArchivo
+        label="Archivo de inventario (.xlsx, hasta 10 MB)"
+        accept=".xlsx"
+        disabled={asistente.guardando || asistente.leyendo}
+        onElegir={(archivo) => void asistente.cargar(archivo)}
+      />
       {asistente.leyendo && <p role="status">Leyendo el archivo…</p>}
       {asistente.contexto.isLoading && (
         <p role="status">Consultando catálogos y materiales existentes…</p>
@@ -207,24 +201,20 @@ export function ImportarInventario() {
         {paso === 4 && (
           <>
             <h2 className="text-2xl font-bold">4. Confirma la importación</h2>
-            <dl className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt className="font-bold">Filas que se guardarán</dt>
-                <dd>{carga.filas.length}</dd>
-              </div>
-              <div>
-                <dt className="font-bold">Materiales nuevos</dt>
-                <dd>{carga.materialesNuevos}</dd>
-              </div>
-              <div>
-                <dt className="font-bold">Copias nuevas con código y ubicación</dt>
-                <dd>{carga.filas.reduce((n, f) => n + f.cantidad, 0)}</dd>
-              </div>
-              <div>
-                <dt className="font-bold">Filas excluidas u omitidas</dt>
-                <dd>{asistente.filas.length - carga.filas.length}</dd>
-              </div>
-            </dl>
+            <ListaDatos
+              datos={[
+                ['Filas que se guardarán', carga.filas.length],
+                ['Materiales nuevos', carga.materialesNuevos],
+                [
+                  'Copias nuevas con código y ubicación',
+                  carga.filas.reduce((n, f) => n + f.cantidad, 0),
+                ],
+                [
+                  'Filas excluidas u omitidas',
+                  asistente.filas.length - carga.filas.length,
+                ],
+              ]}
+            />
             <p>
               Las fichas existentes conservarán sus datos. Se guardará el origen de cada
               fila y las equivalencias aprobadas.
@@ -281,18 +271,8 @@ export function ImportarInventario() {
               etiquetas.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link
-                className="text-primario min-h-12 content-center font-bold underline"
-                to="/materiales"
-              >
-                Revisar materiales
-              </Link>
-              <Link
-                className="text-primario min-h-12 content-center font-bold underline"
-                to="/etiquetas"
-              >
-                Imprimir etiquetas
-              </Link>
+              <Enlace to="/materiales">Revisar materiales</Enlace>
+              <Enlace to="/etiquetas">Imprimir etiquetas</Enlace>
             </div>
           </>
         )}

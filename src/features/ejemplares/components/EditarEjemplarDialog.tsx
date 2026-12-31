@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type FormEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { formatearFecha } from '@/lib/fechas'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Select } from '@/components/ui/Select'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { Textarea } from '@/components/ui/Textarea'
 import { useUbicaciones } from '@/features/catalogos'
+import { formatearFecha } from '@/lib/fechas'
 import { ErrorEjemplarPrestadoNoDirecto } from '../api'
 import { esquemaEditarEjemplar, type FormularioEditarEjemplar } from '../schemas'
 import type { EjemplarDetallado } from '../types'
@@ -116,19 +117,17 @@ export function EditarEjemplarDialog({
           {errorGuardado && <Alert>{errorGuardado}</Alert>}
 
           {/* Información de contexto */}
-          <div className="border-borde space-y-1 rounded-xl border-2 bg-gray-50 p-4">
-            <p className="text-xl font-bold text-gray-900">{ejemplar.titulo}</p>
-            <p className="font-mono text-base font-bold text-gray-700">
-              Código: {ejemplar.codigo}
-            </p>
+          <Tarjeta className="space-y-1">
+            <p className="text-xl font-bold">{ejemplar.titulo}</p>
+            <p className="font-mono text-base font-bold">Código: {ejemplar.codigo}</p>
             {ejemplar.prestamoActivo && (
-              <div className="mt-2 border-t border-gray-200 pt-2 text-base text-sky-900">
+              <div className="border-borde mt-2 border-t-2 pt-2 text-base">
                 <strong>Préstamo activo:</strong> {ejemplar.prestamoActivo.persona} (DNI{' '}
                 {ejemplar.prestamoActivo.dni}) desde el{' '}
                 {formatearFecha(ejemplar.prestamoActivo.fechaPrestamo)}.
               </div>
             )}
-          </div>
+          </Tarjeta>
 
           <div className="grid gap-4 md:grid-cols-2">
             {/* Estado físico */}

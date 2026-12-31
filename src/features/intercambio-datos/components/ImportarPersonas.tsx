@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { CampoArchivo } from '@/components/ui/CampoArchivo'
 import { Dialog } from '@/components/ui/Dialog'
+import { Enlace } from '@/components/ui/Enlace'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { TextField } from '@/components/ui/TextField'
 import { useTiposPersona } from '@/features/personas'
@@ -101,20 +102,12 @@ export function ImportarPersonas() {
           Escríbelo antes de elegir el archivo. Si el tipo no existe, se crea.
         </p>
       </div>
-      <label className="border-borde block space-y-2 rounded-xl border-2 bg-white p-4 font-bold">
-        Lista de personas (.xlsx, hasta 5.000 filas)
-        <input
-          className="block min-h-12 w-full"
-          type="file"
-          accept=".xlsx"
-          disabled={leyendo || importar.isPending || !registrados.isSuccess}
-          onChange={(evento) => {
-            const file = evento.target.files?.[0]
-            if (file) void cargar(file)
-            evento.target.value = ''
-          }}
-        />
-      </label>
+      <CampoArchivo
+        label="Lista de personas (.xlsx, hasta 5.000 filas)"
+        accept=".xlsx"
+        disabled={leyendo || importar.isPending || !registrados.isSuccess}
+        onElegir={(archivo) => void cargar(archivo)}
+      />
       {leyendo && <p role="status">Leyendo el archivo…</p>}
       {registrados.isError && (
         <Alert>
@@ -140,12 +133,7 @@ export function ImportarPersonas() {
               {resultado.omitidas > 0 &&
                 ` Se ${resultado.omitidas === 1 ? 'omitió' : 'omitieron'} ${resultado.omitidas} que ya ${resultado.omitidas === 1 ? 'estaba registrada' : 'estaban registradas'}.`}
             </Alert>
-            <Link
-              to="/credenciales"
-              className="text-primario inline-flex min-h-12 items-center font-bold underline"
-            >
-              Imprimir credenciales
-            </Link>
+            <Enlace to="/credenciales">Imprimir credenciales</Enlace>
           </>
         )}
         {archivo && (

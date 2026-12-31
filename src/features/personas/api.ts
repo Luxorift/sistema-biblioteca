@@ -1,10 +1,11 @@
 import { supabase } from '@/lib/supabase'
-import type {
-  ConsultaCredencial,
-  DatosActualizarPersona,
-  DatosPersona,
-  Persona,
-  TipoPersona,
+import {
+  type ConsultaCredencial,
+  type DatosActualizarPersona,
+  type DatosPersona,
+  type Persona,
+  type TipoPersona,
+  PERSONAS_POR_PAGINA,
 } from './types'
 
 type FilaPersona = {
@@ -75,7 +76,7 @@ export async function obtenerPersonas(
     p_activo: filtros.estado ? filtros.estado === 'activo' : null,
     p_correo: filtros.correo ? filtros.correo === 'con-correo' : null,
     p_pagina: filtros.pagina,
-    p_tamano: 25,
+    p_tamano: PERSONAS_POR_PAGINA,
   })
   if (error) throw error
   const resultado = data as {

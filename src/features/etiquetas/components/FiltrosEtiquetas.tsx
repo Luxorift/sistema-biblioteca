@@ -1,6 +1,7 @@
 import { Printer } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
 import type { FormatoEtiqueta } from '../types'
 
@@ -28,7 +29,7 @@ export function FiltrosEtiquetas({
   onImprimir,
 }: FiltrosEtiquetasProps) {
   return (
-    <section className="border-borde space-y-4 rounded-2xl border-2 bg-white p-5 print:hidden">
+    <Tarjeta className="print:hidden">
       <div className="grid gap-4 md:grid-cols-2">
         <TextField
           label="Buscar por título, código BIB- o autor"
@@ -72,6 +73,6 @@ export function FiltrosEtiquetas({
           Imprimir {totalSeleccionadas > 0 ? `(${totalSeleccionadas})` : ''}
         </Button>
       </div>
-    </section>
+    </Tarjeta>
   )
 }

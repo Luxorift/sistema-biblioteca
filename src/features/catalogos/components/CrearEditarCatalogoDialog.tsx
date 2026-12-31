@@ -5,15 +5,9 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { TextField } from '@/components/ui/TextField'
-import {
-  esquemaElementoCatalogo,
-  type FormularioElementoCatalogo,
-} from '../schemas'
+import { esquemaElementoCatalogo, type FormularioElementoCatalogo } from '../schemas'
 import type { MetaCatalogo, OpcionCatalogo, TipoCatalogoSimple } from '../types'
-import {
-  useActualizarCatalogoSimple,
-  useCrearCatalogoSimple,
-} from '../useCatalogos'
+import { useActualizarCatalogoSimple, useCrearCatalogoSimple } from '../useCatalogos'
 
 interface Props {
   abierto: boolean
@@ -83,9 +77,7 @@ export function CrearEditarCatalogoDialog({
     onCerrar()
   }
 
-  const titulo = esEdicion
-    ? `Editar ${meta.singular}`
-    : `Agregar nuevo ${meta.singular}`
+  const titulo = esEdicion ? `Editar ${meta.singular}` : `Agregar nuevo ${meta.singular}`
 
   return (
     <Dialog abierto={abierto} titulo={titulo} onCerrar={cerrarYLimpiar}>
@@ -105,7 +97,10 @@ export function CrearEditarCatalogoDialog({
           {...register('nombre')}
         />
 
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-3">
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Guardando…' : esEdicion ? 'Actualizar' : 'Guardar'}
+          </Button>
           <Button
             type="button"
             variante="secundario"
@@ -113,9 +108,6 @@ export function CrearEditarCatalogoDialog({
             disabled={isSubmitting}
           >
             Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Guardando…' : esEdicion ? 'Actualizar' : 'Guardar'}
           </Button>
         </div>
       </form>

@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { Enlace } from '@/components/ui/Enlace'
 import { TextField } from '@/components/ui/TextField'
 import { pedirRecuperacion } from './api'
 import { mensajeErrorContrasena } from './mensajesError'
@@ -30,8 +31,7 @@ export function RecuperarContrasenaPage() {
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">Recuperar la contraseña</h1>
+    <PaginaCentrada titulo="Recuperar la contraseña">
       <p className="text-tinta-suave text-xl">
         Escribe el correo con el que entras. Te enviaremos un enlace para elegir una
         contraseña nueva.
@@ -63,12 +63,7 @@ export function RecuperarContrasenaPage() {
         ¿No te llega? Pide a un administrador que te ponga una contraseña nueva desde{' '}
         <strong>Usuarios y accesos</strong>.
       </p>
-      <Link
-        to="/login"
-        className="text-primario inline-flex min-h-12 items-center font-bold underline"
-      >
-        Volver a iniciar sesión
-      </Link>
-    </main>
+      <Enlace to="/login">Volver a iniciar sesión</Enlace>
+    </PaginaCentrada>
   )
 }

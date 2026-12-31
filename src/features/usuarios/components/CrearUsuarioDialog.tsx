@@ -7,10 +7,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
-import {
-  esquemaCrearUsuario,
-  type FormularioCrearUsuario,
-} from '../schemas'
+import { esquemaCrearUsuario, type FormularioCrearUsuario } from '../schemas'
 import type { UsuarioSistema } from '../types'
 import { useCrearUsuario } from '../useUsuarios'
 
@@ -61,7 +58,8 @@ export function CrearUsuarioDialog({ abierto, onCerrar, onExito }: Props) {
     <Dialog abierto={abierto} titulo="Registrar nuevo usuario" onCerrar={cerrarYLimpiar}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <p className="text-tinta-suave text-base">
-          Crea una nueva cuenta de acceso para un administrador o bibliotecario. Podrá iniciar sesión de inmediato con estos datos.
+          Crea una nueva cuenta de acceso para un administrador o bibliotecario. Podrá
+          iniciar sesión de inmediato con estos datos.
         </p>
 
         {errorEnvio && <Alert>{errorEnvio}</Alert>}
@@ -93,11 +91,18 @@ export function CrearUsuarioDialog({ abierto, onCerrar, onExito }: Props) {
           error={errors.rol?.message}
           {...register('rol')}
         >
-          <option value="bibliotecario">Bibliotecario (gestión de préstamos e inventario)</option>
-          <option value="admin">Administrador (acceso total y gestión de usuarios)</option>
+          <option value="bibliotecario">
+            Bibliotecario (gestión de préstamos e inventario)
+          </option>
+          <option value="admin">
+            Administrador (acceso total y gestión de usuarios)
+          </option>
         </Select>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-3">
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Creando cuenta…' : 'Guardar usuario'}
+          </Button>
           <Button
             type="button"
             variante="secundario"
@@ -105,9 +110,6 @@ export function CrearUsuarioDialog({ abierto, onCerrar, onExito }: Props) {
             disabled={isSubmitting}
           >
             Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Creando cuenta…' : 'Guardar usuario'}
           </Button>
         </div>
       </form>

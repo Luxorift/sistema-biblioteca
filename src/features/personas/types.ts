@@ -1,3 +1,5 @@
+export const PERSONAS_POR_PAGINA = 25
+
 export interface TipoPersona {
   id: number
   nombre: string

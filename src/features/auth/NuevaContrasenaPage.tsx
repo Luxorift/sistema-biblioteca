@@ -1,7 +1,9 @@
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { LoadingScreen } from '@/components/feedback/LoadingScreen'
+import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { Enlace } from '@/components/ui/Enlace'
 import { guardarContrasena } from './api'
 import { FormularioContrasena } from './components/FormularioContrasena'
 import { mensajeErrorContrasena } from './mensajesError'
@@ -16,8 +18,7 @@ export function NuevaContrasenaPage() {
   if (session && !recuperando) return <Navigate to="/" replace />
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">Elige una contraseña nueva</h1>
+    <PaginaCentrada titulo="Elige una contraseña nueva">
       {session ? (
         <FormularioContrasena
           mensajeError={mensajeErrorContrasena}
@@ -33,14 +34,9 @@ export function NuevaContrasenaPage() {
       ) : (
         <>
           <Alert>El enlace ya se usó o venció. Pide uno nuevo para continuar.</Alert>
-          <Link
-            to="/recuperar"
-            className="text-primario inline-flex min-h-12 items-center font-bold underline"
-          >
-            Pedir otro enlace
-          </Link>
+          <Enlace to="/recuperar">Pedir otro enlace</Enlace>
         </>
       )}
-    </main>
+    </PaginaCentrada>
   )
 }

@@ -1,3 +1,4 @@
+import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from './useAuth'
 
@@ -6,8 +7,7 @@ export function NoAccessPage() {
   const { salir } = useAuth()
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">Tu cuenta aún no tiene acceso</h1>
+    <PaginaCentrada titulo="Tu cuenta aún no tiene acceso">
       <p className="text-tinta-suave text-xl">
         Tu usuario existe, pero el administrador todavía no lo habilitó. Avísale y vuelve
         a entrar.
@@ -19,6 +19,6 @@ export function NoAccessPage() {
       >
         Salir
       </Button>
-    </main>
+    </PaginaCentrada>
   )
 }

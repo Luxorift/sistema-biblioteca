@@ -1,3 +1,4 @@
+import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 
@@ -5,8 +6,7 @@ import { Button } from '@/components/ui/Button'
 // versión nueva: la pestaña abierta busca archivos que ya no existen y basta recargar.
 export function ErrorPage() {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">No se pudo abrir esta pantalla</h1>
+    <PaginaCentrada titulo="No se pudo abrir esta pantalla">
       <Alert>
         Puede que el sistema se haya actualizado o que se haya cortado la conexión.
       </Alert>
@@ -19,6 +19,6 @@ export function ErrorPage() {
           Ir al inicio
         </Button>
       </div>
-    </main>
+    </PaginaCentrada>
   )
 }

@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/lib/theme'
+import { Button } from './Button'
 
 interface BotonTemaProps {
   /** Si es true, muestra solo el ícono con un tooltip/aria-label accesible. */
@@ -11,12 +12,11 @@ export function BotonTema({ compacto = false }: BotonTemaProps) {
   const esOscuro = tema === 'oscuro'
 
   return (
-    <button
-      type="button"
+    <Button
+      variante="secundario"
       onClick={alternarTema}
       aria-label={esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       title={esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      className="border-borde inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 bg-white px-3.5 sm:px-4 py-2 text-base sm:text-lg font-bold text-tinta shadow-xs transition-all duration-150 ease-in-out hover:bg-papel active:scale-[0.98]"
     >
       {esOscuro ? (
         <>
@@ -29,6 +29,6 @@ export function BotonTema({ compacto = false }: BotonTemaProps) {
           {!compacto && <span className="hidden sm:inline">Modo Oscuro</span>}
         </>
       )}
-    </button>
+    </Button>
   )
 }

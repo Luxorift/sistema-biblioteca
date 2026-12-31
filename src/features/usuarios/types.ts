@@ -21,8 +21,3 @@ export interface ActualizarUsuarioInput {
   rol?: RolApp
   activo?: boolean
 }
-
-export const ETIQUETAS_ROL: Record<RolApp, string> = {
-  admin: 'Administrador',
-  bibliotecario: 'Bibliotecario',
-}
