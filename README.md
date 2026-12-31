@@ -57,11 +57,13 @@ src/
 ├─ app/            Arranque: App, providers, router y página 404
 ├─ components/
 │  ├─ ui/          Piezas genéricas: Button, TextField, PasswordField, Alert
+│  ├─ graficos/    Columnas, líneas, barras y mapa de calor, sin librerías
 │  ├─ layout/      Marco de las pantallas internas (AppShell) y menú principal
 │  └─ feedback/    Pantallas de estado: cargando, "próximamente"
 ├─ features/       Una carpeta por funcionalidad del negocio
 │  ├─ auth/        Login, sesión, perfil y rol
 │  ├─ home/        Inicio con un botón por tarea
+│  ├─ panel/       Gráficos: situación de hoy, préstamos, libros y morosos
 │  ├─ reportes/    Lista de morosos y materiales más prestados
 │  └─ …            Materiales, personas, préstamos, etiquetas, Excel y demás
 ├─ lib/            Configuración y utilidades: supabase.ts, env.ts, secciones.ts
@@ -88,7 +90,7 @@ Dentro de cada feature:
    Las listas que pueden crecer se leen con `traerTodo` (`src/lib/traerTodo.ts`): Supabase entrega
    como máximo 1.000 filas por consulta y no avisa cuando recorta.
 2. **Una feature importa de otra solo por su `index.ts`**, nunca por sus archivos internos.
-3. **`components/ui`, `components/feedback` y `lib` no conocen el negocio:** no importan de `features/`.
+3. **`components/ui`, `components/graficos`, `components/feedback` y `lib` no conocen el negocio:** no importan de `features/`.
 4. **Un componente por archivo**, con nombre igual al del archivo.
 5. **Colores y fuente salen de `styles/index.css`.** No se escriben colores sueltos (`#123456`) en los componentes.
 6. **Los textos de error hablan claro:** qué pasó y qué hacer, sin códigos técnicos.
@@ -317,8 +319,8 @@ elegida desde su credencial permite omitir su búsqueda. Se puede volver a un pa
 desde la guía sin perder las selecciones.
 
 El desplazamiento ocurre tras acciones explícitas, no al escribir filtros ni al
-refrescar datos en segundo plano. Respeta `prefers-reduced-motion` y deja un foco
-visible para quienes navegan con teclado o lector de pantalla.
+refrescar datos en segundo plano. Respeta `prefers-reduced-motion`. El foco pasa al
+bloque de destino, sin dibujarle un marco: solo lo llevan los controles que se pulsan.
 
 Al agregar copias a un material existente se muestran solo la cantidad, sus
 ubicaciones y la confirmación, separados del registro de una ficha nueva. Después
@@ -456,3 +458,15 @@ Viene encendida; un administrador la apaga en `/reglas`, donde también se impri
   quienes tienen libros: en un equipo compartido hay que cerrar sesión.
 - **Sin internet solo se consulta.** Guardar falla al momento y nunca queda en espera, para que un
   préstamo no se registre horas después. Las pantallas sin datos guardados lo dicen.
+
+## 25. Gráficos de la biblioteca
+
+`/panel` responde lo que un bibliotecario se pregunta, en cuatro pestañas: **Hoy** (cifras y tareas
+que conviene hacer), **Préstamos y lectores**, **Libros** y **Morosos**. No necesita migración:
+calcula con los préstamos, materiales y reservas que ya leen las demás pantallas.
+
+- `calcularPanel.ts` y `periodos.ts` son funciones puras, probadas en `tests/panel-graficos.test.tsx`.
+- Los préstamos anulados nunca cuentan. La puntualidad se mide solo donde había fecha límite.
+- El tiempo elegido se aplica a toda la pestaña y se compara con un tramo anterior de igual largo.
+- Los colores son los tokens `grafico-*` de `styles/index.css`, elegidos para distinguirse también con
+  daltonismo, en claro y en oscuro. Ningún dato depende solo del color ni de señalar el gráfico.

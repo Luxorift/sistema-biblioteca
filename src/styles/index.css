@@ -19,6 +19,7 @@
   --font-titulo: 'Literata', Georgia, serif;
 
   --color-papel: #eef3ef;
+  --color-superficie: #ffffff;
   --color-tinta: #17302a;
   --color-tinta-suave: #435a52;
   --color-borde: #d3dfd8;
@@ -41,6 +42,13 @@
   --color-lomo-morado: #5f3f86;
   --color-lomo-crema: #eef4f0;
 
+  /* Gráficos: distinguibles entre vecinos también con daltonismo, contraste mayor a 3:1. */
+  --color-grafico-verde: #1a8a63;
+  --color-grafico-azul: #2b6cb8;
+  --color-grafico-ambar: #c98500;
+  --color-grafico-rojo: #c4353b;
+  --color-grafico-gris: #7d8d86;
+
   --shadow-tarjeta: 0 1px 2px rgb(23 48 42 / 0.06), 0 6px 20px -8px rgb(23 48 42 / 0.14);
 }
 
@@ -49,6 +57,7 @@
 @media screen {
   .dark {
     --color-papel: #0f1715;
+    --color-superficie: #19241f;
     --color-tinta: #eef5f1;
     --color-tinta-suave: #a5bbb2;
     --color-borde: #2c3f38;
@@ -60,6 +69,11 @@
     --color-peligro: #c23b41;
     --color-alerta: #ff9a9d;
     --color-foco: #7db8ff;
+    --color-grafico-verde: #25a27a;
+    --color-grafico-azul: #4a86de;
+    --color-grafico-ambar: #c98c0e;
+    --color-grafico-rojo: #dc5055;
+    --color-grafico-gris: #84968e;
     --shadow-tarjeta: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -86,6 +100,11 @@
   :focus-visible {
     outline: 3px solid var(--color-foco);
     outline-offset: 3px;
+  }
+
+  /* Bloques a los que salta la pantalla sola: no se pulsan, así que no llevan marco. */
+  [tabindex='-1']:focus {
+    outline: none;
   }
 
   input[type='checkbox'] {
@@ -203,8 +222,5 @@
   }
 }
 
-/* Deja margen al navegar entre pasos y conserva un foco visible para teclado. */
 /* El margen deja sitio al menú, que queda fijo arriba. */
 .destino-flujo { scroll-margin-top: 6rem; }
-.destino-flujo:focus { outline: 3px solid var(--color-foco); outline-offset: 6px; }
-@media print { .destino-flujo:focus { outline: none; } }

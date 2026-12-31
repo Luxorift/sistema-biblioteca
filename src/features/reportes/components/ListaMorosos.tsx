@@ -1,5 +1,6 @@
 import { Printer } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { BotonWhatsApp } from '@/components/ui/BotonWhatsApp'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
@@ -15,7 +16,9 @@ const nombreCorrido = (persona: string) => persona.split(', ').reverse().join(' 
 
 export function ListaMorosos({ prestamos }: { prestamos: PrestamoHistorico[] }) {
   const [tipo, setTipo] = useState('')
-  const [salon, setSalon] = useState('')
+  // Desde los gráficos se llega con el salón ya elegido.
+  const [parametros] = useSearchParams()
+  const [salon, setSalon] = useState(parametros.get('salon') ?? '')
   const morosos = useMemo(() => agruparMorosos(prestamos), [prestamos])
   const tipos = [...new Set(morosos.map(({ tipoPersona }) => tipoPersona))].sort()
   const salones = salonesConMorosos(morosos)
