@@ -44,7 +44,7 @@ export function MenuPrincipal() {
               to={ruta}
               aria-current={esActual(ruta) ? 'page' : undefined}
               className={cn(
-                'flex min-h-12 items-center gap-2.5 rounded-xl px-4 text-lg font-bold transition-colors focus-visible:outline-offset-[-3px] focus-visible:outline-white',
+                'flex min-h-12 items-center gap-2 rounded-xl px-3 text-base font-bold transition-colors focus-visible:outline-offset-[-3px] focus-visible:outline-white xl:gap-2.5 xl:px-4 xl:text-lg',
                 esActual(ruta)
                   ? 'text-lomo-verde bg-lomo-crema'
                   : 'text-white hover:bg-white/15',

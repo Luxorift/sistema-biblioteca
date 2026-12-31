@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/Alert'
 import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
 import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
+import { DatoSecundario } from '@/components/ui/DatoSecundario'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
 import { SinResultados } from '@/components/ui/SinResultados'
@@ -171,16 +172,13 @@ export function HistorialPrestamosPage() {
             'Código',
             'Título',
             'Persona',
-            'DNI',
-            'Tipo',
             'Préstamo',
             'Límite',
             'Devolución',
             'Estado',
-            'Días de atraso',
             'Acción',
           ]}
-          anchoMinimo="min-w-[1080px]"
+          anchoMinimo="min-w-[960px]"
         >
           <tbody>
             {visibles.map((p) => (
@@ -190,22 +188,21 @@ export function HistorialPrestamosPage() {
               >
                 <td className="font-bold">{p.codigo}</td>
                 <td>{p.titulo}</td>
-                <td>{p.persona}</td>
-                <td>{p.dni}</td>
-                <td>{p.tipoPersona}</td>
+                <td>
+                  {p.persona}
+                  <DatoSecundario>
+                    {p.tipoPersona} · DNI {p.dni}
+                  </DatoSecundario>
+                </td>
                 <td>{formatearFecha(p.fechaPrestamo)}</td>
                 <td>{formatearFecha(p.fechaLimite)}</td>
                 <td>{formatearFecha(p.anulado ? null : p.fechaDevolucion)}</td>
                 <td>
                   <EstadoPrestamoBadge prestamo={p} />
-                </td>
-                <td className="font-bold">
-                  {p.diasAtraso > 0 ? (
-                    <span className="text-alerta">
-                      {p.diasAtraso} día{p.diasAtraso !== 1 ? 's' : ''}
-                    </span>
-                  ) : (
-                    '—'
+                  {p.diasAtraso > 0 && (
+                    <strong className="text-alerta mt-1 block">
+                      {p.diasAtraso} día{p.diasAtraso !== 1 ? 's' : ''} de atraso
+                    </strong>
                   )}
                 </td>
                 <td>

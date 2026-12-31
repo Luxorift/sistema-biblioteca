@@ -24,6 +24,7 @@ export function TablaPersonas({ personas, onEditar }: TablaPersonasProps) {
         'Acciones',
       ]}
       anchoMinimo="min-w-225"
+      accionesFijas
     >
       <tbody>
         {personas.map((persona) => (

@@ -12,6 +12,7 @@ import { Alert } from '@/components/ui/Alert'
 import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
 import { Button } from '@/components/ui/Button'
+import { DatoSecundario } from '@/components/ui/DatoSecundario'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
 import { SinResultados } from '@/components/ui/SinResultados'
@@ -187,18 +188,9 @@ export function BuscarMaterialPage() {
             )
           ) : (
             <Tabla
-              columnas={[
-                'Título',
-                'Autor',
-                'Editorial',
-                'Año',
-                'Tipo',
-                'Área',
-                'Copias',
-                'Disponibles',
-                'Acciones',
-              ]}
-              anchoMinimo="min-w-[1100px]"
+              columnas={['Título', 'Autor', 'Editorial', 'Disponibles', 'Acciones']}
+              anchoMinimo="min-w-[960px]"
+              accionesFijas
             >
               <tbody>
                 {visibles.map((material) => {
@@ -207,14 +199,22 @@ export function BuscarMaterialPage() {
                   ).length
                   return (
                     <tr key={material.id}>
-                      <td className="font-bold">{material.titulo}</td>
+                      <td className="font-bold">
+                        {material.titulo}
+                        <DatoSecundario>
+                          {[material.tipo, material.categoria]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </DatoSecundario>
+                      </td>
                       <td>{material.autores.join(', ') || '—'}</td>
-                      <td>{material.editorial ?? '—'}</td>
-                      <td>{material.anio ?? '—'}</td>
-                      <td>{material.tipo}</td>
-                      <td>{material.categoria ?? '—'}</td>
-                      <td>{material.copias.length}</td>
-                      <td>{disponibles}</td>
+                      <td>
+                        {material.editorial ?? '—'}
+                        <DatoSecundario>{material.anio}</DatoSecundario>
+                      </td>
+                      <td>
+                        {disponibles} de {material.copias.length}
+                      </td>
                       <td>
                         <div className="flex flex-wrap gap-2">
                           <Button

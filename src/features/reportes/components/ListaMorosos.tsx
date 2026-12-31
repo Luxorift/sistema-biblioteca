@@ -86,6 +86,7 @@ export function ListaMorosos({ prestamos }: { prestamos: PrestamoHistorico[] }) 
       <Tabla
         columnas={['Persona', 'Material', 'Debía devolver', 'Atraso']}
         anchoMinimo="min-w-200"
+        accionesFijas
       >
         {visibles.map((moroso) => (
           <tbody key={moroso.personaId} className="break-inside-avoid">

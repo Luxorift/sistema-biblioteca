@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { BotonEnlace } from '@/components/ui/BotonEnlace'
+import { DatoSecundario } from '@/components/ui/DatoSecundario'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { PasosFlujo } from '@/components/ui/PasosFlujo'
 import { SinResultados } from '@/components/ui/SinResultados'
@@ -357,28 +358,25 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
         />
         {materialesFiltrados.length > 0 ? (
           <Tabla
-            columnas={[
-              'Título',
-              'Autor',
-              'Editorial',
-              'Año',
-              'Tipo',
-              'Copias',
-              'Disponibles',
-              'Acción',
-            ]}
-            anchoMinimo="min-w-[1050px]"
+            columnas={['Título', 'Autor', 'Editorial', 'Disponibles', 'Acción']}
+            anchoMinimo="min-w-[900px]"
+            accionesFijas
           >
             <tbody>
               {paginaMateriales.visibles.map((material) => (
                 <tr key={material.id}>
-                  <td className="font-bold">{material.titulo}</td>
+                  <td className="font-bold">
+                    {material.titulo}
+                    <DatoSecundario>{material.tipo}</DatoSecundario>
+                  </td>
                   <td>{material.autores.join(', ') || '—'}</td>
-                  <td>{material.editorial ?? '—'}</td>
-                  <td>{material.anio ?? '—'}</td>
-                  <td>{material.tipo}</td>
-                  <td>{material.cantidadCopias}</td>
-                  <td>{material.copias.length}</td>
+                  <td>
+                    {material.editorial ?? '—'}
+                    <DatoSecundario>{material.anio}</DatoSecundario>
+                  </td>
+                  <td>
+                    {material.copias.length} de {material.cantidadCopias}
+                  </td>
                   <td>
                     <Button
                       variante={
@@ -445,7 +443,11 @@ function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
           placeholder="Nombre, DNI o tipo"
         />
         {personasFiltradas.length > 0 ? (
-          <Tabla columnas={['Persona', 'DNI', 'Tipo', 'Acción']} anchoMinimo="min-w-160">
+          <Tabla
+            columnas={['Persona', 'DNI', 'Tipo', 'Acción']}
+            anchoMinimo="min-w-160"
+            accionesFijas
+          >
             <tbody>
               {paginaPersonas.visibles.map((persona) => (
                 <tr key={persona.id}>

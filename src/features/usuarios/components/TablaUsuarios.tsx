@@ -46,6 +46,7 @@ export function TablaUsuarios({
       <Tabla
         columnas={['Nombre', 'Rol', 'Estado', 'Fecha de registro', 'Acciones']}
         anchoMinimo="min-w-[750px]"
+        accionesFijas
       >
         <tbody>
           {usuarios.map((usuario) => {
