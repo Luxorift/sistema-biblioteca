@@ -179,7 +179,7 @@ it('editar material exige ubicaciones solo para las copias nuevas y las envía a
               id: 1,
               codigo: 'BIB-000001',
               estado: 'disponible',
-              ubicacion: 'Estante A, nivel 1',
+              ubicacion: 'Estante A, Nivel 1',
             },
           ],
         }}

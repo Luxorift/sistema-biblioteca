@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { SinResultados } from '@/components/ui/SinResultados'
 import { useAuth } from '@/features/auth'
+import { useMensajeTemporal } from '@/lib/useMensajeTemporal'
 import { CambiarContrasenaDialog } from './components/CambiarContrasenaDialog'
 import { CrearUsuarioDialog } from './components/CrearUsuarioDialog'
 import { EditarUsuarioDialog } from './components/EditarUsuarioDialog'
@@ -20,17 +21,7 @@ export function UsuariosPage() {
   const [modalCrearAbierto, setModalCrearAbierto] = useState(false)
   const [usuarioParaEditar, setUsuarioParaEditar] = useState<UsuarioSistema | null>(null)
   const [usuarioContrasena, setUsuarioContrasena] = useState<UsuarioSistema | null>(null)
-  const [mensajeExito, setMensajeExito] = useState<string | null>(null)
-
-  const manejarExitoCreacion = (nuevo: UsuarioSistema) => {
-    setMensajeExito(`El usuario "${nuevo.nombre}" ha sido registrado exitosamente.`)
-    setTimeout(() => setMensajeExito(null), 6000)
-  }
-
-  const manejarExitoEdicion = () => {
-    setMensajeExito('Los cambios del usuario se han guardado correctamente.')
-    setTimeout(() => setMensajeExito(null), 6000)
-  }
+  const [mensajeExito, mostrarExito] = useMensajeTemporal()
 
   return (
     <div className="space-y-6">
@@ -68,6 +59,7 @@ export function UsuariosPage() {
           idUsuarioActual={perfil?.id}
           onEditar={(u) => setUsuarioParaEditar(u)}
           onCambiarContrasena={setUsuarioContrasena}
+          onExito={mostrarExito}
         />
       )}
 
@@ -75,26 +67,23 @@ export function UsuariosPage() {
       <CrearUsuarioDialog
         abierto={modalCrearAbierto}
         onCerrar={() => setModalCrearAbierto(false)}
-        onExito={manejarExitoCreacion}
+        onExito={({ nombre }) => mostrarExito(`El usuario "${nombre}" quedó registrado.`)}
       />
 
       <EditarUsuarioDialog
         usuario={usuarioParaEditar}
         abierto={Boolean(usuarioParaEditar)}
         onCerrar={() => setUsuarioParaEditar(null)}
-        onExito={manejarExitoEdicion}
+        onExito={() => mostrarExito('Los cambios del usuario se guardaron.')}
         esUsuarioActual={usuarioParaEditar?.id === perfil?.id}
       />
 
       <CambiarContrasenaDialog
         usuario={usuarioContrasena}
         onCerrar={() => setUsuarioContrasena(null)}
-        onExito={(usuario) => {
-          setMensajeExito(
-            `La contraseña de "${usuario.nombre}" se cambió. Entrégasela en persona.`,
-          )
-          setTimeout(() => setMensajeExito(null), 6000)
-        }}
+        onExito={({ nombre }) =>
+          mostrarExito(`La contraseña de "${nombre}" se cambió. Entrégasela en persona.`)
+        }
       />
     </div>
   )

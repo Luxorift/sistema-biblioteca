@@ -8,8 +8,12 @@ export function normalizarTexto(texto: string): string {
     .trim()
 }
 
-// "garcia" encuentra "García". También admite el guion que algunos lectores de
-// códigos cambian por otro signo (BIB'000001) según el idioma del teclado.
+// "rosa garcia" encuentra "García López, Rosa": cada palabra puede estar en cualquier
+// parte. También admite el guion que algunos lectores de códigos cambian por otro signo
+// (BIB'000001) según el idioma del teclado.
 export function coincide(texto: string, busqueda: string): boolean {
-  return normalizarTexto(texto).includes(normalizarTexto(busqueda))
+  const normalizado = normalizarTexto(texto)
+  return busqueda
+    .split(/\s+/)
+    .every((palabra) => normalizado.includes(normalizarTexto(palabra)))
 }

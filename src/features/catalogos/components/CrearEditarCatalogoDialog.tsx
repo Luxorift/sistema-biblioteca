@@ -60,10 +60,10 @@ export function CrearEditarCatalogoDialog({
           id: elementoParaEditar.id,
           nombre: datos.nombre,
         })
-        onExito(`Se modificó el ${meta.singular} exitosamente.`)
+        onExito(`Se guardó el cambio en "${datos.nombre.trim()}".`)
       } else {
         await crearMutation.mutateAsync(datos.nombre)
-        onExito(`Se agregó el nuevo ${meta.singular} al catálogo.`)
+        onExito(`Se agregó "${datos.nombre.trim()}" al catálogo.`)
       }
       reset()
       onCerrar()
@@ -78,21 +78,21 @@ export function CrearEditarCatalogoDialog({
     onCerrar()
   }
 
-  const titulo = esEdicion ? `Editar ${meta.singular}` : `Agregar nuevo ${meta.singular}`
+  const titulo = esEdicion ? `Editar ${meta.singular}` : `Agregar ${meta.singular}`
 
   return (
     <Dialog abierto={abierto} titulo={titulo} onCerrar={cerrarYLimpiar}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <p className="text-tinta-suave text-base">
           {esEdicion
-            ? `Corrige el nombre de este ${meta.singular}. El cambio se reflejará en todos los libros y registros asociados.`
-            : `Ingresa el nombre del ${meta.singular} que deseas sumar al catálogo.`}
+            ? 'Corrige el nombre. El cambio se verá en todos los libros y registros que lo usan.'
+            : 'Escribe el nombre que quieres agregar al catálogo.'}
         </p>
 
         {errorEnvio && <Alert>{errorEnvio}</Alert>}
 
         <TextField
-          label={`Nombre del ${meta.singular}`}
+          label="Nombre"
           placeholder={meta.placeholder}
           error={errors.nombre?.message}
           {...register('nombre')}

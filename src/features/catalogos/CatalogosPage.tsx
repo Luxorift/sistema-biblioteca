@@ -7,6 +7,7 @@ import { ConfirmarEliminacion } from '@/components/ui/ConfirmarEliminacion'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { Pestanas } from '@/components/ui/Pestanas'
 import { Tarjeta } from '@/components/ui/Tarjeta'
+import { useMensajeTemporal } from '@/lib/useMensajeTemporal'
 import { CrearEditarCatalogoDialog } from './components/CrearEditarCatalogoDialog'
 import { CrearEditarUbicacionDialog } from './components/CrearEditarUbicacionDialog'
 import { TablaCatalogoSimple } from './components/TablaCatalogoSimple'
@@ -27,7 +28,7 @@ import {
 
 export function CatalogosPage() {
   const [seccionActiva, setSeccionActiva] = useState<CatalogoSeccion>('tipos_material')
-  const [mensajeExito, setMensajeExito] = useState<string | null>(null)
+  const [mensajeExito, mostrarExito] = useMensajeTemporal()
 
   // Modales de creación/edición
   const [modalSimpleAbierto, setModalSimpleAbierto] = useState(false)
@@ -64,11 +65,6 @@ export function CatalogosPage() {
       : 'tipos_material',
   )
   const eliminarUbicacionMutation = useEliminarUbicacion()
-
-  const mostrarExito = (texto: string) => {
-    setMensajeExito(texto)
-    setTimeout(() => setMensajeExito(null), 5000)
-  }
 
   const abrirCreacion = () => {
     if (seccionActiva === 'ubicaciones') {
@@ -147,7 +143,7 @@ export function CatalogosPage() {
         descripcion="Gestiona los tipos de libros, categorías temáticas, editoriales, autores y estantes."
       >
         <Button icono={Plus} onClick={abrirCreacion}>
-          Agregar nuevo {metaActual.singular}
+          Agregar {metaActual.singular}
         </Button>
       </EncabezadoPagina>
 

@@ -15,6 +15,7 @@ interface Props {
   idUsuarioActual?: string
   onEditar: (usuario: UsuarioSistema) => void
   onCambiarContrasena: (usuario: UsuarioSistema) => void
+  onExito: (mensaje: string) => void
 }
 
 export function TablaUsuarios({
@@ -22,6 +23,7 @@ export function TablaUsuarios({
   idUsuarioActual,
   onEditar,
   onCambiarContrasena,
+  onExito,
 }: Props) {
   const cambiarEstadoMutation = useCambiarEstadoUsuario()
   const [usuarioConfirmar, setUsuarioConfirmar] = useState<UsuarioSistema | null>(null)
@@ -35,6 +37,11 @@ export function TablaUsuarios({
         id: usuarioConfirmar.id,
         activo: !usuarioConfirmar.activo,
       })
+      onExito(
+        usuarioConfirmar.activo
+          ? `La cuenta de "${usuarioConfirmar.nombre}" quedó desactivada. Ya no puede entrar.`
+          : `La cuenta de "${usuarioConfirmar.nombre}" quedó activa. Ya puede entrar.`,
+      )
       setUsuarioConfirmar(null)
     } catch (err) {
       setErrorAccion(err instanceof Error ? err.message : 'Error al cambiar estado.')

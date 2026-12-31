@@ -85,8 +85,11 @@ export function CredencialesPage() {
       >
         <h2 className="text-2xl font-bold">1. Selecciona las personas</h2>
         <p role="status">
-          {seleccionadas.size} credenciales seleccionadas. Puedes seguir eligiendo en
-          otras páginas y después revisar la vista previa.
+          {seleccionadas.size}{' '}
+          {seleccionadas.size === 1
+            ? 'credencial seleccionada'
+            : 'credenciales seleccionadas'}
+          . Puedes seguir eligiendo en otras páginas y después revisar la vista previa.
         </p>
         <div className="grid gap-4 md:grid-cols-3">
           <TextField

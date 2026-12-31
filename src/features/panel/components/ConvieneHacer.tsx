@@ -69,7 +69,7 @@ export function ConvieneHacer({
       varios:
         'libros salieron hace más de un mes sin fecha límite. Pregunta si aún los usan.',
       accion: 'Ver préstamos',
-      a: '/prestamos?tab=devolver',
+      a: '/prestamos?tab=devolver&mostrar=sin-limite',
     },
     {
       cantidad: enReparacion,
@@ -78,7 +78,7 @@ export function ConvieneHacer({
       varios:
         'copias están en reparación. Si ya las arreglaste, márcalas como disponibles.',
       accion: 'Ver copias',
-      a: '/ejemplares',
+      a: '/ejemplares?estado=en_reparacion',
     },
     {
       cantidad: sinUbicacion,
@@ -86,7 +86,7 @@ export function ConvieneHacer({
       uno: 'copia no tiene estante anotado. Será difícil encontrarla.',
       varios: 'copias no tienen estante anotado. Será difícil encontrarlas.',
       accion: 'Ver copias',
-      a: '/ejemplares',
+      a: '/ejemplares?estado=sin-estante',
     },
   ].filter(({ cantidad }) => cantidad > 0)
 

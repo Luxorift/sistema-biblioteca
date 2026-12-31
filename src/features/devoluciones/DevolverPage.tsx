@@ -9,12 +9,13 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { DatoSecundario } from '@/components/ui/DatoSecundario'
 import { Dialog } from '@/components/ui/Dialog'
 import { Paginacion } from '@/components/ui/Paginacion'
+import { Select } from '@/components/ui/Select'
 import { SinResultados } from '@/components/ui/SinResultados'
 import { Tabla } from '@/components/ui/Tabla'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
 import { useAtenderEscaneo } from '@/features/lector'
-import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
+import { fechaBiblioteca, formatearFecha, sumarDias } from '@/lib/fechas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { coincide } from '@/lib/texto'
 import { usePaginas } from '@/lib/usePaginas'
@@ -22,6 +23,14 @@ import { RenovarPrestamoDialog } from './components/RenovarPrestamoDialog'
 import { ResumenDevolucion } from './components/ResumenDevolucion'
 import type { DevolucionConfirmada, PrestamoPendiente } from './types'
 import { usePrestamosPendientes, useRegistrarDevolucion } from './useDevoluciones'
+
+// Los mismos plazos con los que la pantalla Gráficos cuenta los pendientes.
+const estaEn: Record<string, (limite: string | null, hoy: string) => boolean> = {
+  atrasados: (limite, hoy) => Boolean(limite && limite < hoy),
+  'por-vencer': (limite, hoy) =>
+    Boolean(limite && limite >= hoy && limite <= sumarDias(hoy, 7)),
+  'sin-limite': (limite) => !limite,
+}
 
 export function DevolverPage() {
   const resultadoRef = useRef<HTMLElement>(null)
@@ -33,6 +42,7 @@ export function DevolverPage() {
   const prestamos = usePrestamosPendientes()
   const registrar = useRegistrarDevolucion()
   const [buscar, setBuscar] = useState('')
+  const [mostrar, setMostrar] = useState(parametros.get('mostrar') ?? '')
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [seleccionado, setSeleccionado] = useState<PrestamoPendiente | null>(null)
@@ -47,6 +57,7 @@ export function DevolverPage() {
       (prestamos.data ?? []).filter(
         (prestamo) =>
           (!prestamoId || String(prestamo.id) === prestamoId) &&
+          (!estaEn[mostrar] || estaEn[mostrar](prestamo.fechaLimite, hoy)) &&
           coincide(
             `${prestamo.codigo} ${prestamo.titulo} ${prestamo.persona} ${prestamo.dni} ${prestamo.tipoPersona}`,
             buscar,
@@ -54,7 +65,7 @@ export function DevolverPage() {
           (!desde || prestamo.fechaPrestamo >= desde) &&
           (!hasta || prestamo.fechaPrestamo <= hasta),
       ),
-    [prestamos.data, buscar, desde, hasta, prestamoId],
+    [prestamos.data, buscar, mostrar, desde, hasta, prestamoId, hoy],
   )
   const { visibles, pagina, paginas, setPagina } = usePaginas(filtrados)
   const confirmar = (prestamo: PrestamoPendiente) => {
@@ -169,13 +180,23 @@ export function DevolverPage() {
               Escanea el libro o busca por código, material o persona. Después pulsa
               Registrar devolución y confirma la fecha.
             </p>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
               <TextField
                 label="Material, código, persona o DNI"
                 value={buscar}
                 onChange={(evento) => setBuscar(evento.target.value)}
                 placeholder="Por ejemplo: BIB-000001 o Juan"
               />
+              <Select
+                label="Mostrar"
+                value={mostrar}
+                onChange={(evento) => setMostrar(evento.target.value)}
+              >
+                <option value="">Todos los pendientes</option>
+                <option value="atrasados">Atrasados</option>
+                <option value="por-vencer">Vencen en 7 días</option>
+                <option value="sin-limite">Sin fecha límite</option>
+              </Select>
               <DatePicker
                 label="Préstamos desde"
                 value={desde}
@@ -192,6 +213,7 @@ export function DevolverPage() {
             <BotonLimpiarFiltros
               onClick={() => {
                 setBuscar('')
+                setMostrar('')
                 setDesde('')
                 setHasta('')
               }}

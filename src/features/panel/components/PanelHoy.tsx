@@ -34,7 +34,7 @@ export function PanelHoy({ prestamos, materiales, reservas, hoy }: DatosPanel) {
           titulo="Vencen en 7 días"
           valor={situacion.porVencer}
           tono={situacion.porVencer ? 'aviso' : 'neutro'}
-          a="/prestamos?tab=devolver"
+          a="/prestamos?tab=devolver&mostrar=por-vencer"
         />
         <TarjetaCifra
           titulo="Reservas por entregar"

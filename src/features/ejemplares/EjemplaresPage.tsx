@@ -18,6 +18,8 @@ import { TablaEjemplares } from './components/TablaEjemplares'
 import type { EjemplarDetallado } from './types'
 import { useEjemplares } from './useEjemplares'
 
+const SIN_ESTANTE = 'sin-estante'
+
 export function EjemplaresPage() {
   const [parametros, setParametros] = useSearchParams()
   const materialIdParam = parametros.get('materialId')
@@ -26,7 +28,7 @@ export function EjemplaresPage() {
   const { data: ejemplares = [], isLoading, isError } = useEjemplares()
 
   const [busqueda, setBusqueda] = useState(codigoParam ?? '')
-  const [estadoFiltro, setEstadoFiltro] = useState<string>('')
+  const [estadoFiltro, setEstadoFiltro] = useState(parametros.get('estado') ?? '')
   const [ejemplarAEditar, setEjemplarAEditar] = useState<EjemplarDetallado | null>(null)
   const [exitoGuardado, setExitoGuardado] = useState(false)
 
@@ -45,7 +47,9 @@ export function EjemplaresPage() {
         return false
       }
 
-      const coincideEstado = !estadoFiltro || e.estado === estadoFiltro
+      const coincideEstado =
+        !estadoFiltro ||
+        (estadoFiltro === SIN_ESTANTE ? !e.ubicacionId : e.estado === estadoFiltro)
 
       return (
         coincideEstado &&
@@ -159,6 +163,7 @@ export function EjemplaresPage() {
             <option value="en_reparacion">En reparación</option>
             <option value="perdido">Perdidas</option>
             <option value="baja">De baja</option>
+            <option value={SIN_ESTANTE}>Sin estante anotado</option>
           </Select>
         </div>
         <BotonLimpiarFiltros onClick={limpiarFiltros} />

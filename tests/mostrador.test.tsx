@@ -7,6 +7,7 @@ import { LectorProvider } from '@/features/lector'
 import { PrestamosPage } from '@/features/prestamos/PrestamosPage'
 import { DevolverPage } from '@/features/devoluciones/DevolverPage'
 import { consultarCredencial } from '@/features/personas/api'
+import { fechaBiblioteca, sumarDias } from '@/lib/fechas'
 import {
   obtenerPrestamosPendientes,
   registrarDevolucion,
@@ -161,4 +162,30 @@ it('permite devolver un segundo libro desde la credencial sin quedarse en el pri
     await screen.findByRole('button', { name: 'Sí, registrar devolución' }),
   ).toBeTruthy()
   expect(screen.queryByText(/Devolución registrada/)).toBeNull()
+})
+
+it('los accesos de Gráficos abren solo los préstamos que anuncian', async () => {
+  const hoy = fechaBiblioteca()
+  const con = (id: number, titulo: string, fechaLimite: string | null) => ({
+    ...pendiente,
+    id,
+    titulo,
+    fechaLimite,
+  })
+  vi.mocked(obtenerPrestamosPendientes).mockResolvedValue([
+    con(1, 'Vence pronto', sumarDias(hoy, 7)),
+    con(2, 'Vence después', sumarDias(hoy, 8)),
+    con(3, 'Ya venció', sumarDias(hoy, -1)),
+    con(4, 'Sin plazo', null),
+  ])
+  montar(<DevolverPage />, '/prestamos?tab=devolver&mostrar=por-vencer')
+  expect(await screen.findByText('Vence pronto')).toBeTruthy()
+  for (const titulo of ['Vence después', 'Ya venció', 'Sin plazo'])
+    expect(screen.queryByText(titulo)).toBeNull()
+  const usuario = userEvent.setup()
+  await usuario.selectOptions(screen.getByLabelText('Mostrar'), 'Atrasados')
+  expect(screen.getByText('Ya venció')).toBeTruthy()
+  expect(screen.queryByText('Vence pronto')).toBeNull()
+  await usuario.selectOptions(screen.getByLabelText('Mostrar'), 'Todos los pendientes')
+  expect(screen.getByText('Sin plazo')).toBeTruthy()
 })
