@@ -12,10 +12,12 @@ import { SinResultados } from '@/components/ui/SinResultados'
 import { Tabla } from '@/components/ui/Tabla'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
+import { useAtenderEscaneo } from '@/features/lector'
 import { fechaBiblioteca } from '@/lib/fechas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { coincide, normalizarTexto } from '@/lib/texto'
 import { usePaginas } from '@/lib/usePaginas'
+import { AvisoAtrasos } from './components/AvisoAtrasos'
 import { FormularioPrestamo } from './components/FormularioPrestamo'
 import { ResumenPrestamo } from './components/ResumenPrestamo'
 import { esquemaPrestamo, type FormularioPrestamo as DatosFormulario } from './schemas'
@@ -37,9 +39,36 @@ const REGLA_DE_PRESTAMO = 'BL001'
 
 interface PrestarPageProps {
   personaInicial?: PersonaPrestataria
+  /** Etiqueta de la copia escaneada que se va a prestar. */
+  codigoInicial?: string
 }
 
-export function PrestarPage({ personaInicial }: PrestarPageProps) {
+const buscarPorCopia = (materiales: MaterialPrestable[], codigo?: string) =>
+  materiales.find((material) => material.copias.some((copia) => copia.codigo === codigo))
+
+export function PrestarPage(props: PrestarPageProps) {
+  const materiales = useMaterialesPrestables()
+  const personas = usePersonasActivas()
+  // Una vez abierto, el formulario se conserva aunque las listas se actualicen.
+  const [abierto, setAbierto] = useState(false)
+  const actualizandoCopia =
+    props.codigoInicial &&
+    materiales.isFetching &&
+    !buscarPorCopia(materiales.data ?? [], props.codigoInicial)
+  if (!abierto && !materiales.isLoading && !personas.isLoading && !actualizandoCopia)
+    setAbierto(true)
+
+  if (!abierto)
+    return (
+      <IndicadorCarga
+        mensaje="Cargando materiales y personas…"
+        subtexto="Obteniendo la lista de copias disponibles y las personas autorizadas."
+      />
+    )
+  return <NuevoPrestamo {...props} />
+}
+
+function NuevoPrestamo({ personaInicial, codigoInicial }: PrestarPageProps) {
   const materialesRef = useRef<HTMLElement>(null)
   const personasRef = useRef<HTMLElement>(null)
   const copiasRef = useRef<HTMLElement>(null)
@@ -47,10 +76,21 @@ export function PrestarPage({ personaInicial }: PrestarPageProps) {
   const resultadoRef = useRef<HTMLElement>(null)
   const mensajesRef = useRef<HTMLElement>(null)
   const hoy = fechaBiblioteca()
+  const materiales = useMaterialesPrestables()
+  const personas = usePersonasActivas()
+  const registrar = useRegistrarPrestamo()
+  const [materialSeleccionado, setMaterialSeleccionado] = useState(
+    () => buscarPorCopia(materiales.data ?? [], codigoInicial) ?? null,
+  )
+  const [copiasSeleccionadas, setCopiasSeleccionadas] = useState<CopiaDisponible[]>(
+    () =>
+      materialSeleccionado?.copias.filter((copia) => copia.codigo === codigoInicial) ??
+      [],
+  )
   const formulario = useForm<DatosFormulario>({
     resolver: zodResolver(esquemaPrestamo),
     defaultValues: {
-      ejemplarIds: [],
+      ejemplarIds: copiasSeleccionadas.map((copia) => copia.id),
       cantidad: 1,
       personaId: personaInicial?.id ?? 0,
       fechaPrestamo: hoy,
@@ -58,18 +98,16 @@ export function PrestarPage({ personaInicial }: PrestarPageProps) {
       fechaLimite: '',
     },
   })
-  const materiales = useMaterialesPrestables()
-  const personas = usePersonasActivas()
-  const registrar = useRegistrarPrestamo()
   const [filtroMaterial, setFiltroMaterial] = useState('')
   const [filtroPersona, setFiltroPersona] = useState('')
-  const [materialSeleccionado, setMaterialSeleccionado] =
-    useState<MaterialPrestable | null>(null)
-  const [copiasSeleccionadas, setCopiasSeleccionadas] = useState<CopiaDisponible[]>([])
   const [personaSeleccionada, setPersonaSeleccionada] =
     useState<PersonaPrestataria | null>(personaInicial ?? null)
   const [confirmar, setConfirmar] = useState<DatosFormulario | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(
+    codigoInicial && !materialSeleccionado
+      ? `La copia ${codigoInicial} ya no está disponible. Elige otro material.`
+      : null,
+  )
   const [resumen, setResumen] = useState<PrestamoConfirmado | null>(null)
   const cantidad = useWatch({ control: formulario.control, name: 'cantidad' })
   const copiasCompletas =
@@ -109,28 +147,45 @@ export function PrestarPage({ personaInicial }: PrestarPageProps) {
   )
   const paginaMateriales = usePaginas(materialesFiltrados)
   const paginaPersonas = usePaginas(personasFiltradas)
+  // Guarda lo elegido y lleva al primer paso que falte.
+  const elegir = (
+    material: MaterialPrestable | null,
+    copias: CopiaDisponible[],
+    persona: PersonaPrestataria | null,
+  ) => {
+    setError(null)
+    setMaterialSeleccionado(material)
+    setCopiasSeleccionadas(copias)
+    setPersonaSeleccionada(persona)
+    formulario.setValue(
+      'ejemplarIds',
+      copias.map((copia) => copia.id),
+    )
+    formulario.setValue('personaId', persona?.id ?? 0, {
+      shouldValidate: Boolean(persona),
+    })
+    const completas =
+      copias.length > 0 && copias.length === formulario.getValues('cantidad')
+    irAlPaso(
+      !material
+        ? materialesRef
+        : !persona
+          ? personasRef
+          : completas
+            ? fechasRef
+            : copiasRef,
+    )
+  }
   const elegirMaterial = (material: MaterialPrestable) => {
     if (materialSeleccionado?.id === material.id) {
       irAlPaso(personaSeleccionada ? copiasRef : personasRef)
       return
     }
-    // Si se escaneó la etiqueta de una copia, esa es la copia que se va a entregar.
-    const escaneada = material.copias.filter(
+    // Si se escribió el código de una copia, esa es la copia que se va a entregar.
+    const escrita = material.copias.filter(
       (copia) => normalizarTexto(copia.codigo) === normalizarTexto(filtroMaterial),
     )
-    setMaterialSeleccionado(material)
-    setCopiasSeleccionadas(escaneada)
-    formulario.setValue(
-      'ejemplarIds',
-      escaneada.map((copia) => copia.id),
-    )
-    irAlPaso(
-      !personaSeleccionada
-        ? personasRef
-        : escaneada.length > 0 && escaneada.length === cantidad
-          ? fechasRef
-          : copiasRef,
-    )
+    elegir(material, escrita, personaSeleccionada)
   }
   const guardar = async (datos: DatosFormulario) => {
     if (!copiasSeleccionadas.length || !personaSeleccionada) {
@@ -176,7 +231,7 @@ export function PrestarPage({ personaInicial }: PrestarPageProps) {
       irAlPaso(mensajesRef)
     }
   }
-  const reiniciar = () => {
+  const vaciar = () => {
     formulario.reset({
       ejemplarIds: [],
       cantidad: 1,
@@ -189,12 +244,59 @@ export function PrestarPage({ personaInicial }: PrestarPageProps) {
     setCopiasSeleccionadas([])
     setPersonaSeleccionada(null)
     setResumen(null)
-    irAlPaso(materialesRef)
   }
+  // Escanear un libro o una credencial los elige aquí mismo, en cualquier orden.
+  useAtenderEscaneo(({ tipo, codigo }) => {
+    // Con un préstamo recién registrado, lo que se escanea empieza el siguiente.
+    const material = resumen ? null : materialSeleccionado
+    const copias = resumen ? [] : copiasSeleccionadas
+    const persona = resumen ? null : personaSeleccionada
+
+    if (tipo === 'persona') {
+      const escaneada = personas.data?.find((fila) => fila.codigo === codigo)
+      if (!escaneada) {
+        void personas.refetch()
+        return false
+      }
+      if (resumen) vaciar()
+      elegir(material, copias, escaneada)
+      return true
+    }
+
+    const escaneado = buscarPorCopia(materiales.data ?? [], codigo)
+    if (!escaneado) {
+      void materiales.refetch()
+      return false
+    }
+    if (material && material.id !== escaneado.id) {
+      setError(
+        `${codigo} es de «${escaneado.titulo}» y ya elegiste «${material.titulo}». Registra primero este préstamo o quita el material elegido.`,
+      )
+      irAlPaso(mensajesRef)
+      return true
+    }
+    if (resumen) vaciar()
+    const nuevas = [
+      ...copias.filter((copia) => copia.codigo !== codigo),
+      ...escaneado.copias.filter((copia) => copia.codigo === codigo),
+    ]
+    formulario.setValue(
+      'cantidad',
+      Math.max(nuevas.length, formulario.getValues('cantidad')),
+    )
+    elegir(escaneado, nuevas, persona)
+    return true
+  })
   if (resumen)
     return (
       <section ref={resultadoRef} tabIndex={-1} className="destino-flujo">
-        <ResumenPrestamo prestamo={resumen} onOtro={reiniciar} />
+        <ResumenPrestamo
+          prestamo={resumen}
+          onOtro={() => {
+            vaciar()
+            irAlPaso(materialesRef)
+          }}
+        />
       </section>
     )
   return (
@@ -238,206 +340,185 @@ export function PrestarPage({ personaInicial }: PrestarPageProps) {
           nuevo.
         </Alert>
       )}
-      {materiales.isLoading || personas.isLoading ? (
-        <IndicadorCarga
-          mensaje="Cargando materiales y personas…"
-          subtexto="Obteniendo la lista de copias disponibles y las personas autorizadas."
+      <section
+        ref={materialesRef}
+        tabIndex={-1}
+        className="destino-flujo space-y-4"
+        aria-label="Elegir material"
+      >
+        <h2 className="text-2xl font-bold">1. Materiales disponibles</h2>
+        <TextField
+          label="Filtrar materiales"
+          value={filtroMaterial}
+          onChange={(evento) => setFiltroMaterial(evento.target.value)}
+          placeholder="Escanea la etiqueta BIB- o escribe título, autor, editorial, tipo o año"
         />
-      ) : (
-        <>
-          <section
-            ref={materialesRef}
-            tabIndex={-1}
-            className="destino-flujo space-y-4"
-            aria-label="Elegir material"
+        {materialesFiltrados.length > 0 ? (
+          <Tabla
+            columnas={[
+              'Título',
+              'Autor',
+              'Editorial',
+              'Año',
+              'Tipo',
+              'Copias',
+              'Disponibles',
+              'Acción',
+            ]}
+            anchoMinimo="min-w-[1050px]"
           >
-            <h2 className="text-2xl font-bold">1. Materiales disponibles</h2>
-            <TextField
-              label="Filtrar materiales"
-              value={filtroMaterial}
-              onChange={(evento) => setFiltroMaterial(evento.target.value)}
-              placeholder="Escanea la etiqueta BIB- o escribe título, autor, editorial, tipo o año"
-            />
-            {materialesFiltrados.length > 0 ? (
-              <Tabla
-                columnas={[
-                  'Título',
-                  'Autor',
-                  'Editorial',
-                  'Año',
-                  'Tipo',
-                  'Copias',
-                  'Disponibles',
-                  'Acción',
-                ]}
-                anchoMinimo="min-w-[1050px]"
-              >
-                <tbody>
-                  {paginaMateriales.visibles.map((material) => (
-                    <tr key={material.id}>
-                      <td className="font-bold">{material.titulo}</td>
-                      <td>{material.autores.join(', ') || '—'}</td>
-                      <td>{material.editorial ?? '—'}</td>
-                      <td>{material.anio ?? '—'}</td>
-                      <td>{material.tipo}</td>
-                      <td>{material.cantidadCopias}</td>
-                      <td>{material.copias.length}</td>
-                      <td>
-                        <Button
-                          variante={
-                            materialSeleccionado?.id === material.id
-                              ? 'primario'
-                              : 'secundario'
-                          }
-                          aria-pressed={materialSeleccionado?.id === material.id}
-                          onClick={() => elegirMaterial(material)}
-                        >
-                          {materialSeleccionado?.id === material.id
-                            ? 'Material elegido'
-                            : 'Elegir este material'}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Tabla>
-            ) : (
-              <SinResultados titulo="No hay materiales disponibles con ese filtro">
-                <Enlace to="/materiales">Revisar el inventario</Enlace>
-              </SinResultados>
-            )}
-            <Paginacion
-              pagina={paginaMateriales.pagina}
-              paginas={paginaMateriales.paginas}
-              onCambiar={paginaMateriales.setPagina}
-              etiqueta="Páginas de materiales"
-            />
-          </section>
-          <section
-            ref={personasRef}
-            tabIndex={-1}
-            className="destino-flujo space-y-4"
-            aria-label="Elegir persona"
-          >
-            <h2 className="text-2xl font-bold">2. Personas registradas</h2>
-            {materialSeleccionado && (
-              <p className="text-tinta-suave">
-                Material elegido: <strong>{materialSeleccionado.titulo}</strong>. Ahora
-                selecciona quién lo recibirá.
-              </p>
-            )}
-            <TextField
-              label="Filtrar personas"
-              value={filtroPersona}
-              onChange={(evento) => setFiltroPersona(evento.target.value)}
-              placeholder="Nombre, DNI o tipo"
-            />
-            {personasFiltradas.length > 0 ? (
-              <Tabla
-                columnas={['Persona', 'DNI', 'Tipo', 'Acción']}
-                anchoMinimo="min-w-160"
-              >
-                <tbody>
-                  {paginaPersonas.visibles.map((persona) => (
-                    <tr key={persona.id}>
-                      <td className="font-bold">{persona.nombreCompleto}</td>
-                      <td>{persona.dni}</td>
-                      <td>{persona.tipo}</td>
-                      <td>
-                        <Button
-                          variante={
-                            personaSeleccionada?.id === persona.id
-                              ? 'primario'
-                              : 'secundario'
-                          }
-                          aria-pressed={personaSeleccionada?.id === persona.id}
-                          onClick={() => {
-                            setPersonaSeleccionada(persona)
-                            formulario.setValue('personaId', persona.id, {
-                              shouldValidate: true,
-                            })
-                            irAlPaso(
-                              !materialSeleccionado
-                                ? materialesRef
-                                : copiasCompletas
-                                  ? fechasRef
-                                  : copiasRef,
-                            )
-                          }}
-                        >
-                          {personaSeleccionada?.id === persona.id
-                            ? 'Persona elegida'
-                            : 'Elegir esta persona'}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Tabla>
-            ) : (
-              <SinResultados titulo="No se encontraron personas activas con ese dato">
-                <Enlace to="/personas">Registrar o revisar personas</Enlace>
-              </SinResultados>
-            )}
-            <Paginacion
-              pagina={paginaPersonas.pagina}
-              paginas={paginaPersonas.paginas}
-              onCambiar={paginaPersonas.setPagina}
-              etiqueta="Páginas de personas"
-            />
-          </section>
-          <Tarjeta>
-            <FormularioPrestamo
-              referenciaCopias={copiasRef}
-              referenciaFechas={fechasRef}
-              onInvalido={() =>
-                irAlPaso(
-                  !materialSeleccionado
-                    ? materialesRef
-                    : !personaSeleccionada
-                      ? personasRef
-                      : !copiasCompletas
-                        ? copiasRef
-                        : fechasRef,
-                )
-              }
-              formulario={formulario}
-              copias={materialSeleccionado?.copias ?? []}
-              copiasSeleccionadas={copiasSeleccionadas}
-              personaSeleccionada={personaSeleccionada}
-              onAlternarCopia={(copia) => {
-                const yaSeleccionada = copiasSeleccionadas.some(
-                  (fila) => fila.id === copia.id,
-                )
-                const nuevas = yaSeleccionada
-                  ? copiasSeleccionadas.filter((fila) => fila.id !== copia.id)
-                  : [...copiasSeleccionadas, copia]
-                setCopiasSeleccionadas(nuevas)
-                formulario.setValue(
-                  'ejemplarIds',
-                  nuevas.map((fila) => fila.id),
-                  { shouldValidate: true },
-                )
-                if (!yaSeleccionada && nuevas.length === formulario.getValues('cantidad'))
-                  irAlPaso(personaSeleccionada ? fechasRef : personasRef)
-              }}
-              onQuitarMaterial={() => {
-                setMaterialSeleccionado(null)
-                setCopiasSeleccionadas([])
-                formulario.setValue('ejemplarIds', [], { shouldValidate: true })
-                irAlPaso(materialesRef)
-              }}
-              onQuitarPersona={() => {
-                setPersonaSeleccionada(null)
-                formulario.setValue('personaId', 0, { shouldValidate: true })
-                irAlPaso(personasRef)
-              }}
-              onEnviar={setConfirmar}
-              guardando={registrar.isPending}
-            />
-          </Tarjeta>
-        </>
-      )}
+            <tbody>
+              {paginaMateriales.visibles.map((material) => (
+                <tr key={material.id}>
+                  <td className="font-bold">{material.titulo}</td>
+                  <td>{material.autores.join(', ') || '—'}</td>
+                  <td>{material.editorial ?? '—'}</td>
+                  <td>{material.anio ?? '—'}</td>
+                  <td>{material.tipo}</td>
+                  <td>{material.cantidadCopias}</td>
+                  <td>{material.copias.length}</td>
+                  <td>
+                    <Button
+                      variante={
+                        materialSeleccionado?.id === material.id
+                          ? 'primario'
+                          : 'secundario'
+                      }
+                      aria-pressed={materialSeleccionado?.id === material.id}
+                      onClick={() => elegirMaterial(material)}
+                    >
+                      {materialSeleccionado?.id === material.id
+                        ? 'Material elegido'
+                        : 'Elegir este material'}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Tabla>
+        ) : (
+          <SinResultados titulo="No hay materiales disponibles con ese filtro">
+            <Enlace to="/materiales">Revisar el inventario</Enlace>
+          </SinResultados>
+        )}
+        <Paginacion
+          pagina={paginaMateriales.pagina}
+          paginas={paginaMateriales.paginas}
+          onCambiar={paginaMateriales.setPagina}
+          etiqueta="Páginas de materiales"
+        />
+      </section>
+      <section
+        ref={personasRef}
+        tabIndex={-1}
+        className="destino-flujo space-y-4"
+        aria-label="Elegir persona"
+      >
+        <h2 className="text-2xl font-bold">2. Personas registradas</h2>
+        {materialSeleccionado && (
+          <p className="text-tinta-suave">
+            Material elegido: <strong>{materialSeleccionado.titulo}</strong>. Ahora
+            selecciona quién lo recibirá.
+          </p>
+        )}
+        {personaSeleccionada && (
+          <AvisoAtrasos codigoPersona={personaSeleccionada.codigo} />
+        )}
+        <TextField
+          label="Filtrar personas"
+          value={filtroPersona}
+          onChange={(evento) => setFiltroPersona(evento.target.value)}
+          placeholder="Nombre, DNI o tipo"
+        />
+        {personasFiltradas.length > 0 ? (
+          <Tabla columnas={['Persona', 'DNI', 'Tipo', 'Acción']} anchoMinimo="min-w-160">
+            <tbody>
+              {paginaPersonas.visibles.map((persona) => (
+                <tr key={persona.id}>
+                  <td className="font-bold">{persona.nombreCompleto}</td>
+                  <td>{persona.dni}</td>
+                  <td>{persona.tipo}</td>
+                  <td>
+                    <Button
+                      variante={
+                        personaSeleccionada?.id === persona.id ? 'primario' : 'secundario'
+                      }
+                      aria-pressed={personaSeleccionada?.id === persona.id}
+                      onClick={() =>
+                        elegir(materialSeleccionado, copiasSeleccionadas, persona)
+                      }
+                    >
+                      {personaSeleccionada?.id === persona.id
+                        ? 'Persona elegida'
+                        : 'Elegir esta persona'}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Tabla>
+        ) : (
+          <SinResultados titulo="No se encontraron personas activas con ese dato">
+            <Enlace to="/personas">Registrar o revisar personas</Enlace>
+          </SinResultados>
+        )}
+        <Paginacion
+          pagina={paginaPersonas.pagina}
+          paginas={paginaPersonas.paginas}
+          onCambiar={paginaPersonas.setPagina}
+          etiqueta="Páginas de personas"
+        />
+      </section>
+      <Tarjeta>
+        <FormularioPrestamo
+          referenciaCopias={copiasRef}
+          referenciaFechas={fechasRef}
+          onInvalido={() =>
+            irAlPaso(
+              !materialSeleccionado
+                ? materialesRef
+                : !personaSeleccionada
+                  ? personasRef
+                  : !copiasCompletas
+                    ? copiasRef
+                    : fechasRef,
+            )
+          }
+          formulario={formulario}
+          copias={materialSeleccionado?.copias ?? []}
+          copiasSeleccionadas={copiasSeleccionadas}
+          personaSeleccionada={personaSeleccionada}
+          onAlternarCopia={(copia) => {
+            const yaSeleccionada = copiasSeleccionadas.some(
+              (fila) => fila.id === copia.id,
+            )
+            const nuevas = yaSeleccionada
+              ? copiasSeleccionadas.filter((fila) => fila.id !== copia.id)
+              : [...copiasSeleccionadas, copia]
+            setCopiasSeleccionadas(nuevas)
+            formulario.setValue(
+              'ejemplarIds',
+              nuevas.map((fila) => fila.id),
+              { shouldValidate: true },
+            )
+            if (!yaSeleccionada && nuevas.length === formulario.getValues('cantidad'))
+              irAlPaso(personaSeleccionada ? fechasRef : personasRef)
+          }}
+          onQuitarMaterial={() => {
+            setMaterialSeleccionado(null)
+            setCopiasSeleccionadas([])
+            formulario.setValue('ejemplarIds', [], { shouldValidate: true })
+            irAlPaso(materialesRef)
+          }}
+          onQuitarPersona={() => {
+            setPersonaSeleccionada(null)
+            formulario.setValue('personaId', 0, { shouldValidate: true })
+            irAlPaso(personasRef)
+          }}
+          onEnviar={setConfirmar}
+          guardando={registrar.isPending}
+        />
+      </Tarjeta>
       <Dialog
         abierto={Boolean(confirmar)}
         titulo="Confirmar préstamo"

@@ -19,12 +19,12 @@ export function EncabezadoPagina({
   children,
 }: EncabezadoPaginaProps) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4 print:hidden">
+    <header className="flex flex-wrap items-start justify-between gap-4 lg:flex-nowrap print:hidden">
       <div>
         <h1 className="text-3xl font-bold">{titulo}</h1>
         {descripcion && <p className="text-tinta-suave text-xl">{descripcion}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
         <BotonEnlace to={volverA}>
           <ArrowLeft aria-hidden size={20} />
           {textoVolver}

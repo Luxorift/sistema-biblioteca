@@ -8,6 +8,7 @@ import { Paginacion } from '@/components/ui/Paginacion'
 import { Pestanas } from '@/components/ui/Pestanas'
 import { SinResultados } from '@/components/ui/SinResultados'
 import { Tabla } from '@/components/ui/Tabla'
+import { useAtenderEscaneo } from '@/features/lector'
 import { cn } from '@/lib/cn'
 import { coincide } from '@/lib/texto'
 import { usePaginas } from '@/lib/usePaginas'
@@ -55,6 +56,13 @@ export function EtiquetasPage() {
     }
     setParametrosInicializados(true)
   }
+
+  useAtenderEscaneo(({ tipo, codigo }) => {
+    if (tipo !== 'libro') return false
+    setBusqueda(codigo)
+    setVistaPrevia(false)
+    return true
+  })
 
   // Filtrado de copias en pantalla
   const copiasFiltradas = useMemo(
@@ -201,7 +209,9 @@ export function EtiquetasPage() {
                               aria-label={`Seleccionar ejemplar ${copia.codigo}`}
                             />
                           </td>
-                          <td className="font-mono font-bold">{copia.codigo}</td>
+                          <td className="font-mono font-bold whitespace-nowrap">
+                            {copia.codigo}
+                          </td>
                           <td className="font-bold">{copia.titulo}</td>
                           <td>{copia.tipo}</td>
                           <td>{copia.ubicacion ?? '—'}</td>

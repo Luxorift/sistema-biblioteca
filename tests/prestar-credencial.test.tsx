@@ -23,6 +23,7 @@ afterEach(() => {
 it('registra el préstamo con el ID de la persona seleccionada por credencial', async () => {
   const persona = {
     id: 9,
+    codigo: 'PER-000009',
     nombreCompleto: 'Pérez, Ana',
     dni: '12345678',
     tipo: 'Estudiante',

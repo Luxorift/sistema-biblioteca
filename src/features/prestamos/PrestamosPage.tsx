@@ -1,14 +1,14 @@
 import { BookDown, BookUp, ClipboardList } from 'lucide-react'
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { Pestanas, type Pestana } from '@/components/ui/Pestanas'
 import { DevolverPage } from '@/features/devoluciones'
-import { ConsultarCredencial, type PersonaCredencial } from '@/features/personas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
+import { AtencionMostrador } from './components/AtencionMostrador'
 import { HistorialPrestamosPage } from './HistorialPrestamosPage'
 import { PrestarPage } from './PrestarPage'
+import type { InicioPrestamo } from './types'
 
 export type TabPrestamos = 'devolver' | 'prestar' | 'historial'
 
@@ -24,11 +24,9 @@ interface Props {
 
 export function PrestamosPage({ tabInicial }: Props) {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [personaCredencial, setPersonaCredencial] = useState<PersonaCredencial | null>(
-    null,
-  )
-  // Cada "Prestar a esta persona" empieza un préstamo nuevo, aunque sea la misma persona.
-  const [atencion, setAtencion] = useState(0)
+  // Llega al pulsar "Prestar" en la ficha de lo escaneado; al cambiar de pestaña se descarta.
+  const { state } = useLocation()
+  const inicio = (state as { inicio?: InicioPrestamo } | null)?.inicio
   const prestamoElegido = searchParams.get('prestamoId') ?? ''
   const tabParam = searchParams.get('tab') as TabPrestamos | null
 
@@ -38,7 +36,9 @@ export function PrestamosPage({ tabInicial }: Props) {
       ? tabParam
       : (tabInicial ?? 'devolver')
 
-  const contenidoRef = useEnfocarAlCambiar(`${tabActiva}-${prestamoElegido}-${atencion}`)
+  const contenidoRef = useEnfocarAlCambiar(
+    `${tabActiva}-${prestamoElegido}-${inicio?.id ?? ''}`,
+  )
 
   const cambiarTab = (nuevaTab: TabPrestamos) => {
     setSearchParams({ tab: nuevaTab }, { replace: true })
@@ -58,14 +58,7 @@ export function PrestamosPage({ tabInicial }: Props) {
         onCambiar={cambiarTab}
       />
 
-      <ConsultarCredencial
-        onPrestar={(persona) => {
-          setPersonaCredencial(persona)
-          setAtencion((numero) => numero + 1)
-          setSearchParams({ tab: 'prestar' }, { replace: true })
-        }}
-      />
-      {/* Contenido sin encabezado duplicado */}
+      <AtencionMostrador />
       <section
         ref={contenidoRef}
         tabIndex={-1}
@@ -75,17 +68,9 @@ export function PrestamosPage({ tabInicial }: Props) {
         {tabActiva === 'devolver' && <DevolverPage key={prestamoElegido} />}
         {tabActiva === 'prestar' && (
           <PrestarPage
-            key={atencion}
-            personaInicial={
-              personaCredencial
-                ? {
-                    id: personaCredencial.id,
-                    nombreCompleto: `${[personaCredencial.apellidoPaterno, personaCredencial.apellidoMaterno].filter(Boolean).join(' ')}, ${personaCredencial.nombres}`,
-                    dni: personaCredencial.dni,
-                    tipo: personaCredencial.tipoPersona,
-                  }
-                : undefined
-            }
+            key={inicio?.id}
+            personaInicial={inicio?.persona}
+            codigoInicial={inicio?.codigoCopia}
           />
         )}
         {tabActiva === 'historial' && <HistorialPrestamosPage />}

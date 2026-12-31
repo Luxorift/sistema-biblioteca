@@ -13,11 +13,3 @@ export function normalizarTexto(texto: string): string {
 export function coincide(texto: string, busqueda: string): boolean {
   return normalizarTexto(texto).includes(normalizarTexto(busqueda))
 }
-
-// Repone el guion de una credencial escaneada: PER'000001 pasa a ser PER-000001.
-export function normalizarCredencial(entrada: string): string {
-  return entrada
-    .trim()
-    .toUpperCase()
-    .replace(/^PER[^A-Z0-9]?(\d{6,})$/, 'PER-$1')
-}

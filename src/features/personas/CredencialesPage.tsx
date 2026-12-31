@@ -7,6 +7,7 @@ import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { SinResultados } from '@/components/ui/SinResultados'
 import { TextField } from '@/components/ui/TextField'
+import { useAtenderEscaneo } from '@/features/lector'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { CredencialImprimible } from './components/CredencialImprimible'
 import { PERSONAS_POR_PAGINA, type Persona } from './types'
@@ -31,6 +32,17 @@ export function CredencialesPage() {
         .map((persona) => [persona.id, persona]),
     )
   const total = personas.data?.total ?? 0
+
+  const cambiarBusqueda = (texto: string) => {
+    setSeleccion(new Map(seleccionadas))
+    setPagina(0)
+    setBuscar(texto)
+  }
+  useAtenderEscaneo(({ tipo, codigo }) => {
+    if (tipo !== 'persona') return false
+    cambiarBusqueda(codigo)
+    return true
+  })
 
   const alternar = (persona: Persona) => {
     const nuevas = new Map(seleccionadas)
@@ -61,11 +73,7 @@ export function CredencialesPage() {
         <TextField
           label="Buscar por nombre, DNI o código"
           value={buscar}
-          onChange={(evento) => {
-            setSeleccion(new Map(seleccionadas))
-            setPagina(0)
-            setBuscar(evento.target.value)
-          }}
+          onChange={(evento) => cambiarBusqueda(evento.target.value)}
         />
         {personas.isLoading && <IndicadorCarga mensaje="Cargando personas…" />}
         {personas.isError && (

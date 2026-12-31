@@ -24,7 +24,7 @@ export function TablaEjemplares({ ejemplares, onEditar }: TablaEjemplaresProps) 
       <tbody>
         {ejemplares.map((ejemplar) => (
           <tr key={ejemplar.id}>
-            <td className="font-mono font-bold">{ejemplar.codigo}</td>
+            <td className="font-mono font-bold whitespace-nowrap">{ejemplar.codigo}</td>
             <td>
               <span className="block font-bold">{ejemplar.titulo}</span>
               {ejemplar.autores.length > 0 && (

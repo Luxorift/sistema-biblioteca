@@ -1,11 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { actualizarEstadoEjemplar, obtenerEjemplaresDetallados } from './api'
+import {
+  actualizarEstadoEjemplar,
+  consultarCopia,
+  obtenerEjemplaresDetallados,
+} from './api'
 import type { DatosActualizarEjemplar } from './types'
 
 export function useEjemplares() {
   return useQuery({
     queryKey: ['ejemplares', 'detallados'],
     queryFn: obtenerEjemplaresDetallados,
+  })
+}
+
+export function useConsultarCopia(codigo: string) {
+  return useQuery({
+    queryKey: ['ejemplares', 'codigo', codigo],
+    queryFn: () => consultarCopia(codigo),
+    enabled: Boolean(codigo),
+    staleTime: 0,
   })
 }
 

@@ -10,6 +10,7 @@ import { SinResultados } from '@/components/ui/SinResultados'
 import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TarjetaCifra } from '@/components/ui/TarjetaCifra'
 import { TextField } from '@/components/ui/TextField'
+import { useAtenderEscaneo } from '@/features/lector'
 import { coincide } from '@/lib/texto'
 import { usePaginas } from '@/lib/usePaginas'
 import { EditarEjemplarDialog } from './components/EditarEjemplarDialog'
@@ -28,6 +29,14 @@ export function EjemplaresPage() {
   const [estadoFiltro, setEstadoFiltro] = useState<string>('')
   const [ejemplarAEditar, setEjemplarAEditar] = useState<EjemplarDetallado | null>(null)
   const [exitoGuardado, setExitoGuardado] = useState(false)
+
+  useAtenderEscaneo(({ tipo, codigo }) => {
+    if (tipo !== 'libro') return false
+    setParametros({}, { replace: true })
+    setEstadoFiltro('')
+    setBusqueda(codigo)
+    return true
+  })
 
   // Filtrado de ejemplares
   const filtrados = useMemo(() => {

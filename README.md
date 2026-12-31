@@ -98,7 +98,9 @@ Dentro de cada feature:
    o `registrarMaterial`, que llama a `supabase.rpc('registrar_material', …)`).
 2. Crear hooks con TanStack Query (`useMateriales.ts`) que usen esas funciones.
 3. Crear `BuscarMaterialPage.tsx` y sus componentes.
-4. Exportar la página en `index.ts` y reemplazar el `ComingSoonPage` correspondiente en `app/router.tsx`.
+4. Exportar la página en `index.ts` y agregar su ruta en `app/router.tsx`.
+5. Usar las piezas de `components/ui` (`EncabezadoPagina`, `Pestanas`, `Tarjeta`, `Tabla`,
+   `Insignia`, `SinResultados`…) en lugar de repetir clases, para mantener el mismo diseño.
 
 ## 6. Accesibilidad (criterios del proyecto)
 
@@ -239,9 +241,8 @@ para devolver un libro, se confirma el préstamo elegido y se usa la RPC existen
   de biblioteca** para seleccionar varias. La selección se conserva entre páginas.
 - En `/credenciales`, revisa la vista previa e imprime al 100 % de escala. El código
   CODE128 tiene fondo blanco y el mismo texto debajo, también en modo oscuro.
-- En **Préstamos y devoluciones**, coloca el cursor en **Código de credencial**.
-  Los lectores que funcionan como teclado pueden enviar el código y Enter; también
-  se puede digitar y pulsar **Consultar credencial**.
+- En cualquier pantalla se puede escanear la credencial (ver «Escanear libros y
+  credenciales»).
 - La consulta muestra pendientes y atrasos. **Prestar a esta persona** selecciona
   al titular en el formulario; los libros y la confirmación se eligen después.
 - **Devolver BIB-…** filtra el préstamo elegido en la pantalla existente de
@@ -251,6 +252,27 @@ Las pruebas de interfaz (`npm run test:ui`) cubren estos recorridos con respuest
 controladas, incluido el SVG del código de barras, la selección entre páginas y
 las confirmaciones. `npm run test:datos` ejecuta las pruebas SQL y de Edge Function.
 `npm test` ejecuta ambas suites.
+
+### Escanear libros y credenciales
+
+Todo pasa por `src/features/lector`. `identificarCodigo` reconoce si es un libro
+(`BIB-000001`) o una persona (`PER-000001`), aunque el lector cambie el guion por otro
+signo. El código puede llegar de tres formas y se atiende igual:
+
+- **Cámara:** el botón **Escanear** está en todas las pantallas. Usa la cámara trasera del
+  celular o la del equipo; en **Cámara** se elige otra y el navegador la recuerda. Lee
+  Code 128 y QR con `zxing-wasm`, servido desde la propia web. Las imágenes no salen del
+  equipo. El navegador solo permite la cámara con `https` o en `localhost`.
+- **Lector USB o Bluetooth** en modo teclado: funciona sin configurar nada y sin poner el
+  cursor en un campo. Se distingue de una persona por la velocidad, con o sin Enter final,
+  y no modifica el campo que se estuviera llenando.
+- **A mano**, en **Código de libro o persona**.
+
+Según la pantalla (`useAtenderEscaneo`): en **Prestar** elige el libro, sus copias y la
+persona; en **Devolver** abre la confirmación del préstamo; en **Copias**, **Etiquetas** y
+**Credenciales** filtra la lista. En las demás muestra la ficha: disponibilidad, ubicación
+y quién tiene el libro, o los préstamos de la persona. Escanear nunca registra nada: el
+préstamo y la devolución siempre se confirman.
 
 ## 13. Ubicación de las copias
 

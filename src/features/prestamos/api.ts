@@ -174,9 +174,10 @@ export async function obtenerPersonasActivas(): Promise<PersonaPrestataria[]> {
     traerTodo((desde, hasta) =>
       supabase
         .from('personas')
-        .select('id, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni', {
-          count: 'exact',
-        })
+        .select(
+          'id, codigo, tipo_persona_id, nombres, apellido_paterno, apellido_materno, dni',
+          { count: 'exact' },
+        )
         .eq('activo', true)
         .order('apellido_paterno')
         .order('id')
@@ -196,6 +197,7 @@ export async function obtenerPersonasActivas(): Promise<PersonaPrestataria[]> {
   return (
     personas as {
       id: number
+      codigo: string
       tipo_persona_id: number
       nombres: string
       apellido_paterno: string
@@ -204,6 +206,7 @@ export async function obtenerPersonasActivas(): Promise<PersonaPrestataria[]> {
     }[]
   ).map((fila) => ({
     id: fila.id,
+    codigo: fila.codigo,
     nombreCompleto:
       `${fila.apellido_paterno} ${fila.apellido_materno ?? ''}, ${fila.nombres}`.replace(
         /\s+,/,
