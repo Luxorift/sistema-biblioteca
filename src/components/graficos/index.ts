@@ -1,0 +1,6 @@
+export { BarraPartes, type Parte } from './BarraPartes'
+export { BarrasHorizontales, type FilaBarra } from './BarrasHorizontales'
+export { Columnas, type DatoColumna } from './Columnas'
+export { Lineas } from './Lineas'
+export { MapaCalor } from './MapaCalor'
+export { TarjetaGrafico } from './TarjetaGrafico'
