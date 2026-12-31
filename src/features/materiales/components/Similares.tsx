@@ -1,5 +1,6 @@
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import type { MaterialSimilar } from '../types'
 
 interface SimilaresProps {
@@ -29,10 +30,7 @@ export function Similares({
     )
   if (!materiales.length) return null
   return (
-    <section
-      aria-labelledby="similares"
-      className="border-borde space-y-3 rounded-2xl border-2 bg-white p-5"
-    >
+    <Tarjeta aria-labelledby="similares">
       <h2 id="similares" className="text-2xl font-bold">
         Ya tienes algo parecido
       </h2>
@@ -59,6 +57,6 @@ export function Similares({
           </article>
         ))}
       </div>
-    </section>
+    </Tarjeta>
   )
 }

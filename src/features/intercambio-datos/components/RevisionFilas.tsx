@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { Button } from '@/components/ui/Button'
-import { TextField } from '@/components/ui/TextField'
+import { Casilla } from '@/components/ui/Casilla'
+import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
+import { TarjetaDesplegable } from '@/components/ui/TarjetaDesplegable'
+import { TextField } from '@/components/ui/TextField'
 import { coincide } from '@/lib/texto'
-import { CampoAutores } from './CampoAutores'
 import { erroresFila } from '../prepararImportacion'
 import { nombresCampos, type FilaInventario } from '../types'
+import { CampoAutores } from './CampoAutores'
+
+const FILAS_POR_PAGINA = 20
 
 export function RevisionFilas({
   filas,
@@ -31,7 +35,7 @@ export function RevisionFilas({
   )
   const paginaVisible = Math.min(
     pagina,
-    Math.max(0, Math.ceil(filtradas.length / 20) - 1),
+    Math.max(0, Math.ceil(filtradas.length / FILAS_POR_PAGINA) - 1),
   )
   return (
     <section className="space-y-4" aria-label="Corrección de filas">
@@ -63,22 +67,24 @@ export function RevisionFilas({
         />
       </div>
       <p role="status">{filtradas.length} filas en esta vista.</p>
-      {filtradas.slice(paginaVisible * 20, (paginaVisible + 1) * 20).map((fila) => {
-        const errores = erroresFila(fila)
-        return (
-          <details
-            key={fila.id}
-            className="border-borde rounded-xl border-2 bg-white p-4"
-          >
-            <summary className="min-h-12 cursor-pointer font-bold">
-              {fila.hoja}, fila {fila.fila}: {fila.titulo} ·{' '}
-              {fila.omitir
-                ? 'Omitida'
-                : errores.length
-                  ? `${errores.length} datos por revisar`
-                  : 'Lista'}
-            </summary>
-            <div className="space-y-3 pt-3">
+      {filtradas
+        .slice(paginaVisible * FILAS_POR_PAGINA, (paginaVisible + 1) * FILAS_POR_PAGINA)
+        .map((fila) => {
+          const errores = erroresFila(fila)
+          return (
+            <TarjetaDesplegable
+              key={fila.id}
+              titulo={
+                <>
+                  {fila.hoja}, fila {fila.fila}: {fila.titulo} ·{' '}
+                  {fila.omitir
+                    ? 'Omitida'
+                    : errores.length
+                      ? `${errores.length} datos por revisar`
+                      : 'Lista'}
+                </>
+              }
+            >
               {errores.length > 0 && (
                 <ul className="text-peligro list-inside list-disc font-bold">
                   {errores.map((e) => (
@@ -86,14 +92,12 @@ export function RevisionFilas({
                   ))}
                 </ul>
               )}
-              <label className="flex min-h-12 items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={fila.omitir}
-                  onChange={(e) => corregir(fila.id, { omitir: e.target.checked })}
-                />
+              <Casilla
+                checked={fila.omitir}
+                onChange={(e) => corregir(fila.id, { omitir: e.target.checked })}
+              >
                 Omitir esta fila en esta importación
-              </label>
+              </Casilla>
               <div className="grid gap-3 md:grid-cols-2">
                 {(
                   [
@@ -134,29 +138,15 @@ export function RevisionFilas({
                   ))}
                 </dl>
               </details>
-            </div>
-          </details>
-        )
-      })}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variante="secundario"
-          disabled={paginaVisible === 0}
-          onClick={() => setPagina(paginaVisible - 1)}
-        >
-          Filas anteriores
-        </Button>
-        <p>
-          Página {paginaVisible + 1} de {Math.max(1, Math.ceil(filtradas.length / 20))}
-        </p>
-        <Button
-          variante="secundario"
-          disabled={(paginaVisible + 1) * 20 >= filtradas.length}
-          onClick={() => setPagina(paginaVisible + 1)}
-        >
-          Más filas
-        </Button>
-      </div>
+            </TarjetaDesplegable>
+          )
+        })}
+      <Paginacion
+        pagina={paginaVisible}
+        paginas={Math.ceil(filtradas.length / FILAS_POR_PAGINA)}
+        onCambiar={setPagina}
+        etiqueta="Páginas de filas"
+      />
     </section>
   )
 }

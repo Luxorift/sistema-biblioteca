@@ -1,9 +1,10 @@
 import type { RefObject } from 'react'
-import { fechaBiblioteca } from '@/lib/fechas'
 import type { UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
+import { Casilla } from '@/components/ui/Casilla'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { TextField } from '@/components/ui/TextField'
+import { fechaBiblioteca } from '@/lib/fechas'
 import type { FormularioPrestamo } from '../schemas'
 import type { CopiaDisponible, PersonaPrestataria } from '../types'
 
@@ -129,10 +130,9 @@ export function FormularioPrestamo({
           }
           error={errors.fechaPrestamo?.message}
         />
-        <label className="border-borde flex min-h-12 items-center gap-3 rounded-xl border-2 bg-white px-4 text-lg">
-          <input type="checkbox" className="size-5" {...register('tieneFechaLimite')} />{' '}
+        <Casilla {...register('tieneFechaLimite')}>
           Este préstamo tiene fecha límite
-        </label>
+        </Casilla>
         {tieneFechaLimite ? (
           <DatePicker
             label="Fecha límite"

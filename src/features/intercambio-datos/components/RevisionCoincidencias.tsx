@@ -1,6 +1,7 @@
 import { Select } from '@/components/ui/Select'
-import { agruparMateriales } from '../prepararImportacion'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { claveMaterial } from '../normalizacion'
+import { agruparMateriales } from '../prepararImportacion'
 import type {
   ContextoImportacion,
   DecisionDuplicado,
@@ -40,10 +41,7 @@ export function RevisionCoincidencias({
         materiales coinciden con el inventario actual.
       </p>
       {repetidos.map(([clave, grupo]) => (
-        <article
-          key={clave}
-          className="border-borde space-y-3 rounded-xl border-2 bg-white p-4"
-        >
+        <Tarjeta key={clave}>
           <h4 className="font-bold">{grupo[0].titulo}</h4>
           <ul>
             {grupo.map((f) => (
@@ -68,7 +66,7 @@ export function RevisionCoincidencias({
             </option>
             <option value="primera">Es una fila repetida: usar solo la primera</option>
           </Select>
-        </article>
+        </Tarjeta>
       ))}
       {registrados.length > 0 && (
         <Select
@@ -86,10 +84,7 @@ export function RevisionCoincidencias({
         </Select>
       )}
       {registrados.map(([clave, grupo]) => (
-        <article
-          key={clave}
-          className="border-borde space-y-3 rounded-xl border-2 bg-white p-4"
-        >
+        <Tarjeta key={clave}>
           <h4 className="font-bold">Ya existe: {grupo[0].titulo}</h4>
           <p>
             {porClave.get(clave)!.editorial ?? 'Sin editorial'} ·{' '}
@@ -112,7 +107,7 @@ export function RevisionCoincidencias({
             <option value="agregar">Añadir las copias del Excel</option>
             <option value="omitir">Omitir estas filas</option>
           </Select>
-        </article>
+        </Tarjeta>
       ))}
     </section>
   )

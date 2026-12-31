@@ -1,7 +1,8 @@
-import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { Casilla } from '@/components/ui/Casilla'
 import { useAuth } from '@/features/auth'
 import { fechaBiblioteca } from '@/lib/fechas'
 import { obtenerExportacion } from '../api'
@@ -35,25 +36,23 @@ export function ExportarDatos() {
         visible.
       </p>
       {perfil?.rol === 'admin' && (
-        <label className="flex min-h-12 items-center gap-3">
-          <input
-            type="checkbox"
-            checked={incluirUsuarios}
-            onChange={(e) => setIncluirUsuarios(e.target.checked)}
-          />
+        <Casilla
+          checked={incluirUsuarios}
+          onChange={(e) => setIncluirUsuarios(e.target.checked)}
+        >
           Incluir nombres, roles y estado de los usuarios del sistema, sin contraseñas ni
           claves
-        </label>
+        </Casilla>
       )}
       <Button disabled={exportacion.isPending} onClick={() => exportacion.mutate()}>
         {exportacion.isPending ? 'Preparando Excel…' : 'Descargar Excel de la biblioteca'}
       </Button>
       {exportacion.isError && <Alert>{exportacion.error.message}</Alert>}
       {exportacion.isSuccess && (
-        <p role="status">
+        <Alert variante="exito">
           Excel preparado y descarga iniciada. Revisa la carpeta de descargas de tu
           navegador.
-        </p>
+        </Alert>
       )}
       <p className="text-tinta-suave">
         Este archivo sirve para consultar y conservar tus datos; no reemplaza una copia

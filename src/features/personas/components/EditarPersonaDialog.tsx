@@ -9,8 +9,9 @@ import { TextField } from '@/components/ui/TextField'
 import { ErrorDniRepetido, ErrorPersonaConPrestamosActivos } from '../api'
 import { esquemaEditarPersona, type FormularioEditarPersona } from '../schemas'
 import type { Persona, TipoPersona } from '../types'
-import { useActualizarPersona, useCrearTipoPersona } from '../usePersonas'
+import { useActualizarPersona } from '../usePersonas'
 import { EliminarPersona } from './EliminarPersona'
+import { NuevoTipoPersonaDialog } from './NuevoTipoPersonaDialog'
 
 interface EditarPersonaDialogProps {
   persona: Persona | null
@@ -54,12 +55,9 @@ export function EditarPersonaDialog({
   onEliminada,
 }: EditarPersonaDialogProps) {
   const actualizar = useActualizarPersona()
-  const crearTipo = useCrearTipoPersona()
   const [confirmar, setConfirmar] = useState<FormularioEditarPersona | null>(null)
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null)
   const [nuevoTipoAbierto, setNuevoTipoAbierto] = useState(false)
-  const [nombreNuevoTipo, setNombreNuevoTipo] = useState('')
-  const [errorNuevoTipo, setErrorNuevoTipo] = useState<string | null>(null)
 
   const formulario = useForm<FormularioEditarPersona>({
     resolver: zodResolver(esquemaEditarPersona),
@@ -102,22 +100,6 @@ export function EditarPersonaDialog({
       onCerrar()
     } catch (error) {
       setErrorGuardado(mensajeError(error))
-    }
-  }
-
-  const guardarNuevoTipo = async () => {
-    setErrorNuevoTipo(null)
-    if (!nombreNuevoTipo.trim()) {
-      setErrorNuevoTipo('Escribe el tipo de persona.')
-      return
-    }
-    try {
-      const tipo = await crearTipo.mutateAsync(nombreNuevoTipo.trim())
-      setValue('tipoPersonaId', tipo.id)
-      setNombreNuevoTipo('')
-      setNuevoTipoAbierto(false)
-    } catch {
-      setErrorNuevoTipo('No se pudo guardar el tipo. Puede que ya exista.')
     }
   }
 
@@ -310,41 +292,12 @@ export function EditarPersonaDialog({
         )}
       </Dialog>
 
-      <Dialog
-        abierto={nuevoTipoAbierto}
-        titulo="Agregar tipo de persona"
-        onCerrar={() => {
-          setNuevoTipoAbierto(false)
-          setErrorNuevoTipo(null)
-        }}
-      >
-        <div className="space-y-5">
-          {errorNuevoTipo && <Alert>{errorNuevoTipo}</Alert>}
-          <TextField
-            label="Tipo de persona"
-            value={nombreNuevoTipo}
-            onChange={(evento) => setNombreNuevoTipo(evento.target.value)}
-            autoFocus
-          />
-          <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={() => void guardarNuevoTipo()}
-              disabled={crearTipo.isPending}
-            >
-              {crearTipo.isPending ? 'Guardando…' : 'Guardar tipo'}
-            </Button>
-            <Button
-              variante="secundario"
-              onClick={() => {
-                setNuevoTipoAbierto(false)
-                setErrorNuevoTipo(null)
-              }}
-            >
-              Cancelar
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      {nuevoTipoAbierto && (
+        <NuevoTipoPersonaDialog
+          onCerrar={() => setNuevoTipoAbierto(false)}
+          onCreado={(tipoId) => setValue('tipoPersonaId', tipoId)}
+        />
+      )}
     </>
   )
 }

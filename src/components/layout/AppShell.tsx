@@ -1,12 +1,13 @@
 import { BookOpen, CircleUserRound, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
-import { BotonTema } from '@/components/ui/BotonTema'
 import { Alert } from '@/components/ui/Alert'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
+import { BotonTema } from '@/components/ui/BotonTema'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { useAuth } from '@/features/auth'
+import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
 
 // Marco común de las pantallas internas: barra superior limpia y contenido centrado.
 export function AppShell() {
@@ -65,14 +66,10 @@ export function AppShell() {
           <div className="flex items-center gap-3">
             <BotonTema />
 
-            <Link
-              to="/mi-cuenta"
-              aria-label="Mi cuenta y contraseña"
-              className="border-borde text-tinta hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
-            >
+            <BotonEnlace to="/mi-cuenta" aria-label="Mi cuenta y contraseña">
               <CircleUserRound aria-hidden size={20} />
               <span className="hidden sm:inline">Mi cuenta</span>
-            </Link>
+            </BotonEnlace>
 
             <Button
               variante="peligro-suave"
@@ -119,13 +116,13 @@ export function AppShell() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-            <Button variante="secundario" onClick={() => setConfirmarSalida(false)}>
-              No, continuar en el sistema
-            </Button>
+          <div className="flex flex-wrap gap-3">
             <Button variante="peligro" onClick={ejecutarCerrarSesion}>
               <LogOut aria-hidden size={20} />
               Sí, cerrar sesión
+            </Button>
+            <Button variante="secundario" onClick={() => setConfirmarSalida(false)}>
+              No, continuar en el sistema
             </Button>
           </div>
         </div>

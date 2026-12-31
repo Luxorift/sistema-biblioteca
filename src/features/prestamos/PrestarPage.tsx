@@ -1,47 +1,45 @@
-import { fechaBiblioteca } from '@/lib/fechas'
-import { coincide, normalizarTexto } from '@/lib/texto'
-import { usePaginas } from '@/lib/usePaginas'
-import { ArrowLeft } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
-import { IndicadorCarga } from '@/components/feedback'
-import { TextField } from '@/components/ui/TextField'
+import { Enlace } from '@/components/ui/Enlace'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { PasosFlujo } from '@/components/ui/PasosFlujo'
+import { SinResultados } from '@/components/ui/SinResultados'
+import { Tabla } from '@/components/ui/Tabla'
+import { Tarjeta } from '@/components/ui/Tarjeta'
+import { TextField } from '@/components/ui/TextField'
+import { fechaBiblioteca } from '@/lib/fechas'
 import { irAlPaso } from '@/lib/guiarNavegacion'
+import { coincide, normalizarTexto } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { FormularioPrestamo } from './components/FormularioPrestamo'
 import { ResumenPrestamo } from './components/ResumenPrestamo'
 import { esquemaPrestamo, type FormularioPrestamo as DatosFormulario } from './schemas'
-import {
-  useMaterialesPrestables,
-  usePersonasActivas,
-  useRegistrarPrestamo,
-} from './usePrestamos'
 import type {
   CopiaDisponible,
   MaterialPrestable,
   PersonaPrestataria,
   PrestamoConfirmado,
 } from './types'
+import {
+  useMaterialesPrestables,
+  usePersonasActivas,
+  useRegistrarPrestamo,
+} from './usePrestamos'
 
 // La base usa este código cuando el préstamo incumple una regla que fijó la biblioteca;
 // su mensaje ya está escrito para el bibliotecario.
 const REGLA_DE_PRESTAMO = 'BL001'
 
 interface PrestarPageProps {
-  ocultarEncabezado?: boolean
   personaInicial?: PersonaPrestataria
 }
 
-export function PrestarPage({
-  ocultarEncabezado = false,
-  personaInicial,
-}: PrestarPageProps) {
+export function PrestarPage({ personaInicial }: PrestarPageProps) {
   const materialesRef = useRef<HTMLElement>(null)
   const personasRef = useRef<HTMLElement>(null)
   const copiasRef = useRef<HTMLElement>(null)
@@ -200,24 +198,7 @@ export function PrestarPage({
       </section>
     )
   return (
-    <div className="space-y-7">
-      {!ocultarEncabezado && (
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Prestar material</h1>
-            <p className="text-tinta-suave text-xl">
-              Elige un material, una copia y la persona que lo recibirá.
-            </p>
-          </div>
-          <Link
-            to="/"
-            className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
-          >
-            <ArrowLeft aria-hidden size={20} />
-            Volver al inicio
-          </Link>
-        </div>
-      )}
+    <div className="space-y-6">
       <PasosFlujo
         pasoActual={pasoActual}
         siguiente={siguientes[pasoActual]}
@@ -277,31 +258,31 @@ export function PrestarPage({
               onChange={(evento) => setFiltroMaterial(evento.target.value)}
               placeholder="Escanea la etiqueta BIB- o escribe título, autor, editorial, tipo o año"
             />
-            <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
-              <table className="w-full min-w-[1050px] border-collapse text-left">
-                <thead className="bg-papel">
-                  <tr>
-                    <th className="p-4">Título</th>
-                    <th className="p-4">Autor</th>
-                    <th className="p-4">Editorial</th>
-                    <th className="p-4">Año</th>
-                    <th className="p-4">Tipo</th>
-                    <th className="p-4">Copias</th>
-                    <th className="p-4">Disponibles</th>
-                    <th className="p-4">Acción</th>
-                  </tr>
-                </thead>
+            {materialesFiltrados.length > 0 ? (
+              <Tabla
+                columnas={[
+                  'Título',
+                  'Autor',
+                  'Editorial',
+                  'Año',
+                  'Tipo',
+                  'Copias',
+                  'Disponibles',
+                  'Acción',
+                ]}
+                anchoMinimo="min-w-[1050px]"
+              >
                 <tbody>
                   {paginaMateriales.visibles.map((material) => (
-                    <tr key={material.id} className="border-borde border-t-2">
-                      <td className="p-4 font-bold">{material.titulo}</td>
-                      <td className="p-4">{material.autores.join(', ') || '—'}</td>
-                      <td className="p-4">{material.editorial ?? '—'}</td>
-                      <td className="p-4">{material.anio ?? '—'}</td>
-                      <td className="p-4">{material.tipo}</td>
-                      <td className="p-4">{material.cantidadCopias}</td>
-                      <td className="p-4">{material.copias.length}</td>
-                      <td className="p-4">
+                    <tr key={material.id}>
+                      <td className="font-bold">{material.titulo}</td>
+                      <td>{material.autores.join(', ') || '—'}</td>
+                      <td>{material.editorial ?? '—'}</td>
+                      <td>{material.anio ?? '—'}</td>
+                      <td>{material.tipo}</td>
+                      <td>{material.cantidadCopias}</td>
+                      <td>{material.copias.length}</td>
+                      <td>
                         <Button
                           variante={
                             materialSeleccionado?.id === material.id
@@ -319,22 +300,18 @@ export function PrestarPage({
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </Tabla>
+            ) : (
+              <SinResultados titulo="No hay materiales disponibles con ese filtro">
+                <Enlace to="/materiales">Revisar el inventario</Enlace>
+              </SinResultados>
+            )}
             <Paginacion
               pagina={paginaMateriales.pagina}
               paginas={paginaMateriales.paginas}
               onCambiar={paginaMateriales.setPagina}
               etiqueta="Páginas de materiales"
             />
-            {materialesFiltrados.length === 0 && (
-              <p role="status">
-                No hay materiales disponibles con ese filtro.{' '}
-                <Link className="text-primario font-bold underline" to="/materiales">
-                  Revisar el inventario
-                </Link>
-              </p>
-            )}
           </section>
           <section
             ref={personasRef}
@@ -355,23 +332,18 @@ export function PrestarPage({
               onChange={(evento) => setFiltroPersona(evento.target.value)}
               placeholder="Nombre, DNI o tipo"
             />
-            <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
-              <table className="w-full min-w-160 border-collapse text-left">
-                <thead className="bg-papel">
-                  <tr>
-                    <th className="p-4">Persona</th>
-                    <th className="p-4">DNI</th>
-                    <th className="p-4">Tipo</th>
-                    <th className="p-4">Acción</th>
-                  </tr>
-                </thead>
+            {personasFiltradas.length > 0 ? (
+              <Tabla
+                columnas={['Persona', 'DNI', 'Tipo', 'Acción']}
+                anchoMinimo="min-w-160"
+              >
                 <tbody>
                   {paginaPersonas.visibles.map((persona) => (
-                    <tr key={persona.id} className="border-borde border-t-2">
-                      <td className="p-4 font-bold">{persona.nombreCompleto}</td>
-                      <td className="p-4">{persona.dni}</td>
-                      <td className="p-4">{persona.tipo}</td>
-                      <td className="p-4">
+                    <tr key={persona.id}>
+                      <td className="font-bold">{persona.nombreCompleto}</td>
+                      <td>{persona.dni}</td>
+                      <td>{persona.tipo}</td>
+                      <td>
                         <Button
                           variante={
                             personaSeleccionada?.id === persona.id
@@ -401,24 +373,20 @@ export function PrestarPage({
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </Tabla>
+            ) : (
+              <SinResultados titulo="No se encontraron personas activas con ese dato">
+                <Enlace to="/personas">Registrar o revisar personas</Enlace>
+              </SinResultados>
+            )}
             <Paginacion
               pagina={paginaPersonas.pagina}
               paginas={paginaPersonas.paginas}
               onCambiar={paginaPersonas.setPagina}
               etiqueta="Páginas de personas"
             />
-            {personasFiltradas.length === 0 && (
-              <p role="status">
-                No se encontraron personas activas con ese dato.{' '}
-                <Link className="text-primario font-bold underline" to="/personas">
-                  Registrar o revisar personas
-                </Link>
-              </p>
-            )}
           </section>
-          <section className="border-borde rounded-2xl border-2 bg-white p-5">
+          <Tarjeta>
             <FormularioPrestamo
               referenciaCopias={copiasRef}
               referenciaFechas={fechasRef}
@@ -467,7 +435,7 @@ export function PrestarPage({
               onEnviar={setConfirmar}
               guardando={registrar.isPending}
             />
-          </section>
+          </Tarjeta>
         </>
       )}
       <Dialog

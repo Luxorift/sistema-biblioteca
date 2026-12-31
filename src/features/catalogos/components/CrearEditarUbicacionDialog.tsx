@@ -5,15 +5,9 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { TextField } from '@/components/ui/TextField'
-import {
-  esquemaUbicacion,
-  type FormularioUbicacion,
-} from '../schemas'
+import { esquemaUbicacion, type FormularioUbicacion } from '../schemas'
 import type { Ubicacion } from '../types'
-import {
-  useActualizarUbicacion,
-  useCrearUbicacion,
-} from '../useCatalogos'
+import { useActualizarUbicacion, useCrearUbicacion } from '../useCatalogos'
 
 interface Props {
   abierto: boolean
@@ -70,7 +64,9 @@ export function CrearEditarUbicacionDialog({
           estante: datos.estante,
           nivel: datos.nivel,
         })
-        onExito(`Se actualizó la ubicación a Estante ${datos.estante}, Nivel ${datos.nivel}.`)
+        onExito(
+          `Se actualizó la ubicación a Estante ${datos.estante}, Nivel ${datos.nivel}.`,
+        )
       } else {
         await crearMutation.mutateAsync({
           estante: datos.estante,
@@ -122,7 +118,10 @@ export function CrearEditarUbicacionDialog({
           {...register('nivel', { valueAsNumber: true })}
         />
 
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-3">
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Guardando…' : esEdicion ? 'Actualizar' : 'Guardar ubicación'}
+          </Button>
           <Button
             type="button"
             variante="secundario"
@@ -130,9 +129,6 @@ export function CrearEditarUbicacionDialog({
             disabled={isSubmitting}
           >
             Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Guardando…' : esEdicion ? 'Actualizar' : 'Guardar ubicación'}
           </Button>
         </div>
       </form>

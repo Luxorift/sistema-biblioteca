@@ -3,13 +3,11 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { Casilla } from '@/components/ui/Casilla'
 import { Dialog } from '@/components/ui/Dialog'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
-import {
-  esquemaEditarUsuario,
-  type FormularioEditarUsuario,
-} from '../schemas'
+import { esquemaEditarUsuario, type FormularioEditarUsuario } from '../schemas'
 import type { UsuarioSistema } from '../types'
 import { useActualizarUsuario } from '../useUsuarios'
 
@@ -91,30 +89,28 @@ export function EditarUsuarioDialog({
           <option value="admin">Administrador</option>
         </Select>
         {esUsuarioActual && (
-          <p className="text-tinta-suave text-sm">
-            No puedes cambiar tu propio rol desde aquí para evitar perder acceso de administrador.
+          <p className="text-tinta-suave text-base">
+            No puedes cambiar tu propio rol desde aquí para evitar perder acceso de
+            administrador.
           </p>
         )}
 
         <div className="space-y-2">
-          <label className="block text-lg font-bold">Estado de la cuenta</label>
-          <label className="flex items-center gap-3 text-lg cursor-pointer">
-            <input
-              type="checkbox"
-              className="h-6 w-6 rounded border-2 border-borde accent-primario"
-              disabled={esUsuarioActual}
-              {...register('activo')}
-            />
-            <span>Cuenta activa (puede iniciar sesión en el sistema)</span>
-          </label>
+          <p className="text-lg font-bold">Estado de la cuenta</p>
+          <Casilla disabled={esUsuarioActual} {...register('activo')}>
+            Cuenta activa (puede iniciar sesión en el sistema)
+          </Casilla>
           {esUsuarioActual && (
-            <p className="text-tinta-suave text-sm">
+            <p className="text-tinta-suave text-base">
               No puedes desactivar tu propia cuenta mientras estás conectado.
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-3">
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Guardando…' : 'Guardar cambios'}
+          </Button>
           <Button
             type="button"
             variante="secundario"
@@ -122,9 +118,6 @@ export function EditarUsuarioDialog({
             disabled={isSubmitting}
           >
             Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Guardando…' : 'Guardar cambios'}
           </Button>
         </div>
       </form>

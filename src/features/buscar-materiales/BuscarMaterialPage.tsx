@@ -1,25 +1,22 @@
-import { coincide } from '@/lib/texto'
-import { usePaginas } from '@/lib/usePaginas'
-import { ArrowLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Alert } from '@/components/ui/Alert'
-import { Button } from '@/components/ui/Button'
 import { IndicadorCarga } from '@/components/feedback'
+import { Alert } from '@/components/ui/Alert'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
+import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
+import { Button } from '@/components/ui/Button'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
+import { SinResultados } from '@/components/ui/SinResultados'
+import { Tabla } from '@/components/ui/Tabla'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { EditarMaterialDialog } from './components/EditarMaterialDialog'
 import type { MaterialEncontrado } from './types'
 import { useBuscarMateriales } from './useBuscarMateriales'
 
-interface BuscarMaterialPageProps {
-  ocultarEncabezado?: boolean
-}
-
-export function BuscarMaterialPage({
-  ocultarEncabezado = false,
-}: BuscarMaterialPageProps) {
+export function BuscarMaterialPage() {
   const consulta = useBuscarMateriales()
   const [titulo, setTitulo] = useState('')
   const [autor, setAutor] = useState('')
@@ -65,24 +62,7 @@ export function BuscarMaterialPage({
     setDisponibilidad('')
   }
   return (
-    <div className="space-y-7">
-      {!ocultarEncabezado && (
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Buscar material</h1>
-            <p className="text-tinta-suave text-xl">
-              Revisa el inventario y filtra por los datos que necesitas.
-            </p>
-          </div>
-          <Link
-            to="/"
-            className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
-          >
-            <ArrowLeft aria-hidden size={20} />
-            Volver al inicio
-          </Link>
-        </div>
-      )}
+    <div className="space-y-6">
       {consulta.isLoading && (
         <IndicadorCarga
           mensaje="Cargando catálogo de libros…"
@@ -98,7 +78,7 @@ export function BuscarMaterialPage({
       {exitoEdicion && <Alert variante="exito">{exitoEdicion}</Alert>}
       {consulta.isSuccess && (
         <>
-          <section className="border-borde space-y-4 rounded-2xl border-2 bg-white p-5">
+          <Tarjeta>
             <h2 className="text-2xl font-bold">Filtros</h2>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <TextField
@@ -152,81 +132,70 @@ export function BuscarMaterialPage({
                 <option value="sin-disponibles">Sin copias disponibles</option>
               </Select>
             </div>
-            <Button variante="secundario" onClick={limpiar}>
-              Limpiar filtros
-            </Button>
-          </section>
+            <BotonLimpiarFiltros onClick={limpiar} />
+          </Tarjeta>
           <p className="text-tinta-suave" aria-live="polite">
             {filtrados.length}{' '}
             {filtrados.length === 1 ? 'material encontrado' : 'materiales encontrados'}.
           </p>
           {filtrados.length === 0 ? (
-            <section className="border-borde rounded-2xl border-2 bg-white p-5">
-              <h2 className="text-2xl font-bold">No hay resultados con esos filtros</h2>
-              <p>Prueba quitando un filtro o busca otro dato.</p>
-            </section>
+            <SinResultados titulo="No hay resultados con esos filtros">
+              Prueba quitando un filtro o busca otro dato.
+            </SinResultados>
           ) : (
-            <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
-              <table className="w-full min-w-[1100px] border-collapse text-left">
-                <thead className="bg-papel">
-                  <tr>
-                    <th className="p-4">Título</th>
-                    <th className="p-4">Autor</th>
-                    <th className="p-4">Editorial</th>
-                    <th className="p-4">Año</th>
-                    <th className="p-4">Tipo</th>
-                    <th className="p-4">Área</th>
-                    <th className="p-4">Copias</th>
-                    <th className="p-4">Disponibles</th>
-                    <th className="p-4">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibles.map((material) => {
-                    const disponibles = material.copias.filter(
-                      (copia) => copia.estado === 'disponible',
-                    ).length
-                    return (
-                      <tr key={material.id} className="border-borde border-t-2">
-                        <td className="p-4 font-bold">{material.titulo}</td>
-                        <td className="p-4">{material.autores.join(', ') || '—'}</td>
-                        <td className="p-4">{material.editorial ?? '—'}</td>
-                        <td className="p-4">{material.anio ?? '—'}</td>
-                        <td className="p-4">{material.tipo}</td>
-                        <td className="p-4">{material.categoria ?? '—'}</td>
-                        <td className="p-4">{material.copias.length}</td>
-                        <td className="p-4">{disponibles}</td>
-                        <td className="p-4">
-                          <div className="flex flex-wrap gap-2">
-                            <Button
-                              variante="secundario"
-                              onClick={() => {
-                                setExitoEdicion(null)
-                                setMaterialEditar(material)
-                              }}
-                            >
-                              Editar
-                            </Button>
-                            <Link
-                              to={`/etiquetas?materialId=${material.id}`}
-                              className="border-borde inline-flex min-h-12 items-center justify-center rounded-xl border-2 bg-white px-3 text-base font-bold"
-                            >
-                              Etiquetas
-                            </Link>
-                            <Link
-                              to={`/ejemplares?materialId=${material.id}`}
-                              className="border-borde inline-flex min-h-12 items-center justify-center rounded-xl border-2 bg-white px-3 text-base font-bold"
-                            >
-                              Copias
-                            </Link>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <Tabla
+              columnas={[
+                'Título',
+                'Autor',
+                'Editorial',
+                'Año',
+                'Tipo',
+                'Área',
+                'Copias',
+                'Disponibles',
+                'Acciones',
+              ]}
+              anchoMinimo="min-w-[1100px]"
+            >
+              <tbody>
+                {visibles.map((material) => {
+                  const disponibles = material.copias.filter(
+                    (copia) => copia.estado === 'disponible',
+                  ).length
+                  return (
+                    <tr key={material.id}>
+                      <td className="font-bold">{material.titulo}</td>
+                      <td>{material.autores.join(', ') || '—'}</td>
+                      <td>{material.editorial ?? '—'}</td>
+                      <td>{material.anio ?? '—'}</td>
+                      <td>{material.tipo}</td>
+                      <td>{material.categoria ?? '—'}</td>
+                      <td>{material.copias.length}</td>
+                      <td>{disponibles}</td>
+                      <td>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variante="secundario"
+                            onClick={() => {
+                              setExitoEdicion(null)
+                              setMaterialEditar(material)
+                            }}
+                          >
+                            Editar
+                          </Button>
+                          <BotonEnlace to={`/etiquetas?materialId=${material.id}`}>
+                            Etiquetas
+                          </BotonEnlace>
+                          <BotonEnlace to={`/ejemplares?materialId=${material.id}`}>
+                            Copias
+                          </BotonEnlace>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </Tabla>
           )}
           <Paginacion
             pagina={pagina}

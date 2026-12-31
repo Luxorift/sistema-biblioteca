@@ -1,12 +1,16 @@
-import { coincide } from '@/lib/texto'
-import { usePaginas } from '@/lib/usePaginas'
-import { ArrowLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { IndicadorCarga } from '@/components/feedback'
+import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { Paginacion } from '@/components/ui/Paginacion'
+import { Pestanas } from '@/components/ui/Pestanas'
+import { SinResultados } from '@/components/ui/SinResultados'
+import { Tabla } from '@/components/ui/Tabla'
+import { cn } from '@/lib/cn'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { EtiquetaImprimible } from './components/EtiquetaImprimible'
 import { FiltrosEtiquetas } from './components/FiltrosEtiquetas'
 import type { FormatoEtiqueta } from './types'
@@ -105,22 +109,10 @@ export function EtiquetasPage() {
 
   return (
     <div className="space-y-6">
-      {/* Cabecera (oculta al imprimir) */}
-      <header className="flex flex-wrap items-start justify-between gap-4 print:hidden">
-        <div>
-          <h1 className="text-3xl font-bold">Etiquetas para libros</h1>
-          <p className="text-tinta-suave text-xl">
-            Genera códigos de barras Code 128 y QR para pegar en los ejemplares.
-          </p>
-        </div>
-        <Link
-          to="/"
-          className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
-        >
-          <ArrowLeft aria-hidden size={20} />
-          Volver al inicio
-        </Link>
-      </header>
+      <EncabezadoPagina
+        titulo="Etiquetas para libros"
+        descripcion="Genera códigos de barras Code 128 y QR para pegar en los ejemplares."
+      />
 
       {isError && (
         <Alert>
@@ -153,90 +145,71 @@ export function EtiquetasPage() {
           />
 
           {/* Selector de modo: Lista para marcar vs Vista previa de etiquetas */}
-          <div className="flex items-center gap-3 print:hidden">
-            <Button
-              type="button"
-              variante={!vistaPrevia ? 'primario' : 'secundario'}
-              onClick={() => setVistaPrevia(false)}
-            >
-              Lista de ejemplares
-            </Button>
-            <Button
-              type="button"
-              variante={vistaPrevia ? 'primario' : 'secundario'}
-              onClick={() => setVistaPrevia(true)}
-              disabled={seleccionados.size === 0}
-            >
-              Vista previa de etiquetas ({seleccionados.size})
-            </Button>
-          </div>
+          <Pestanas
+            etiqueta="Lista o vista previa"
+            pestanas={[
+              { id: 'lista', titulo: 'Lista de ejemplares' },
+              {
+                id: 'vista-previa',
+                titulo: `Vista previa de etiquetas (${seleccionados.size})`,
+                deshabilitada: seleccionados.size === 0,
+              },
+            ]}
+            activa={vistaPrevia ? 'vista-previa' : 'lista'}
+            onCambiar={(id) => setVistaPrevia(id === 'vista-previa')}
+          />
 
           {/* Vista 1: Lista seleccionable (oculta al imprimir) */}
           {!vistaPrevia && (
             <section className="print:hidden">
               {copiasFiltradas.length === 0 ? (
-                <div className="border-borde rounded-2xl border-2 bg-white p-5">
-                  <p>No se encontraron ejemplares con ese criterio.</p>
-                </div>
+                <SinResultados titulo="No se encontraron ejemplares con ese criterio" />
               ) : (
-                <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
-                  <table className="w-full min-w-200 border-collapse text-left">
-                    <thead className="bg-papel">
-                      <tr>
-                        <th className="w-12 p-4 text-center">
-                          <input
-                            type="checkbox"
-                            checked={todasSeleccionadas}
-                            onChange={toggleTodas}
-                            className="h-5 w-5 cursor-pointer accent-emerald-700"
-                            aria-label="Seleccionar todos los ejemplares encontrados"
-                          />
-                        </th>
-                        <th className="p-4">Código</th>
-                        <th className="p-4">Título del material</th>
-                        <th className="p-4">Tipo</th>
-                        <th className="p-4">Ubicación</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visibles.map((copia) => {
-                        const seleccionada = seleccionados.has(copia.id)
-                        return (
-                          <tr
-                            key={copia.id}
-                            className={`border-borde cursor-pointer border-t-2 hover:bg-emerald-50/40 ${
-                              seleccionada ? 'bg-emerald-50/70' : ''
-                            }`}
-                            onClick={() => toggleUna(copia.id)}
-                          >
-                            <td
-                              className="p-4 text-center"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={seleccionada}
-                                onChange={() => toggleUna(copia.id)}
-                                className="h-5 w-5 cursor-pointer accent-emerald-700"
-                                aria-label={`Seleccionar ejemplar ${copia.codigo}`}
-                              />
-                            </td>
-                            <td className="p-4 font-mono font-bold text-black">
-                              {copia.codigo}
-                            </td>
-                            <td className="p-4 font-semibold text-gray-900">
-                              {copia.titulo}
-                            </td>
-                            <td className="p-4 text-gray-700">{copia.tipo}</td>
-                            <td className="p-4 text-gray-700">
-                              {copia.ubicacion ?? '—'}
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <Tabla
+                  columnas={[
+                    <input
+                      key="todos"
+                      type="checkbox"
+                      checked={todasSeleccionadas}
+                      onChange={toggleTodas}
+                      aria-label="Seleccionar todos los ejemplares encontrados"
+                    />,
+                    'Código',
+                    'Título del material',
+                    'Tipo',
+                    'Ubicación',
+                  ]}
+                  anchoMinimo="min-w-200"
+                >
+                  <tbody>
+                    {visibles.map((copia) => {
+                      const seleccionada = seleccionados.has(copia.id)
+                      return (
+                        <tr
+                          key={copia.id}
+                          className={cn(
+                            'hover:bg-papel cursor-pointer',
+                            seleccionada && 'bg-papel',
+                          )}
+                          onClick={() => toggleUna(copia.id)}
+                        >
+                          <td onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              checked={seleccionada}
+                              onChange={() => toggleUna(copia.id)}
+                              aria-label={`Seleccionar ejemplar ${copia.codigo}`}
+                            />
+                          </td>
+                          <td className="font-mono font-bold">{copia.codigo}</td>
+                          <td className="font-bold">{copia.titulo}</td>
+                          <td>{copia.tipo}</td>
+                          <td>{copia.ubicacion ?? '—'}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </Tabla>
               )}
               <div className="mt-4">
                 <Paginacion
@@ -263,9 +236,11 @@ export function EtiquetasPage() {
             </div>
 
             {copiasParaImprimir.length === 0 ? (
-              <p className="border-borde rounded-xl border-2 bg-white p-4 print:hidden">
-                Selecciona al menos un ejemplar en la lista para ver sus etiquetas.
-              </p>
+              <div className="print:hidden">
+                <SinResultados titulo="Todavía no elegiste etiquetas">
+                  Selecciona al menos un ejemplar en la lista para ver sus etiquetas.
+                </SinResultados>
+              </div>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-3 print:p-0">
                 {copiasParaImprimir.map((copia) => (

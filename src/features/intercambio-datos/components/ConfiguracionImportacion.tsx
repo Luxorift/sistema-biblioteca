@@ -1,5 +1,7 @@
-import { TextField } from '@/components/ui/TextField'
+import { Casilla } from '@/components/ui/Casilla'
 import { Select } from '@/components/ui/Select'
+import { TarjetaDesplegable } from '@/components/ui/TarjetaDesplegable'
+import { TextField } from '@/components/ui/TextField'
 import {
   camposExcel,
   nombresCampos,
@@ -46,14 +48,12 @@ export function ConfiguracionImportacion({
           <option key={tipo} value={tipo} />
         ))}
       </datalist>
-      <label className="flex min-h-12 items-center gap-3">
-        <input
-          type="checkbox"
-          checked={separarAutores}
-          onChange={(e) => onSepararAutores(e.target.checked)}
-        />
+      <Casilla
+        checked={separarAutores}
+        onChange={(e) => onSepararAutores(e.target.checked)}
+      >
         Interpretar /, ; y saltos de línea como separadores de autores
-      </label>
+      </Casilla>
       <p className="text-tinta-suave">
         El tipo también se puede elegir por hoja o corregir por fila. La categoría
         sugerida es el nombre de cada hoja.
@@ -61,67 +61,64 @@ export function ConfiguracionImportacion({
       {archivo.hojas.map((hoja) => {
         const ajuste = configuracion[hoja.nombre]
         return (
-          <details
+          <TarjetaDesplegable
             key={hoja.nombre}
-            className="border-borde rounded-xl border-2 bg-white p-4"
+            titulo={
+              <>
+                {hoja.nombre} · {hoja.filas.length} filas a revisar · cabecera en fila{' '}
+                {hoja.encabezado}
+              </>
+            }
           >
-            <summary className="min-h-12 cursor-pointer font-bold">
-              {hoja.nombre} · {hoja.filas.length} filas a revisar · cabecera en fila{' '}
-              {hoja.encabezado}
-            </summary>
-            <div className="space-y-4 pt-3">
-              <label className="flex min-h-12 items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={ajuste.incluir}
-                  onChange={(e) =>
-                    onCambiar(hoja.nombre, { ...ajuste, incluir: e.target.checked })
-                  }
-                />
-                Importar esta hoja
-              </label>
-              <div className="grid gap-4 md:grid-cols-2">
-                <TextField
-                  label={`Categoría de ${hoja.nombre}`}
-                  value={ajuste.categoria}
-                  onChange={(e) =>
-                    onCambiar(hoja.nombre, { ...ajuste, categoria: e.target.value })
-                  }
-                />
-                <TextField
-                  label={`Tipo de ${hoja.nombre}`}
-                  list="tipos-importacion"
-                  placeholder="Usar el tipo general"
-                  value={ajuste.tipo}
-                  onChange={(e) =>
-                    onCambiar(hoja.nombre, { ...ajuste, tipo: e.target.value })
-                  }
-                />
-              </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                {camposExcel.map((campo) => (
-                  <Select
-                    key={campo}
-                    label={`Columna de ${nombresCampos[campo].toLowerCase()} (${hoja.nombre})`}
-                    value={ajuste.mapeo[campo]}
-                    onChange={(e) =>
-                      onCambiar(hoja.nombre, {
-                        ...ajuste,
-                        mapeo: { ...ajuste.mapeo, [campo]: Number(e.target.value) },
-                      })
-                    }
-                  >
-                    <option value={-1}>No está en la hoja</option>
-                    {hoja.columnas.map((c, i) => (
-                      <option key={i} value={i}>
-                        {c}
-                      </option>
-                    ))}
-                  </Select>
-                ))}
-              </div>
+            <Casilla
+              checked={ajuste.incluir}
+              onChange={(e) =>
+                onCambiar(hoja.nombre, { ...ajuste, incluir: e.target.checked })
+              }
+            >
+              Importar esta hoja
+            </Casilla>
+            <div className="grid gap-4 md:grid-cols-2">
+              <TextField
+                label={`Categoría de ${hoja.nombre}`}
+                value={ajuste.categoria}
+                onChange={(e) =>
+                  onCambiar(hoja.nombre, { ...ajuste, categoria: e.target.value })
+                }
+              />
+              <TextField
+                label={`Tipo de ${hoja.nombre}`}
+                list="tipos-importacion"
+                placeholder="Usar el tipo general"
+                value={ajuste.tipo}
+                onChange={(e) =>
+                  onCambiar(hoja.nombre, { ...ajuste, tipo: e.target.value })
+                }
+              />
             </div>
-          </details>
+            <div className="grid gap-3 md:grid-cols-2">
+              {camposExcel.map((campo) => (
+                <Select
+                  key={campo}
+                  label={`Columna de ${nombresCampos[campo].toLowerCase()} (${hoja.nombre})`}
+                  value={ajuste.mapeo[campo]}
+                  onChange={(e) =>
+                    onCambiar(hoja.nombre, {
+                      ...ajuste,
+                      mapeo: { ...ajuste.mapeo, [campo]: Number(e.target.value) },
+                    })
+                  }
+                >
+                  <option value={-1}>No está en la hoja</option>
+                  {hoja.columnas.map((c, i) => (
+                    <option key={i} value={i}>
+                      {c}
+                    </option>
+                  ))}
+                </Select>
+              ))}
+            </div>
+          </TarjetaDesplegable>
         )
       })}
     </div>

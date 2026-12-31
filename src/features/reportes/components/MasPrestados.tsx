@@ -2,6 +2,7 @@ import { Printer } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
+import { SinResultados } from '@/components/ui/SinResultados'
 import type { PrestamoHistorico } from '@/features/prestamos'
 import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
 import { resumirPeriodo } from '../calcularReportes'
@@ -50,9 +51,7 @@ export function MasPrestados({ prestamos }: { prestamos: PrestamoHistorico[] }) 
           <TablaRanking titulo="Quiénes llevan más" puestos={resumen.lectores} />
         </div>
       ) : (
-        <p className="border-borde rounded-2xl border-2 bg-white p-8 text-center text-xl font-bold">
-          No hay préstamos entre esas fechas.
-        </p>
+        <SinResultados titulo="No hay préstamos entre esas fechas" />
       )}
     </div>
   )

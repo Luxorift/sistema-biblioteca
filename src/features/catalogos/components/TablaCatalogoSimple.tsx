@@ -1,6 +1,8 @@
 import { Edit2, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { SinResultados } from '@/components/ui/SinResultados'
+import { Tabla } from '@/components/ui/Tabla'
 import { TextField } from '@/components/ui/TextField'
 import { coincide } from '@/lib/texto'
 import type { MetaCatalogo, OpcionCatalogo } from '../types'
@@ -31,62 +33,53 @@ export function TablaCatalogoSimple({ elementos, meta, onEditar, onEliminar }: P
             onChange={(e) => setBusqueda(e.target.value)}
           />
         </div>
-        <p className="text-tinta-suave text-base">
+        <p className="text-tinta-suave">
           {filtrados.length} de {elementos.length} {meta.titulo.toLowerCase()}
         </p>
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="border-borde rounded-2xl border-2 bg-white p-8 text-center">
-          <p className="text-xl font-bold">
-            {busqueda
+        <SinResultados
+          titulo={
+            busqueda
               ? 'No se encontraron coincidencias'
-              : `Aún no hay ${meta.titulo.toLowerCase()} registrados`}
-          </p>
-          <p className="text-tinta-suave mt-2 text-base">
-            {busqueda
-              ? 'Prueba escribiendo otro término de búsqueda.'
-              : `Usa el botón "Agregar nuevo ${meta.singular}" para registrar el primero.`}
-          </p>
-        </div>
+              : `Aún no hay ${meta.titulo.toLowerCase()} registrados`
+          }
+        >
+          {busqueda
+            ? 'Prueba escribiendo otro término de búsqueda.'
+            : `Usa el botón "Agregar nuevo ${meta.singular}" para registrar el primero.`}
+        </SinResultados>
       ) : (
-        <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
-          <table className="w-full min-w-[500px] border-collapse text-left">
-            <thead className="bg-papel">
-              <tr>
-                <th className="p-4 text-lg">Nombre</th>
-                <th className="p-4 text-right text-lg">Acciones</th>
+        <Tabla columnas={['Nombre', 'Acciones']} anchoMinimo="min-w-[500px]">
+          <tbody>
+            {filtrados.map((item) => (
+              <tr key={item.id}>
+                <td className="font-bold">{item.nombre}</td>
+                <td>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variante="secundario"
+                      onClick={() => onEditar(item)}
+                      aria-label={`Editar ${item.nombre}`}
+                    >
+                      <Edit2 aria-hidden size={18} />
+                      Editar
+                    </Button>
+                    <Button
+                      variante="peligro-suave"
+                      onClick={() => onEliminar(item)}
+                      aria-label={`Eliminar ${item.nombre}`}
+                    >
+                      <Trash2 aria-hidden size={18} />
+                      Eliminar
+                    </Button>
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filtrados.map((item) => (
-                <tr key={item.id} className="border-borde border-t-2">
-                  <td className="text-tinta p-4 text-lg font-bold">{item.nombre}</td>
-                  <td className="p-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button
-                        variante="secundario"
-                        onClick={() => onEditar(item)}
-                        aria-label={`Editar ${item.nombre}`}
-                      >
-                        <Edit2 aria-hidden size={18} />
-                        Editar
-                      </Button>
-                      <Button
-                        variante="peligro"
-                        onClick={() => onEliminar(item)}
-                        aria-label={`Eliminar ${item.nombre}`}
-                      >
-                        <Trash2 aria-hidden size={18} />
-                        Eliminar
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </Tabla>
       )}
     </div>
   )

@@ -1,27 +1,26 @@
-import { irAlPaso } from '@/lib/guiarNavegacion'
-import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
-import { coincide } from '@/lib/texto'
-import { usePaginas } from '@/lib/usePaginas'
-import { ArrowLeft } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Alert } from '@/components/ui/Alert'
-import { Button } from '@/components/ui/Button'
+import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
+import { Alert } from '@/components/ui/Alert'
+import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
+import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Dialog } from '@/components/ui/Dialog'
 import { Paginacion } from '@/components/ui/Paginacion'
+import { SinResultados } from '@/components/ui/SinResultados'
+import { Tabla } from '@/components/ui/Tabla'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
+import { fechaBiblioteca, formatearFecha } from '@/lib/fechas'
+import { irAlPaso } from '@/lib/guiarNavegacion'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { RenovarPrestamoDialog } from './components/RenovarPrestamoDialog'
 import { ResumenDevolucion } from './components/ResumenDevolucion'
 import type { DevolucionConfirmada, PrestamoPendiente } from './types'
 import { usePrestamosPendientes, useRegistrarDevolucion } from './useDevoluciones'
 
-interface DevolverPageProps {
-  ocultarEncabezado?: boolean
-}
-
-export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
+export function DevolverPage() {
   const resultadoRef = useRef<HTMLElement>(null)
   const mensajesRef = useRef<HTMLElement>(null)
   const busquedaRef = useRef<HTMLElement>(null)
@@ -95,26 +94,9 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
       </section>
     )
   return (
-    <div className="space-y-7">
-      {!ocultarEncabezado && (
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Devolver material</h1>
-            <p className="text-tinta-suave text-xl">
-              Revisa préstamos pendientes y confirma cuando una copia regrese.
-            </p>
-          </div>
-          <Link
-            to="/"
-            className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
-          >
-            <ArrowLeft aria-hidden size={20} />
-            Volver al inicio
-          </Link>
-        </div>
-      )}
+    <div className="space-y-6">
       {prestamoId && (
-        <div className="border-borde rounded-xl border-2 p-4">
+        <Tarjeta>
           <p>Mostrando el préstamo elegido desde la credencial.</p>
           <Button
             variante="secundario"
@@ -126,7 +108,7 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
           >
             Ver todos los préstamos pendientes
           </Button>
-        </div>
+        </Tarjeta>
       )}
       {error && (
         <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
@@ -151,10 +133,10 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
       )}
       {prestamos.isSuccess && (
         <>
-          <section
+          <Tarjeta
             ref={busquedaRef}
             tabIndex={-1}
-            className="destino-flujo border-borde space-y-4 rounded-2xl border-2 bg-white p-5"
+            className="destino-flujo"
             aria-label="Buscar préstamo para devolver"
           >
             <h2 className="text-2xl font-bold">1. Busca el préstamo</h2>
@@ -182,79 +164,70 @@ export function DevolverPage({ ocultarEncabezado = false }: DevolverPageProps) {
                 max={hoy}
               />
             </div>
-            <Button
-              variante="secundario"
+            <BotonLimpiarFiltros
               onClick={() => {
                 setBuscar('')
                 setDesde('')
                 setHasta('')
               }}
-            >
-              Limpiar filtros
-            </Button>
-          </section>
+            />
+          </Tarjeta>
           <p className="text-tinta-suave">
             {filtrados.length}{' '}
             {filtrados.length === 1 ? 'préstamo pendiente' : 'préstamos pendientes'}.
           </p>
           {filtrados.length ? (
-            <div className="border-borde overflow-x-auto rounded-2xl border-2 bg-white">
-              <table className="w-full min-w-[1150px] border-collapse text-left">
-                <thead className="bg-papel">
-                  <tr>
-                    <th className="p-4">Código</th>
-                    <th className="p-4">Material</th>
-                    <th className="p-4">Persona</th>
-                    <th className="p-4">DNI</th>
-                    <th className="p-4">Préstamo</th>
-                    <th className="p-4">Límite</th>
-                    <th className="p-4">Acción</th>
+            <Tabla
+              columnas={[
+                'Código',
+                'Material',
+                'Persona',
+                'DNI',
+                'Préstamo',
+                'Límite',
+                'Acción',
+              ]}
+              anchoMinimo="min-w-[1150px]"
+            >
+              <tbody>
+                {visibles.map((prestamo) => (
+                  <tr key={prestamo.id}>
+                    <td className="font-bold">{prestamo.codigo}</td>
+                    <td>{prestamo.titulo}</td>
+                    <td>{prestamo.persona}</td>
+                    <td>{prestamo.dni}</td>
+                    <td>{formatearFecha(prestamo.fechaPrestamo)}</td>
+                    <td>
+                      {formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}
+                      {prestamo.fechaLimite && prestamo.fechaLimite < hoy && (
+                        <strong className="text-peligro block">Atrasado</strong>
+                      )}
+                    </td>
+                    <td>
+                      <div className="flex flex-wrap gap-2">
+                        <Button variante="secundario" onClick={() => confirmar(prestamo)}>
+                          Registrar devolución
+                        </Button>
+                        <Button
+                          variante="secundario"
+                          onClick={() => {
+                            setError(null)
+                            setRenovado(null)
+                            setPorRenovar(prestamo)
+                          }}
+                        >
+                          Renovar
+                        </Button>
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {visibles.map((prestamo) => (
-                    <tr key={prestamo.id} className="border-borde border-t-2">
-                      <td className="p-4 font-bold">{prestamo.codigo}</td>
-                      <td className="p-4">{prestamo.titulo}</td>
-                      <td className="p-4">{prestamo.persona}</td>
-                      <td className="p-4">{prestamo.dni}</td>
-                      <td className="p-4">{formatearFecha(prestamo.fechaPrestamo)}</td>
-                      <td className="p-4">
-                        {formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}
-                        {prestamo.fechaLimite && prestamo.fechaLimite < hoy && (
-                          <strong className="text-peligro block">Atrasado</strong>
-                        )}
-                      </td>
-                      <td className="p-4">
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            variante="secundario"
-                            onClick={() => confirmar(prestamo)}
-                          >
-                            Registrar devolución
-                          </Button>
-                          <Button
-                            variante="secundario"
-                            onClick={() => {
-                              setError(null)
-                              setRenovado(null)
-                              setPorRenovar(prestamo)
-                            }}
-                          >
-                            Renovar
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </Tabla>
           ) : (
-            <section className="border-borde rounded-2xl border-2 bg-white p-5">
-              <h2 className="text-2xl font-bold">No hay préstamos pendientes</h2>
-              <p>No hay copias por devolver con los filtros actuales.</p>
-            </section>
+            <SinResultados titulo="No hay préstamos pendientes">
+              No hay copias por devolver con los filtros actuales.
+            </SinResultados>
           )}
           <Paginacion
             pagina={pagina}

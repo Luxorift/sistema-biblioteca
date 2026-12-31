@@ -1,14 +1,17 @@
-import { coincide } from '@/lib/texto'
-import { usePaginas } from '@/lib/usePaginas'
-import { ArrowLeft, RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Alert } from '@/components/ui/Alert'
-import { Button } from '@/components/ui/Button'
+import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
+import { Alert } from '@/components/ui/Alert'
+import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
+import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
+import { SinResultados } from '@/components/ui/SinResultados'
+import { Tarjeta } from '@/components/ui/Tarjeta'
+import { TarjetaCifra } from '@/components/ui/TarjetaCifra'
 import { TextField } from '@/components/ui/TextField'
+import { coincide } from '@/lib/texto'
+import { usePaginas } from '@/lib/usePaginas'
 import { EditarEjemplarDialog } from './components/EditarEjemplarDialog'
 import { TablaEjemplares } from './components/TablaEjemplares'
 import type { EjemplarDetallado } from './types'
@@ -79,24 +82,11 @@ export function EjemplaresPage() {
   }
 
   return (
-    <div className="space-y-7">
-      {/* Cabecera */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Mantenimiento de copias físicas</h1>
-          <p className="text-tinta-suave text-xl">
-            Control de ejemplares, reparación de libros dañados y registro de bajas o
-            pérdidas.
-          </p>
-        </div>
-        <Link
-          to="/"
-          className="border-borde hover:bg-papel inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 bg-white px-5 text-lg font-bold transition-all active:scale-[0.98]"
-        >
-          <ArrowLeft aria-hidden size={20} />
-          Volver al inicio
-        </Link>
-      </div>
+    <div className="space-y-6">
+      <EncabezadoPagina
+        titulo="Mantenimiento de copias físicas"
+        descripcion="Control de ejemplares, reparación de libros dañados y registro de bajas o pérdidas."
+      />
 
       {exitoGuardado && (
         <Alert variante="exito">
@@ -112,46 +102,27 @@ export function EjemplaresPage() {
 
       {/* Resumen de inventario físico */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="border-borde rounded-xl border-2 bg-white p-3 text-center">
-          <span className="text-tinta-suave block text-sm font-semibold">
-            Total copias
-          </span>
-          <span className="text-2xl font-bold">{estadisticas.total}</span>
-        </div>
-        <div className="rounded-xl border-2 border-emerald-300 bg-emerald-50/60 p-3 text-center">
-          <span className="block text-sm font-semibold text-emerald-800">
-            Disponibles
-          </span>
-          <span className="text-2xl font-bold text-emerald-900">
-            {estadisticas.disponibles}
-          </span>
-        </div>
-        <div className="rounded-xl border-2 border-sky-300 bg-sky-50/60 p-3 text-center">
-          <span className="block text-sm font-semibold text-sky-800">Prestadas</span>
-          <span className="text-2xl font-bold text-sky-900">
-            {estadisticas.prestados}
-          </span>
-        </div>
-        <div className="rounded-xl border-2 border-amber-300 bg-amber-50/60 p-3 text-center">
-          <span className="block text-sm font-semibold text-amber-800">
-            En reparación
-          </span>
-          <span className="text-2xl font-bold text-amber-900">
-            {estadisticas.enReparacion}
-          </span>
-        </div>
-        <div className="rounded-xl border-2 border-rose-300 bg-rose-50/60 p-3 text-center">
-          <span className="block text-sm font-semibold text-rose-800">
-            Pérdidas y bajas
-          </span>
-          <span className="text-2xl font-bold text-rose-900">
-            {estadisticas.perdidosBajas}
-          </span>
-        </div>
+        <TarjetaCifra titulo="Total copias" valor={estadisticas.total} />
+        <TarjetaCifra
+          titulo="Disponibles"
+          valor={estadisticas.disponibles}
+          tono="exito"
+        />
+        <TarjetaCifra titulo="Prestadas" valor={estadisticas.prestados} tono="info" />
+        <TarjetaCifra
+          titulo="En reparación"
+          valor={estadisticas.enReparacion}
+          tono="aviso"
+        />
+        <TarjetaCifra
+          titulo="Pérdidas y bajas"
+          valor={estadisticas.perdidosBajas}
+          tono="peligro"
+        />
       </section>
 
       {/* Filtros */}
-      <section className="border-borde space-y-4 rounded-2xl border-2 bg-white p-5">
+      <Tarjeta>
         <h2 className="text-2xl font-bold">Buscar copias</h2>
         {materialIdParam && (
           <p className="text-lg">
@@ -181,11 +152,8 @@ export function EjemplaresPage() {
             <option value="baja">De baja</option>
           </Select>
         </div>
-        <Button variante="secundario" onClick={limpiarFiltros}>
-          <RotateCcw aria-hidden size={18} />
-          Limpiar filtros
-        </Button>
-      </section>
+        <BotonLimpiarFiltros onClick={limpiarFiltros} />
+      </Tarjeta>
 
       {/* Lista de ejemplares */}
       <section className="space-y-4">
@@ -197,12 +165,9 @@ export function EjemplaresPage() {
         )}
 
         {!isLoading && filtrados.length === 0 && (
-          <div className="border-borde rounded-2xl border-2 bg-white p-5">
-            <h3 className="text-xl font-bold">No hay copias que coincidan</h3>
-            <p className="text-tinta-suave mt-1">
-              Prueba buscando otro código o cambiando el filtro de estado.
-            </p>
-          </div>
+          <SinResultados titulo="No hay copias que coincidan">
+            Prueba buscando otro código o cambiando el filtro de estado.
+          </SinResultados>
         )}
 
         {!isLoading && filtrados.length > 0 && (

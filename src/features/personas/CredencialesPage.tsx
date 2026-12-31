@@ -1,11 +1,15 @@
 import { useRef, useState } from 'react'
-import { irAlPaso } from '@/lib/guiarNavegacion'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
+import { Paginacion } from '@/components/ui/Paginacion'
+import { SinResultados } from '@/components/ui/SinResultados'
 import { TextField } from '@/components/ui/TextField'
+import { irAlPaso } from '@/lib/guiarNavegacion'
 import { CredencialImprimible } from './components/CredencialImprimible'
-import type { Persona } from './types'
+import { PERSONAS_POR_PAGINA, type Persona } from './types'
 import { usePersonas } from './usePersonas'
 
 export function CredencialesPage() {
@@ -37,15 +41,12 @@ export function CredencialesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-3 print:hidden">
-        <h1 className="text-3xl font-bold">Credenciales de biblioteca</h1>
-        <p className="text-tinta-suave text-xl">
-          Selecciona personas para imprimir sus credenciales con código de barras.
-        </p>
-        <Link to="/personas" className="text-primario font-bold underline">
-          Volver a personas
-        </Link>
-      </header>
+      <EncabezadoPagina
+        titulo="Credenciales de biblioteca"
+        descripcion="Selecciona personas para imprimir sus credenciales con código de barras."
+        volverA="/personas"
+        textoVolver="Volver a personas"
+      />
       <section
         ref={listaRef}
         tabIndex={-1}
@@ -66,7 +67,7 @@ export function CredencialesPage() {
             setBuscar(evento.target.value)
           }}
         />
-        {personas.isLoading && <p role="status">Cargando personas…</p>}
+        {personas.isLoading && <IndicadorCarga mensaje="Cargando personas…" />}
         {personas.isError && (
           <Alert>
             No se pudieron cargar las personas. Revisa la conexión e intenta nuevamente.
@@ -85,52 +86,38 @@ export function CredencialesPage() {
             >
               Seleccionar esta página
             </Button>
-            <ul className="border-borde divide-borde divide-y-2 rounded-xl border-2 bg-white">
-              {filas.map((persona) => (
-                <li key={persona.id}>
-                  <label className="flex min-h-12 cursor-pointer items-center gap-3 p-4">
-                    <input
-                      type="checkbox"
-                      checked={seleccionadas.has(persona.id)}
-                      onChange={() => alternar(persona)}
-                      className="h-5 w-5"
-                      aria-label={`Seleccionar ${persona.codigo}`}
-                    />
-                    <span>
-                      {persona.codigo} · {persona.nombres} {persona.apellidoPaterno}{' '}
-                      {persona.apellidoMaterno ?? ''} · {persona.tipoPersona}
-                      {!persona.activo && ' · Inactiva'}
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-            {filas.length === 0 && <p>No se encontraron personas con ese dato.</p>}
-            <div className="flex flex-wrap items-center gap-4">
-              <Button
-                variante="secundario"
-                disabled={pagina === 0}
-                onClick={() => {
-                  setPagina(pagina - 1)
-                  irAlPaso(listaRef)
-                }}
-              >
-                Anterior
-              </Button>
-              <p>
-                Página {pagina + 1} de {Math.max(1, Math.ceil(total / 25))}
-              </p>
-              <Button
-                variante="secundario"
-                disabled={(pagina + 1) * 25 >= total}
-                onClick={() => {
-                  setPagina(pagina + 1)
-                  irAlPaso(listaRef)
-                }}
-              >
-                Siguiente
-              </Button>
-            </div>
+            {filas.length > 0 ? (
+              <ul className="border-borde divide-borde divide-y-2 rounded-2xl border-2 bg-white">
+                {filas.map((persona) => (
+                  <li key={persona.id}>
+                    <label className="flex min-h-12 cursor-pointer items-center gap-3 p-4">
+                      <input
+                        type="checkbox"
+                        checked={seleccionadas.has(persona.id)}
+                        onChange={() => alternar(persona)}
+                        aria-label={`Seleccionar ${persona.codigo}`}
+                      />
+                      <span>
+                        {persona.codigo} · {persona.nombres} {persona.apellidoPaterno}{' '}
+                        {persona.apellidoMaterno ?? ''} · {persona.tipoPersona}
+                        {!persona.activo && ' · Inactiva'}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <SinResultados titulo="No se encontraron personas con ese dato" />
+            )}
+            <Paginacion
+              pagina={pagina}
+              paginas={Math.ceil(total / PERSONAS_POR_PAGINA)}
+              onCambiar={(nueva) => {
+                setPagina(nueva)
+                irAlPaso(listaRef)
+              }}
+              etiqueta="Páginas de personas"
+            />
           </>
         )}
       </section>

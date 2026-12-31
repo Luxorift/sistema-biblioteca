@@ -1,34 +1,22 @@
+import type { Tono } from '@/components/ui/estilos'
+import { Insignia } from '@/components/ui/Insignia'
 import type { PrestamoHistorico } from '../types'
 
 interface Props {
   prestamo: PrestamoHistorico
 }
 
-// Claves → texto visible y clases Tailwind con tokens del sistema de diseño.
-const CONFIG: Record<string, { texto: string; clases: string }> = {
-  pendiente: {
-    texto: 'Pendiente',
-    clases: 'bg-papel text-tinta border-borde',
-  },
-  devuelto: {
-    texto: 'Devuelto',
-    clases: 'bg-green-100 text-green-900 border-green-400',
-  },
-  atrasado: {
-    texto: 'Atrasado',
-    clases: 'bg-red-100 text-peligro border-peligro',
-  },
-  anulado: {
-    texto: 'Anulado',
-    clases: 'bg-papel text-tinta-suave border-borde',
-  },
-  devueltoTarde: {
-    texto: 'Devuelto con atraso',
-    clases: 'bg-amber-100 text-amber-900 border-amber-400',
-  },
+type EstadoPrestamo = 'pendiente' | 'devuelto' | 'devueltoTarde' | 'atrasado' | 'anulado'
+
+const estados: Record<EstadoPrestamo, { texto: string; tono: Tono }> = {
+  pendiente: { texto: 'Pendiente', tono: 'info' },
+  devuelto: { texto: 'Devuelto', tono: 'exito' },
+  devueltoTarde: { texto: 'Devuelto con atraso', tono: 'aviso' },
+  atrasado: { texto: 'Atrasado', tono: 'peligro' },
+  anulado: { texto: 'Anulado', tono: 'neutro' },
 }
 
-function resolverEstado(prestamo: PrestamoHistorico): string {
+function resolverEstado(prestamo: PrestamoHistorico): EstadoPrestamo {
   if (prestamo.anulado) return 'anulado'
   if (prestamo.fechaDevolucion)
     return prestamo.estaAtrasado ? 'devueltoTarde' : 'devuelto'
@@ -36,13 +24,6 @@ function resolverEstado(prestamo: PrestamoHistorico): string {
 }
 
 export function EstadoPrestamoBadge({ prestamo }: Props) {
-  const clave = resolverEstado(prestamo)
-  const cfg = CONFIG[clave]
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border-2 px-3 py-0.5 text-sm font-bold ${cfg.clases}`}
-    >
-      {cfg.texto}
-    </span>
-  )
+  const { texto, tono } = estados[resolverEstado(prestamo)]
+  return <Insignia tono={tono}>{texto}</Insignia>
 }

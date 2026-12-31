@@ -1,11 +1,11 @@
-import { ArrowLeft } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
-import { IndicadorCarga } from '@/components/feedback'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { useCatalogo, useEditoriales, useUbicaciones } from '@/features/catalogos'
 import { irAlPaso } from '@/lib/guiarNavegacion'
 import { CamposCopiasMaterial } from './components/CamposCopiasMaterial'
@@ -14,20 +14,14 @@ import { NuevoCatalogoDialog } from './components/NuevoCatalogoDialog'
 import { ResumenExito } from './components/ResumenExito'
 import { Similares } from './components/Similares'
 import { esquemaMaterial, type FormularioMaterial as DatosFormulario } from './schemas'
-import { useAgregarEjemplares, useRegistrarMaterial, useSimilares } from './useMateriales'
-import { useDebouncedValue } from './useDebouncedValue'
 import type { MaterialSimilar, ResumenMaterial } from './types'
 import { exigirUbicaciones, completarUbicaciones } from './ubicacionesCopias'
+import { useDebouncedValue } from './useDebouncedValue'
+import { useAgregarEjemplares, useRegistrarMaterial, useSimilares } from './useMateriales'
 
 type Dialogo = 'tipos_material' | 'categorias' | 'ubicacion' | null
 
-interface AgregarMaterialPageProps {
-  ocultarEncabezado?: boolean
-}
-
-export function AgregarMaterialPage({
-  ocultarEncabezado = false,
-}: AgregarMaterialPageProps) {
+export function AgregarMaterialPage() {
   const copiasRef = useRef<HTMLElement>(null)
   const registroRef = useRef<HTMLElement>(null)
   const resultadoRef = useRef<HTMLElement>(null)
@@ -62,7 +56,6 @@ export function AgregarMaterialPage({
   } | null>(null)
   const [resumen, setResumen] = useState<ResumenMaterial | null>(null)
   const [datosPorConfirmar, setDatosPorConfirmar] = useState<DatosFormulario | null>(null)
-  const [confirmarSalida, setConfirmarSalida] = useState(false)
   const cargandoCatalogos =
     tipos.isLoading ||
     categorias.isLoading ||
@@ -148,13 +141,6 @@ export function AgregarMaterialPage({
     setError(null)
     irAlPaso(registroRef)
   }
-  const volverAlInicio = () => {
-    if (formulario.formState.isDirty) {
-      setConfirmarSalida(true)
-      return
-    }
-    window.location.assign('/')
-  }
   if (resumen)
     return (
       <section ref={resultadoRef} tabIndex={-1} className="destino-flujo">
@@ -162,21 +148,7 @@ export function AgregarMaterialPage({
       </section>
     )
   return (
-    <div className="space-y-7">
-      {!ocultarEncabezado && (
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Agregar material</h1>
-            <p className="text-tinta-suave text-xl">
-              Registra la ficha y las copias físicas que llegaron.
-            </p>
-          </div>
-          <Button variante="secundario" onClick={volverAlInicio}>
-            <ArrowLeft aria-hidden size={20} />
-            Volver al inicio
-          </Button>
-        </div>
-      )}
+    <div className="space-y-6">
       {cargandoCatalogos && (
         <IndicadorCarga
           mensaje="Cargando listas y catálogos…"
@@ -202,10 +174,11 @@ export function AgregarMaterialPage({
         />
       )}
       {pendiente && (
-        <section
+        <Tarjeta
+          destacada
           ref={copiasRef}
           tabIndex={-1}
-          className="destino-flujo border-primario space-y-4 rounded-2xl border-2 bg-white p-5"
+          className="destino-flujo"
           aria-live="polite"
         >
           <h2 className="text-2xl font-bold">Agregar copias a {pendiente.titulo}</h2>
@@ -236,7 +209,7 @@ export function AgregarMaterialPage({
               Volver al registro
             </Button>
           </div>
-        </section>
+        </Tarjeta>
       )}
       {!pendiente && (
         <section ref={registroRef} tabIndex={-1} className="destino-flujo">
@@ -300,23 +273,6 @@ export function AgregarMaterialPage({
             </div>
           </div>
         )}
-      </Dialog>
-      <Dialog
-        abierto={confirmarSalida}
-        titulo="¿Salir sin guardar?"
-        onCerrar={() => setConfirmarSalida(false)}
-      >
-        <div className="space-y-5">
-          <p>Los datos que escribiste se perderán. ¿Quieres volver al inicio?</p>
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={() => window.location.assign('/')}>
-              Sí, volver al inicio
-            </Button>
-            <Button variante="secundario" onClick={() => setConfirmarSalida(false)}>
-              Seguir editando
-            </Button>
-          </div>
-        </div>
       </Dialog>
     </div>
   )

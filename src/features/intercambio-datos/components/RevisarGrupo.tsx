@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { Tarjeta } from '@/components/ui/Tarjeta'
 import { TextField } from '@/components/ui/TextField'
 import { normalizarTexto } from '@/lib/texto'
 import type {
@@ -29,7 +30,7 @@ export function RevisarGrupo({
   const [nombre, setNombre] = useState(decision?.destino || grupo.sugerido)
   const lista = useId()
   return (
-    <article className="border-borde space-y-3 rounded-xl border-2 bg-white p-4">
+    <Tarjeta>
       <h3 className="text-xl font-bold">
         {nombres[grupo.campo]} · {decision ? 'Revisado' : 'Decisión pendiente'}
       </h3>
@@ -84,6 +85,6 @@ export function RevisarGrupo({
             : `Todas estas variantes usarán: ${decision.destino}.`}
         </p>
       )}
-    </article>
+    </Tarjeta>
   )
 }
