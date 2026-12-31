@@ -21,6 +21,7 @@ export function TablaEjemplares({ ejemplares, onEditar }: TablaEjemplaresProps) 
         'Acciones',
       ]}
       anchoMinimo="min-w-[950px]"
+      accionesFijas
     >
       <tbody>
         {ejemplares.map((ejemplar) => (

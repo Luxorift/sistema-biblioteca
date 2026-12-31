@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/Alert'
 import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
 import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
+import { DatoSecundario } from '@/components/ui/DatoSecundario'
 import { Dialog } from '@/components/ui/Dialog'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { SinResultados } from '@/components/ui/SinResultados'
@@ -202,24 +203,19 @@ export function DevolverPage() {
           </p>
           {filtrados.length ? (
             <Tabla
-              columnas={[
-                'Código',
-                'Material',
-                'Persona',
-                'DNI',
-                'Préstamo',
-                'Límite',
-                'Acción',
-              ]}
-              anchoMinimo="min-w-[1150px]"
+              columnas={['Código', 'Material', 'Persona', 'Préstamo', 'Límite', 'Acción']}
+              anchoMinimo="min-w-[960px]"
+              accionesFijas
             >
               <tbody>
                 {visibles.map((prestamo) => (
                   <tr key={prestamo.id}>
                     <td className="font-bold">{prestamo.codigo}</td>
                     <td>{prestamo.titulo}</td>
-                    <td>{prestamo.persona}</td>
-                    <td>{prestamo.dni}</td>
+                    <td>
+                      {prestamo.persona}
+                      <DatoSecundario>DNI {prestamo.dni}</DatoSecundario>
+                    </td>
                     <td>{formatearFecha(prestamo.fechaPrestamo)}</td>
                     <td>
                       {formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}
