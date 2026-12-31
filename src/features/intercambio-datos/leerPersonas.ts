@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { esquemaPersona } from '@/features/personas'
 import { leerSalon, nombreGrado, type Nivel } from '@/lib/salon'
 import { normalizarTexto } from '@/lib/texto'
+import { cargarExcel } from './cargarExcel'
 import { abrirLibro, valorCelda } from './leerExcel'
 import type { ArchivoPersonas, PersonaExcel } from './types'
 
@@ -170,7 +171,7 @@ export async function leerArchivoPersonas(
 }
 
 export async function crearPlantillaPersonas(): Promise<ArrayBuffer> {
-  const { Workbook } = (await import('exceljs')).default
+  const { Workbook } = await cargarExcel()
   const libro = new Workbook()
   const hoja = libro.addWorksheet('Personas', { views: [{ state: 'frozen', ySplit: 1 }] })
   hoja.columns = campos.map((campo) => ({

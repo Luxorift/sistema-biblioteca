@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth'
 import { BotonEscanear, LectorProvider } from '@/features/lector'
 import { useEnfocarAlCambiar } from '@/lib/useEnfocarAlCambiar'
 import { AvisoSinConexion } from './AvisoSinConexion'
+import { AvisoVersionNueva } from './AvisoVersionNueva'
 import { ContenidoPagina } from './ContenidoPagina'
 import { MenuCelular, MenuPrincipal } from './MenuPrincipal'
 import { usePrepararSinConexion } from './usePrepararSinConexion'
@@ -89,6 +90,7 @@ export function AppShell() {
         </header>
         <MenuPrincipal />
         <AvisoSinConexion />
+        <AvisoVersionNueva />
 
         {/* Contenido centrado y equilibrado en pantallas grandes */}
         <main

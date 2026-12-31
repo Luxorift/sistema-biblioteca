@@ -1,4 +1,5 @@
 import type ExcelJS from 'exceljs'
+import { cargarExcel } from './cargarExcel'
 import type { DatosExportacion } from './types'
 import { fechaBiblioteca } from '@/lib/fechas'
 import { nombreGrado } from '@/lib/salon'
@@ -202,7 +203,7 @@ function fechaExcel(valor: string): Date {
 export async function crearExcelExportacion(
   datos: DatosExportacion,
 ): Promise<ArrayBuffer> {
-  const bibliotecaExcel = (await import('exceljs')).default
+  const bibliotecaExcel = await cargarExcel()
   const libro = new bibliotecaExcel.Workbook()
   libro.creator = 'Sistema de biblioteca'
   const resumen = libro.addWorksheet('Resumen')

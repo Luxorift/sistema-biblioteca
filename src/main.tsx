@@ -10,9 +10,11 @@ import { queryClient } from '@/app/queryClient'
 import { escucharInstalacion } from '@/lib/instalacion'
 import { vigilarConexion } from '@/lib/sinConexion/conexion'
 import { usarCopiaLocal } from '@/lib/sinConexion/copiaLocal'
+import { vigilarVersion } from '@/lib/versionNueva'
 
 escucharInstalacion()
 vigilarConexion()
+vigilarVersion()
 if (import.meta.env.PROD && 'serviceWorker' in navigator)
   void navigator.serviceWorker.register('/sw.js').catch(() => {})
 

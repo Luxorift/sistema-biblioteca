@@ -1,4 +1,5 @@
 import type ExcelJS from 'exceljs'
+import { cargarExcel } from './cargarExcel'
 import {
   camposExcel,
   type ArchivoInventario,
@@ -52,7 +53,7 @@ export async function abrirLibro(
     throw new Error('Selecciona un archivo Excel .xlsx.')
   if (buffer.byteLength > 10 * 1024 * 1024)
     throw new Error('El archivo no debe superar 10 MB.')
-  const bibliotecaExcel = (await import('exceljs')).default
+  const bibliotecaExcel = await cargarExcel()
   const libro = new bibliotecaExcel.Workbook()
   try {
     await libro.xlsx.load(buffer)
