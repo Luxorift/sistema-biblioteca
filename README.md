@@ -433,7 +433,7 @@ propio botón.
 
 ## 23. Consulta pública
 
-`/catalogo` funciona sin cuenta. Usa `catalogo_publico()`, lo único que puede ejecutar el rol
+`/catalogo` funciona sin cuenta. Usa `catalogo_publico()`, lo único que entrega datos al rol
 `anon`: devuelve títulos, autores y cuántas copias hay disponibles, nunca personas ni préstamos.
 Viene encendida; un administrador la apaga en `/reglas`, donde también se imprime un cartel con su QR.
 
