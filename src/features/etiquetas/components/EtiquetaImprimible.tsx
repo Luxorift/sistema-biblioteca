@@ -17,11 +17,11 @@ export function EtiquetaImprimible({ copia, formato }: EtiquetaImprimibleProps) 
     >
       {/* Encabezado */}
       <div>
-        <header className="mb-1 border-b border-gray-300 pb-1 text-center">
+        <div className="mb-1 border-b border-gray-300 pb-1 text-center">
           <p className="text-[11px] font-bold tracking-wider text-gray-700 uppercase">
             Biblioteca Escolar
           </p>
-        </header>
+        </div>
 
         {/* Título y autor */}
         <div className="mb-2 text-center">
@@ -73,11 +73,11 @@ export function EtiquetaImprimible({ copia, formato }: EtiquetaImprimibleProps) 
       </div>
 
       {/* Pie de etiqueta con ubicación */}
-      <footer className="mt-1 border-t border-gray-200 pt-1 text-center">
+      <div className="mt-1 border-t border-gray-200 pt-1 text-center">
         <p className="truncate text-[11px] font-semibold text-gray-700">
           {copia.ubicacion ? copia.ubicacion : copia.tipo}
         </p>
-      </footer>
+      </div>
     </article>
   )
 }

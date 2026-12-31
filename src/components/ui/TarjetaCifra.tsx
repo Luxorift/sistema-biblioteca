@@ -8,7 +8,7 @@ interface TarjetaCifraProps {
 
 export function TarjetaCifra({ titulo, valor, tono = 'neutro' }: TarjetaCifraProps) {
   return (
-    <div className={`rounded-2xl border-2 p-4 ${clasesTono[tono]}`}>
+    <div className={`shadow-tarjeta rounded-2xl border p-4 ${clasesTono[tono]}`}>
       <p className="text-lg">{titulo}</p>
       <p className="text-3xl font-bold">{valor}</p>
     </div>

@@ -1,3 +1,4 @@
+import { BookOpen, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -26,7 +27,7 @@ export function ElegirMaterial({ materiales, elegido, onElegir }: ElegirMaterial
             <strong>{elegido.titulo}</strong>
             {elegido.autores.length > 0 && ` · ${elegido.autores.join(', ')}`}
           </p>
-          <Button variante="secundario" onClick={() => onElegir(null)}>
+          <Button icono={RotateCcw} variante="secundario" onClick={() => onElegir(null)}>
             Cambiar material
           </Button>
         </div>
@@ -55,6 +56,7 @@ export function ElegirMaterial({ materiales, elegido, onElegir }: ElegirMaterial
         {encontrados.slice(0, MAXIMO_RESULTADOS).map((material) => (
           <li key={material.id}>
             <Button
+              icono={BookOpen}
               variante="secundario"
               className="w-full justify-start text-left"
               onClick={() => {

@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import type { Ubicacion } from '@/features/catalogos'
@@ -32,7 +33,7 @@ export function UbicacionesCopias({
   ))
 
   return (
-    <fieldset className="border-borde space-y-4 rounded-xl border-2 p-4">
+    <fieldset className="border-borde space-y-4 rounded-xl border p-4">
       <legend className="px-2 text-lg font-bold">Ubicación de las copias nuevas</legend>
       <p>Indica dónde guardarás cada copia. Puedes usar un mismo lugar o repartirlas.</p>
       <Select
@@ -49,7 +50,7 @@ export function UbicacionesCopias({
         <option value="">Elige una ubicación o revisa cada copia</option>
         {opciones}
       </Select>
-      <Button variante="secundario" onClick={onNuevaUbicacion}>
+      <Button icono={Plus} variante="secundario" onClick={onNuevaUbicacion}>
         Agregar nueva ubicación
       </Button>
       {copias.length > 1 && (

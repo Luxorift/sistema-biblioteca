@@ -14,51 +14,78 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-export interface AccionInicio {
+/** Bloques del inicio, del uso diario a lo que se toca de vez en cuando. */
+export type GrupoSeccion = 'diario' | 'biblioteca' | 'administracion'
+
+export interface Seccion {
   id: string
   titulo: string
+  /** Nombre breve para el menú. Solo lo llevan las secciones de uso diario. */
+  enMenu?: string
   descripcion: string
   ruta: string
   icono: LucideIcon
   /** Clase de color de fondo (token "lomo" definido en styles/index.css). */
   color: string
+  grupo: GrupoSeccion
+  /** Otras pantallas que pertenecen a esta sección. */
+  tambien?: string[]
   /** Si es true, solo los usuarios con rol 'admin' ven esta acción. */
   soloAdmin?: boolean
 }
 
-// Las tareas del día a día organizadas por flujos de trabajo principales.
-export const accionesInicio: AccionInicio[] = [
-  {
-    id: 'materiales',
-    titulo: 'Materiales y libros',
-    descripcion: 'Busca libros en el inventario o registra obras nuevas.',
-    ruta: '/materiales',
-    icono: BookOpen,
-    color: 'bg-lomo-verde',
-  },
+// Todas las secciones del sistema: de aquí salen el inicio, el menú y los títulos.
+export const secciones: Seccion[] = [
   {
     id: 'prestamos',
     titulo: 'Préstamos y devoluciones',
+    enMenu: 'Préstamos',
     descripcion: 'Mostrador de atención: presta, recibe libros y revisa morosos.',
     ruta: '/prestamos',
     icono: BookUp,
     color: 'bg-lomo-azul',
+    grupo: 'diario',
+  },
+  {
+    id: 'materiales',
+    titulo: 'Materiales y libros',
+    enMenu: 'Libros',
+    descripcion: 'Busca libros en el inventario o registra obras nuevas.',
+    ruta: '/materiales',
+    icono: BookOpen,
+    color: 'bg-lomo-verde',
+    grupo: 'diario',
   },
   {
     id: 'reservas',
     titulo: 'Reservas',
+    enMenu: 'Reservas',
     descripcion: 'Apunta quién espera un libro y avísale cuando vuelva.',
     ruta: '/reservas',
     icono: BookmarkCheck,
     color: 'bg-lomo-vino',
+    grupo: 'diario',
   },
   {
     id: 'personas',
     titulo: 'Personas',
+    enMenu: 'Personas',
     descripcion: 'Registra a docentes, alumnos y personal escolar.',
     ruta: '/personas',
     icono: UsersRound,
     color: 'bg-lomo-morado',
+    grupo: 'diario',
+    tambien: ['/credenciales', '/pasar-de-grado', '/constancia'],
+  },
+  {
+    id: 'reportes',
+    titulo: 'Morosos y reportes',
+    enMenu: 'Morosos',
+    descripcion: 'Imprime quién debe libros y mira cuáles se prestan más.',
+    ruta: '/reportes',
+    icono: ChartColumn,
+    color: 'bg-lomo-ocre',
+    grupo: 'biblioteca',
   },
   {
     id: 'ejemplares',
@@ -67,6 +94,7 @@ export const accionesInicio: AccionInicio[] = [
     ruta: '/ejemplares',
     icono: Wrench,
     color: 'bg-lomo-ocre',
+    grupo: 'biblioteca',
   },
   {
     id: 'etiquetas',
@@ -75,6 +103,7 @@ export const accionesInicio: AccionInicio[] = [
     ruta: '/etiquetas',
     icono: Barcode,
     color: 'bg-lomo-azul',
+    grupo: 'biblioteca',
   },
   {
     id: 'inventario',
@@ -83,6 +112,7 @@ export const accionesInicio: AccionInicio[] = [
     ruta: '/inventario',
     icono: ClipboardCheck,
     color: 'bg-lomo-verde',
+    grupo: 'biblioteca',
   },
   {
     id: 'catalogos',
@@ -91,6 +121,7 @@ export const accionesInicio: AccionInicio[] = [
     ruta: '/catalogos',
     icono: FolderKanban,
     color: 'bg-lomo-vino',
+    grupo: 'biblioteca',
   },
   {
     id: 'excel',
@@ -99,14 +130,7 @@ export const accionesInicio: AccionInicio[] = [
     ruta: '/datos',
     icono: FileSpreadsheet,
     color: 'bg-lomo-verde',
-  },
-  {
-    id: 'reportes',
-    titulo: 'Morosos y reportes',
-    descripcion: 'Imprime quién debe libros y mira cuáles se prestan más.',
-    ruta: '/reportes',
-    icono: ChartColumn,
-    color: 'bg-lomo-ocre',
+    grupo: 'biblioteca',
   },
   {
     id: 'reglas',
@@ -116,6 +140,7 @@ export const accionesInicio: AccionInicio[] = [
     icono: SlidersHorizontal,
     color: 'bg-lomo-vino',
     soloAdmin: true,
+    grupo: 'administracion',
   },
   {
     id: 'usuarios',
@@ -125,5 +150,12 @@ export const accionesInicio: AccionInicio[] = [
     icono: UserCog,
     color: 'bg-lomo-morado',
     soloAdmin: true,
+    grupo: 'administracion',
   },
 ]
+
+export function seccionDeRuta(ruta: string): Seccion | undefined {
+  return secciones.find(
+    (seccion) => seccion.ruta === ruta || seccion.tambien?.includes(ruta),
+  )
+}

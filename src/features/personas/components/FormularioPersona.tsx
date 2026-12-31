@@ -1,3 +1,4 @@
+import { Check, Plus } from 'lucide-react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
@@ -43,7 +44,7 @@ export function FormularioPersona({
             </option>
           ))}
         </Select>
-        <Button variante="secundario" onClick={onNuevoTipo}>
+        <Button icono={Plus} variante="secundario" onClick={onNuevoTipo}>
           Agregar nuevo tipo
         </Button>
       </div>
@@ -90,7 +91,7 @@ export function FormularioPersona({
         }}
         errores={errors}
       />
-      <Button type="submit" disabled={guardando}>
+      <Button icono={Check} type="submit" disabled={guardando}>
         {guardando ? 'Guardando…' : 'Guardar persona'}
       </Button>
     </form>

@@ -30,3 +30,10 @@ export function identificarCodigo(entrada: string): CodigoEscaneado {
       'Ese código no es de la biblioteca. Los libros empiezan con BIB- y las credenciales con PER-.',
   }
 }
+
+// Al escribir a mano se perdonan los ceros: "bib-2" es BIB-000002. No vale para lo que
+// lee la cámara o el lector, donde un código corto es una lectura incompleta.
+export function completarCodigo(entrada: string): string {
+  const partes = /^\s*(PER|BIB)[^A-Z0-9]*(\d{1,5})\s*$/i.exec(entrada)
+  return partes ? `${partes[1]}-${partes[2].padStart(6, '0')}` : entrada
+}

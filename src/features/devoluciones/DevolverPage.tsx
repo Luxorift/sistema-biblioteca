@@ -1,3 +1,4 @@
+import { BookDown, CalendarPlus, List } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
@@ -34,6 +35,7 @@ export function DevolverPage() {
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [seleccionado, setSeleccionado] = useState<PrestamoPendiente | null>(null)
+  const [elegidoAbierto, setElegidoAbierto] = useState(false)
   const [porRenovar, setPorRenovar] = useState<PrestamoPendiente | null>(null)
   const [renovado, setRenovado] = useState<string | null>(null)
   const [fecha, setFecha] = useState(hoy)
@@ -59,6 +61,14 @@ export function DevolverPage() {
     setRenovado(null)
     setFecha(hoy)
     setError(null)
+  }
+  // Quien llega desde la ficha de un libro ya pulsó "Registrar devolución": solo confirma.
+  const elegido = prestamoId
+    ? prestamos.data?.find(({ id }) => String(id) === prestamoId)
+    : undefined
+  if (elegido && !elegidoAbierto) {
+    setElegidoAbierto(true)
+    confirmar(elegido)
   }
   // Escanear un libro prestado abre su devolución; falta confirmarla.
   useAtenderEscaneo(({ tipo, codigo }) => {
@@ -112,6 +122,7 @@ export function DevolverPage() {
         <Tarjeta>
           <p>Mostrando el préstamo elegido.</p>
           <Button
+            icono={List}
             variante="secundario"
             onClick={() => {
               const nuevos = new URLSearchParams(parametros)
@@ -213,15 +224,20 @@ export function DevolverPage() {
                     <td>
                       {formatearFecha(prestamo.fechaLimite, 'Sin fecha límite')}
                       {prestamo.fechaLimite && prestamo.fechaLimite < hoy && (
-                        <strong className="text-peligro block">Atrasado</strong>
+                        <strong className="text-alerta block">Atrasado</strong>
                       )}
                     </td>
                     <td>
                       <div className="flex flex-wrap gap-2">
-                        <Button variante="secundario" onClick={() => confirmar(prestamo)}>
+                        <Button
+                          icono={BookDown}
+                          variante="secundario"
+                          onClick={() => confirmar(prestamo)}
+                        >
                           Registrar devolución
                         </Button>
                         <Button
+                          icono={CalendarPlus}
                           variante="secundario"
                           onClick={() => {
                             setError(null)
@@ -283,7 +299,11 @@ export function DevolverPage() {
             />
             {error && <Alert>{error}</Alert>}
             <div className="flex flex-wrap gap-3">
-              <Button onClick={() => void devolver()} disabled={registrar.isPending}>
+              <Button
+                icono={BookDown}
+                onClick={() => void devolver()}
+                disabled={registrar.isPending}
+              >
                 {registrar.isPending ? 'Guardando…' : 'Sí, registrar devolución'}
               </Button>
               <Button variante="secundario" onClick={() => setSeleccionado(null)}>

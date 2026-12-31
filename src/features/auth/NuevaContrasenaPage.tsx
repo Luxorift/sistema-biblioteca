@@ -1,9 +1,10 @@
+import { KeyRound } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import { LoadingScreen } from '@/components/feedback/LoadingScreen'
 import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { guardarContrasena } from './api'
 import { FormularioContrasena } from './components/FormularioContrasena'
 import { mensajeErrorContrasena } from './mensajesError'
@@ -34,7 +35,9 @@ export function NuevaContrasenaPage() {
       ) : (
         <>
           <Alert>El enlace ya se usó o venció. Pide uno nuevo para continuar.</Alert>
-          <Enlace to="/recuperar">Pedir otro enlace</Enlace>
+          <BotonEnlace icono={KeyRound} to="/recuperar">
+            Pedir otro enlace
+          </BotonEnlace>
         </>
       )}
     </PaginaCentrada>

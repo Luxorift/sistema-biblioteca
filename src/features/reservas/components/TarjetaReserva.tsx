@@ -1,3 +1,4 @@
+import { BookUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BotonWhatsApp } from '@/components/ui/BotonWhatsApp'
 import { Button } from '@/components/ui/Button'
@@ -20,7 +21,7 @@ export function TarjetaReserva({ reserva, children }: TarjetaReservaProps) {
   const { persona, titulo, turno, lista, creadaEn } = reserva
   const nombre = nombrePersona(persona)
   return (
-    <li className="border-borde flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 bg-white p-4">
+    <li className="border-borde shadow-tarjeta flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-5">
       <div className="space-y-1">
         <p className="text-xl font-bold">{titulo}</p>
         <p>
@@ -43,7 +44,7 @@ export function TarjetaReserva({ reserva, children }: TarjetaReservaProps) {
           />
         )}
         {lista && (
-          <Button onClick={() => iniciarPrestamo({ persona })}>
+          <Button icono={BookUp} onClick={() => iniciarPrestamo({ persona })}>
             Prestar a {persona.nombres}
           </Button>
         )}

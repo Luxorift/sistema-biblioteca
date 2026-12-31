@@ -1,3 +1,11 @@
+import {
+  Barcode,
+  BookCopy,
+  BookPlus,
+  BookmarkPlus,
+  FileSpreadsheet,
+  Pencil,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
@@ -156,9 +164,27 @@ export function BuscarMaterialPage() {
             {filtrados.length === 1 ? 'material encontrado' : 'materiales encontrados'}.
           </p>
           {filtrados.length === 0 ? (
-            <SinResultados titulo="No hay resultados con esos filtros">
-              Prueba quitando un filtro o busca otro dato.
-            </SinResultados>
+            consulta.data.length ? (
+              <SinResultados titulo="No hay resultados con esos filtros">
+                Prueba quitando un filtro o busca otro dato.
+              </SinResultados>
+            ) : (
+              <SinResultados icono={BookPlus} titulo="Todavía no hay libros registrados">
+                <p>Registra el primero o carga tu inventario desde Excel.</p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <BotonEnlace
+                    variante="primario"
+                    icono={BookPlus}
+                    to="/materiales?tab=agregar"
+                  >
+                    Registrar un libro
+                  </BotonEnlace>
+                  <BotonEnlace icono={FileSpreadsheet} to="/datos">
+                    Cargar desde Excel
+                  </BotonEnlace>
+                </div>
+              </SinResultados>
+            )
           ) : (
             <Tabla
               columnas={[
@@ -192,6 +218,7 @@ export function BuscarMaterialPage() {
                       <td>
                         <div className="flex flex-wrap gap-2">
                           <Button
+                            icono={Pencil}
                             variante="secundario"
                             onClick={() => {
                               setExitoEdicion(null)
@@ -200,14 +227,23 @@ export function BuscarMaterialPage() {
                           >
                             Editar
                           </Button>
-                          <BotonEnlace to={`/etiquetas?materialId=${material.id}`}>
+                          <BotonEnlace
+                            icono={Barcode}
+                            to={`/etiquetas?materialId=${material.id}`}
+                          >
                             Etiquetas
                           </BotonEnlace>
-                          <BotonEnlace to={`/ejemplares?materialId=${material.id}`}>
+                          <BotonEnlace
+                            icono={BookCopy}
+                            to={`/ejemplares?materialId=${material.id}`}
+                          >
                             Copias
                           </BotonEnlace>
                           {material.copias.length > 0 && disponibles === 0 && (
-                            <BotonEnlace to={`/reservas?materialId=${material.id}`}>
+                            <BotonEnlace
+                              icono={BookmarkPlus}
+                              to={`/reservas?materialId=${material.id}`}
+                            >
                               Reservar
                             </BotonEnlace>
                           )}

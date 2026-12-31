@@ -1,3 +1,4 @@
+import { Ban } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
@@ -200,7 +201,7 @@ export function HistorialPrestamosPage() {
                 </td>
                 <td className="font-bold">
                   {p.diasAtraso > 0 ? (
-                    <span className="text-peligro">
+                    <span className="text-alerta">
                       {p.diasAtraso} día{p.diasAtraso !== 1 ? 's' : ''}
                     </span>
                   ) : (
@@ -212,6 +213,7 @@ export function HistorialPrestamosPage() {
                     <span className="text-tinta-suave">Motivo: {p.motivoAnulacion}</span>
                   ) : (
                     <Button
+                      icono={Ban}
                       variante="secundario"
                       aria-label={`Anular el préstamo de ${p.codigo} a ${p.persona}`}
                       onClick={() => {

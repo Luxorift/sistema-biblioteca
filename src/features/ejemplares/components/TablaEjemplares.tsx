@@ -1,3 +1,4 @@
+import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Tabla } from '@/components/ui/Tabla'
 import type { EjemplarDetallado } from '../types'
@@ -50,7 +51,11 @@ export function TablaEjemplares({ ejemplares, onEditar }: TablaEjemplaresProps) 
               )}
             </td>
             <td>
-              <Button variante="secundario" onClick={() => onEditar(ejemplar)}>
+              <Button
+                icono={Pencil}
+                variante="secundario"
+                onClick={() => onEditar(ejemplar)}
+              >
                 Cambiar estado
               </Button>
             </td>

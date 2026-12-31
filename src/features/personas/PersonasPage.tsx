@@ -1,14 +1,27 @@
+import {
+  Check,
+  FileCheck,
+  FileSpreadsheet,
+  GraduationCap,
+  IdCard,
+  Printer,
+  Search,
+  UserPlus,
+} from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
+import { AccesosRapidos } from '@/components/ui/AccesosRapidos'
 import { Paginacion } from '@/components/ui/Paginacion'
+import { Pestanas, type Pestana } from '@/components/ui/Pestanas'
 import { Select } from '@/components/ui/Select'
 import { SinResultados } from '@/components/ui/SinResultados'
 import { Tarjeta } from '@/components/ui/Tarjeta'
@@ -23,7 +36,17 @@ import { esquemaPersona, type FormularioPersona as DatosFormulario } from './sch
 import { PERSONAS_POR_PAGINA, todosLosSalones, type Persona } from './types'
 import { useCrearPersona, usePersonas, useTiposPersona } from './usePersonas'
 
+type TabPersonas = 'buscar' | 'registrar'
+
+const pestanas: Pestana<TabPersonas>[] = [
+  { id: 'buscar', titulo: 'Buscar personas', icono: Search },
+  { id: 'registrar', titulo: 'Registrar persona', icono: UserPlus },
+]
+
 export function PersonasPage() {
+  const [parametros, setParametros] = useSearchParams()
+  const tab: TabPersonas = parametros.get('tab') === 'registrar' ? 'registrar' : 'buscar'
+  const cambiarTab = (id: TabPersonas) => setParametros({ tab: id }, { replace: true })
   const registroRef = useRef<HTMLElement>(null)
   const mensajesRef = useRef<HTMLElement>(null)
   const resultadosRef = useRef<HTMLElement>(null)
@@ -96,153 +119,184 @@ export function PersonasPage() {
         titulo="Personas"
         descripcion="Registra a quien recibirá materiales de la biblioteca."
       />
-      <div className="flex flex-wrap gap-x-8">
-        <Enlace to="/credenciales">Imprimir credenciales de biblioteca</Enlace>
-        <Enlace to="/datos?tab=personas">Registrar una lista desde Excel</Enlace>
-        <Enlace to="/pasar-de-grado">Pasar a los alumnos de grado</Enlace>
-        <Enlace to="/constancia">Constancia de no adeudo</Enlace>
-      </div>
+      <Pestanas
+        etiqueta="Pestañas de personas"
+        pestanas={pestanas}
+        activa={tab}
+        onCambiar={cambiarTab}
+      />
+      <AccesosRapidos titulo="También puedes">
+        <BotonEnlace icono={IdCard} to="/credenciales">
+          Imprimir credenciales de biblioteca
+        </BotonEnlace>
+        <BotonEnlace icono={FileSpreadsheet} to="/datos?tab=personas">
+          Registrar una lista desde Excel
+        </BotonEnlace>
+        <BotonEnlace icono={GraduationCap} to="/pasar-de-grado">
+          Pasar a los alumnos de grado
+        </BotonEnlace>
+        <BotonEnlace icono={FileCheck} to="/constancia">
+          Constancia de no adeudo
+        </BotonEnlace>
+      </AccesosRapidos>
       {error && (
         <section ref={mensajesRef} tabIndex={-1} className="destino-flujo">
           <Alert>{error}</Alert>
         </section>
       )}
       {exitoEdicion && <Alert variante="exito">{exitoEdicion}</Alert>}
-      <Tarjeta>
-        <h2 className="text-2xl font-bold">Registrar persona</h2>
-        <FormularioPersona
-          formulario={formulario}
-          tipos={tipos.data ?? []}
-          guardando={crearPersona.isPending}
-          onNuevoTipo={() => setNuevoTipo(true)}
-          onEnviar={setConfirmar}
-        />
-      </Tarjeta>
-      {personaRegistrada && (
-        <Tarjeta
-          destacada
-          ref={registroRef}
-          tabIndex={-1}
-          className="destino-flujo"
-          aria-label="Persona registrada"
-        >
-          <h2 className="text-2xl font-bold">Persona registrada correctamente</h2>
-          <p>
-            {personaRegistrada.nombres} {personaRegistrada.apellidoPaterno} ya tiene el
-            código <strong>{personaRegistrada.codigo}</strong>.
-          </p>
-          <p>
-            Siguiente paso: imprime su credencial para atenderla con el lector de códigos.
-          </p>
-          <Enlace to={`/credenciales?codigo=${personaRegistrada.codigo}`}>
-            Ver e imprimir su credencial
-          </Enlace>
-        </Tarjeta>
-      )}
-      <Tarjeta>
-        <h2 className="text-2xl font-bold">Buscar personas</h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <TextField
-            label="Nombre, DNI, correo o credencial"
-            value={buscar}
-            onChange={(evento) => {
-              setPagina(0)
-              setBuscar(evento.target.value)
-            }}
-            placeholder="Escribe un dato"
-          />
-          <Select
-            label="Tipo de persona"
-            value={tipoFiltro}
-            onChange={(evento) => {
-              setPagina(0)
-              setTipoFiltro(evento.target.value)
-            }}
-          >
-            <option value="">Todos los tipos</option>
-            {(tipos.data ?? []).map((tipo) => (
-              <option key={tipo.id} value={tipo.id}>
-                {tipo.nombre}
-              </option>
-            ))}
-          </Select>
-          <Select
-            label="Estado"
-            value={estadoFiltro}
-            onChange={(evento) => {
-              setPagina(0)
-              setEstadoFiltro(evento.target.value)
-            }}
-          >
-            <option value="">Todos los estados</option>
-            <option value="activo">Activas</option>
-            <option value="inactivo">Inactivas</option>
-          </Select>
-          <Select
-            label="Correo"
-            value={correoFiltro}
-            onChange={(evento) => {
-              setPagina(0)
-              setCorreoFiltro(evento.target.value)
-            }}
-          >
-            <option value="">Con o sin correo</option>
-            <option value="con-correo">Con correo</option>
-            <option value="sin-correo">Sin correo</option>
-          </Select>
-          <FiltroSalon
-            salon={salonFiltro}
-            onCambiar={(salon) => {
-              setPagina(0)
-              setSalonFiltro(salon)
-            }}
-          />
-        </div>
-        <BotonLimpiarFiltros onClick={limpiarFiltros} />
-      </Tarjeta>
-      <section
-        ref={resultadosRef}
-        tabIndex={-1}
-        className="destino-flujo space-y-4"
-        aria-label="Resultados de personas"
-      >
-        {personas.isLoading && (
-          <IndicadorCarga
-            mensaje="Cargando personas registradas…"
-            subtexto="Consultando docentes, alumnos y personal de la escuela."
-          />
-        )}
-        {personas.isError && (
-          <Alert>
-            No se pudieron cargar las personas. Recarga la página e intenta de nuevo.
-          </Alert>
-        )}
-        {personas.isSuccess && (
-          <p className="text-tinta-suave" aria-live="polite">
-            {total} {total === 1 ? 'persona encontrada' : 'personas encontradas'}.
-          </p>
-        )}
-        {personas.isSuccess &&
-          (filtradas.length ? (
-            <TablaPersonas
-              personas={filtradas}
-              onEditar={(persona) => {
-                setExitoEdicion(null)
-                setPersonaEditar(persona)
-              }}
+      {tab === 'registrar' && (
+        <>
+          {personaRegistrada && (
+            <Tarjeta
+              destacada
+              ref={registroRef}
+              tabIndex={-1}
+              className="destino-flujo"
+              aria-label="Persona registrada"
+            >
+              <h2 className="text-2xl font-bold">Persona registrada correctamente</h2>
+              <p>
+                {personaRegistrada.nombres} {personaRegistrada.apellidoPaterno} ya tiene
+                el código <strong>{personaRegistrada.codigo}</strong>.
+              </p>
+              <p>
+                Siguiente paso: imprime su credencial para atenderla con el lector de
+                códigos.
+              </p>
+              <BotonEnlace
+                icono={Printer}
+                to={`/credenciales?codigo=${personaRegistrada.codigo}`}
+              >
+                Ver e imprimir su credencial
+              </BotonEnlace>
+            </Tarjeta>
+          )}
+          <Tarjeta>
+            <h2 className="text-2xl font-bold">Registrar persona</h2>
+            <FormularioPersona
+              formulario={formulario}
+              tipos={tipos.data ?? []}
+              guardando={crearPersona.isPending}
+              onNuevoTipo={() => setNuevoTipo(true)}
+              onEnviar={setConfirmar}
             />
-          ) : (
-            <SinResultados titulo="No hay personas registradas con ese dato">
-              Prueba con otro nombre o limpia los filtros.
-            </SinResultados>
-          ))}
-        <Paginacion
-          pagina={pagina}
-          paginas={Math.ceil(total / PERSONAS_POR_PAGINA)}
-          onCambiar={setPagina}
-          etiqueta="Páginas de personas"
-        />
-      </section>
+          </Tarjeta>
+        </>
+      )}
+      {tab === 'buscar' && (
+        <>
+          <Tarjeta>
+            <h2 className="text-2xl font-bold">Buscar personas</h2>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <TextField
+                label="Nombre, DNI, correo o credencial"
+                value={buscar}
+                onChange={(evento) => {
+                  setPagina(0)
+                  setBuscar(evento.target.value)
+                }}
+                placeholder="Escribe un dato"
+              />
+              <Select
+                label="Tipo de persona"
+                value={tipoFiltro}
+                onChange={(evento) => {
+                  setPagina(0)
+                  setTipoFiltro(evento.target.value)
+                }}
+              >
+                <option value="">Todos los tipos</option>
+                {(tipos.data ?? []).map((tipo) => (
+                  <option key={tipo.id} value={tipo.id}>
+                    {tipo.nombre}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                label="Estado"
+                value={estadoFiltro}
+                onChange={(evento) => {
+                  setPagina(0)
+                  setEstadoFiltro(evento.target.value)
+                }}
+              >
+                <option value="">Todos los estados</option>
+                <option value="activo">Activas</option>
+                <option value="inactivo">Inactivas</option>
+              </Select>
+              <Select
+                label="Correo"
+                value={correoFiltro}
+                onChange={(evento) => {
+                  setPagina(0)
+                  setCorreoFiltro(evento.target.value)
+                }}
+              >
+                <option value="">Con o sin correo</option>
+                <option value="con-correo">Con correo</option>
+                <option value="sin-correo">Sin correo</option>
+              </Select>
+              <FiltroSalon
+                salon={salonFiltro}
+                onCambiar={(salon) => {
+                  setPagina(0)
+                  setSalonFiltro(salon)
+                }}
+              />
+            </div>
+            <BotonLimpiarFiltros onClick={limpiarFiltros} />
+          </Tarjeta>
+          <section
+            ref={resultadosRef}
+            tabIndex={-1}
+            className="destino-flujo space-y-4"
+            aria-label="Resultados de personas"
+          >
+            {personas.isLoading && (
+              <IndicadorCarga
+                mensaje="Cargando personas registradas…"
+                subtexto="Consultando docentes, alumnos y personal de la escuela."
+              />
+            )}
+            {personas.isError && (
+              <Alert>
+                No se pudieron cargar las personas. Recarga la página e intenta de nuevo.
+              </Alert>
+            )}
+            {personas.isSuccess && (
+              <p className="text-tinta-suave" aria-live="polite">
+                {total} {total === 1 ? 'persona encontrada' : 'personas encontradas'}.
+              </p>
+            )}
+            {personas.isSuccess &&
+              (filtradas.length ? (
+                <TablaPersonas
+                  personas={filtradas}
+                  onEditar={(persona) => {
+                    setExitoEdicion(null)
+                    setPersonaEditar(persona)
+                  }}
+                />
+              ) : (
+                <SinResultados titulo="No hay personas registradas con ese dato">
+                  <p>
+                    Prueba con otro nombre, limpia los filtros o registra a la persona.
+                  </p>
+                  <Button icono={UserPlus} onClick={() => cambiarTab('registrar')}>
+                    Registrar persona
+                  </Button>
+                </SinResultados>
+              ))}
+            <Paginacion
+              pagina={pagina}
+              paginas={Math.ceil(total / PERSONAS_POR_PAGINA)}
+              onCambiar={setPagina}
+              etiqueta="Páginas de personas"
+            />
+          </section>
+        </>
+      )}
       <Dialog
         abierto={Boolean(confirmar)}
         titulo="Confirmar registro"
@@ -258,7 +312,9 @@ export function PersonasPage() {
               con DNI <strong>{confirmar.dni}</strong>.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={() => void guardar(confirmar)}>Sí, guardar</Button>
+              <Button icono={Check} onClick={() => void guardar(confirmar)}>
+                Sí, guardar
+              </Button>
               <Button variante="secundario" onClick={() => setConfirmar(null)}>
                 Seguir revisando
               </Button>

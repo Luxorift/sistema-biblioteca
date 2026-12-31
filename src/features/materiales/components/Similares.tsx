@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Tarjeta } from '@/components/ui/Tarjeta'
@@ -41,7 +42,7 @@ export function Similares({
         {materiales.map((material) => (
           <article
             key={material.id}
-            className="border-borde flex flex-wrap items-center justify-between gap-4 border-t-2 pt-3"
+            className="border-borde flex flex-wrap items-center justify-between gap-4 border-t pt-3"
           >
             <p>
               <strong className="block text-xl">{material.titulo}</strong>
@@ -51,7 +52,11 @@ export function Similares({
                 {material.copias === 1 ? 'copia' : 'copias'}
               </span>
             </p>
-            <Button variante="secundario" onClick={() => onAgregarCopias(material)}>
+            <Button
+              icono={Plus}
+              variante="secundario"
+              onClick={() => onAgregarCopias(material)}
+            >
               Agregar copias a este
             </Button>
           </article>

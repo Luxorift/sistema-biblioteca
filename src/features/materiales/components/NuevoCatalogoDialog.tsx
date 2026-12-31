@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -94,7 +95,7 @@ export function NuevoCatalogoDialog({
             autoFocus
           />
         )}
-        <Button type="submit" disabled={guardando}>
+        <Button icono={Check} type="submit" disabled={guardando}>
           {guardando ? 'Guardando…' : 'Guardar'}
         </Button>
       </form>

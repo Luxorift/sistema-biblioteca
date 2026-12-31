@@ -67,19 +67,19 @@ export function TablaUbicaciones({ ubicaciones, onEditar, onEliminar }: Props) {
                 <td>
                   <div className="flex flex-wrap gap-2">
                     <Button
+                      icono={Edit2}
                       variante="secundario"
                       onClick={() => onEditar(item)}
                       aria-label={`Editar Estante ${item.estante} Nivel ${item.nivel}`}
                     >
-                      <Edit2 aria-hidden size={18} />
                       Editar
                     </Button>
                     <Button
+                      icono={Trash2}
                       variante="peligro-suave"
                       onClick={() => onEliminar(item)}
                       aria-label={`Eliminar Estante ${item.estante} Nivel ${item.nivel}`}
                     >
-                      <Trash2 aria-hidden size={18} />
                       Eliminar
                     </Button>
                   </div>

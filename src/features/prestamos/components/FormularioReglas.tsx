@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -86,7 +87,7 @@ export function FormularioReglas({ reglas }: { reglas: ReglasPrestamo }) {
             Solo cuentan los préstamos que tienen fecha límite.
           </p>
         </div>
-        <Button type="submit" disabled={guardar.isPending}>
+        <Button icono={Check} type="submit" disabled={guardar.isPending}>
           {guardar.isPending ? 'Guardando…' : 'Guardar reglas'}
         </Button>
       </form>

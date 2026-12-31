@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button } from './Button'
 
 interface PaginacionProps {
@@ -13,6 +14,7 @@ export function Paginacion({ pagina, paginas, onCambiar, etiqueta }: PaginacionP
     <nav className="flex flex-wrap items-center gap-4" aria-label={etiqueta}>
       <Button
         variante="secundario"
+        icono={ArrowLeft}
         disabled={pagina === 0}
         onClick={() => onCambiar(pagina - 1)}
       >
@@ -27,6 +29,7 @@ export function Paginacion({ pagina, paginas, onCambiar, etiqueta }: PaginacionP
         onClick={() => onCambiar(pagina + 1)}
       >
         Siguiente
+        <ArrowRight aria-hidden size={20} />
       </Button>
     </nav>
   )

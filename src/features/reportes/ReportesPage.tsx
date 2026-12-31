@@ -1,3 +1,4 @@
+import { Clock, Trophy } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
@@ -9,8 +10,8 @@ import { ListaMorosos } from './components/ListaMorosos'
 import { MasPrestados } from './components/MasPrestados'
 
 const pestanas = [
-  { id: 'morosos', titulo: 'Lista de morosos' },
-  { id: 'prestados', titulo: 'Los más prestados' },
+  { id: 'morosos', titulo: 'Lista de morosos', icono: Clock },
+  { id: 'prestados', titulo: 'Los más prestados', icono: Trophy },
 ]
 
 export function ReportesPage() {

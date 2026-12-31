@@ -149,3 +149,20 @@ it('el nivel puede venir en su propia columna', async () => {
   ])
   expect(personas[0]).toMatchObject({ grado: '3.° de secundaria', seccion: 'C' })
 })
+
+it('avisa cuando el grado no dice si es de primaria o de secundaria', async () => {
+  const filas = [
+    ['DNI', 'Apellido paterno', 'Nombres', 'Grado'],
+    ['71234567', 'Quispe', 'Ana', '3'],
+  ]
+  const sinNivel = await leer(filas)
+  expect(sinNivel.faltaNivel).toBe(true)
+  expect(sinNivel.problemas[0].motivo).toContain('primaria o de secundaria')
+  const conNivel = await leer(filas, 'Alumno', 'secundaria')
+  expect(conNivel.faltaNivel).toBe(false)
+  expect(conNivel.personas).toHaveLength(1)
+  // Un grado que no se entiende no se arregla eligiendo el nivel.
+  expect((await leer([filas[0], ['71234567', 'Quispe', 'Ana', 'zzz']])).faltaNivel).toBe(
+    false,
+  )
+})

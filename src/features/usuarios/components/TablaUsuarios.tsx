@@ -1,4 +1,4 @@
-import { Edit2, KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { Check, Edit2, KeyRound, Power, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -55,7 +55,7 @@ export function TablaUsuarios({
                 <td>
                   <p className="font-bold">{usuario.nombre}</p>
                   {esActual && (
-                    <span className="text-primario inline-block text-sm font-semibold">
+                    <span className="text-realce inline-block text-sm font-semibold">
                       (Tu cuenta actual)
                     </span>
                   )}
@@ -81,25 +81,26 @@ export function TablaUsuarios({
                 <td>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
+                      icono={Edit2}
                       variante="secundario"
                       onClick={() => onEditar(usuario)}
                       aria-label={`Editar a ${usuario.nombre}`}
                     >
-                      <Edit2 aria-hidden size={18} />
                       Editar
                     </Button>
                     {!esActual && (
                       <Button
+                        icono={KeyRound}
                         variante="secundario"
                         onClick={() => onCambiarContrasena(usuario)}
                         aria-label={`Cambiar la contraseña de ${usuario.nombre}`}
                       >
-                        <KeyRound aria-hidden size={18} />
                         Contraseña
                       </Button>
                     )}
                     {!esActual && (
                       <Button
+                        icono={Power}
                         variante={usuario.activo ? 'peligro-suave' : 'secundario'}
                         onClick={() => setUsuarioConfirmar(usuario)}
                       >
@@ -147,6 +148,7 @@ export function TablaUsuarios({
 
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={Check}
                 variante={usuarioConfirmar.activo ? 'peligro' : 'primario'}
                 onClick={ejecutarCambioEstado}
                 disabled={cambiarEstadoMutation.isPending}

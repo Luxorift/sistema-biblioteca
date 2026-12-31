@@ -1,3 +1,4 @@
+import { BookPlus, Download, UserPlus } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
 import { Pestanas } from '@/components/ui/Pestanas'
@@ -7,9 +8,9 @@ import { ImportarInventario } from './components/ImportarInventario'
 import { ImportarPersonas } from './components/ImportarPersonas'
 
 const pestanas = [
-  { id: 'importar', titulo: 'Importar inventario' },
-  { id: 'personas', titulo: 'Importar personas' },
-  { id: 'exportar', titulo: 'Exportar biblioteca' },
+  { id: 'importar', titulo: 'Importar inventario', icono: BookPlus },
+  { id: 'personas', titulo: 'Importar personas', icono: UserPlus },
+  { id: 'exportar', titulo: 'Exportar biblioteca', icono: Download },
 ]
 
 export function IntercambioDatosPage() {

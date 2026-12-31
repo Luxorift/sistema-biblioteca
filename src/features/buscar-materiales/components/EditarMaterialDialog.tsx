@@ -1,3 +1,4 @@
+import { ArrowRight, Check, Plus, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMemo, useState, type FormEvent } from 'react'
@@ -226,6 +227,7 @@ export function EditarMaterialDialog({
                 ))}
               </Select>
               <Button
+                icono={Plus}
                 type="button"
                 variante="secundario"
                 onClick={() => setDialogoCatalogo('tipos_material')}
@@ -250,6 +252,7 @@ export function EditarMaterialDialog({
                 ))}
               </Select>
               <Button
+                icono={Plus}
                 type="button"
                 variante="secundario"
                 onClick={() => setDialogoCatalogo('categorias')}
@@ -300,6 +303,7 @@ export function EditarMaterialDialog({
                   />
                 </div>
                 <Button
+                  icono={X}
                   type="button"
                   variante="secundario"
                   onClick={() => remove(indice)}
@@ -309,6 +313,7 @@ export function EditarMaterialDialog({
               </div>
             ))}
             <Button
+              icono={Plus}
               type="button"
               variante="secundario"
               onClick={() => append({ nombre: '' })}
@@ -360,7 +365,11 @@ export function EditarMaterialDialog({
             onNuevaUbicacion={() => setDialogoCatalogo('ubicacion')}
           />
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" disabled={actualizar.isPending || cargandoCatalogos}>
+            <Button
+              icono={ArrowRight}
+              type="submit"
+              disabled={actualizar.isPending || cargandoCatalogos}
+            >
               Revisar y guardar
             </Button>
             <Button type="button" variante="secundario" onClick={onCerrar}>
@@ -399,6 +408,7 @@ export function EditarMaterialDialog({
             )}
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={Check}
                 onClick={() => void guardar(confirmar)}
                 disabled={actualizar.isPending}
               >

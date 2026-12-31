@@ -1,3 +1,4 @@
+import { ArrowRight, Check, Plus } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type FormEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -178,6 +179,7 @@ export function EditarPersonaDialog({
               ))}
             </Select>
             <Button
+              icono={Plus}
               type="button"
               variante="secundario"
               onClick={() => setNuevoTipoAbierto(true)}
@@ -228,7 +230,7 @@ export function EditarPersonaDialog({
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" disabled={actualizar.isPending}>
+            <Button icono={ArrowRight} type="submit" disabled={actualizar.isPending}>
               Revisar y guardar
             </Button>
             <Button type="button" variante="secundario" onClick={onCerrar}>
@@ -294,6 +296,7 @@ export function EditarPersonaDialog({
 
             <div className="flex flex-wrap gap-3">
               <Button
+                icono={Check}
                 onClick={() => void guardar(confirmar)}
                 disabled={actualizar.isPending}
               >

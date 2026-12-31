@@ -1,5 +1,5 @@
 import { useId, type ComponentProps } from 'react'
-import { cn } from '@/lib/cn'
+import { clasesCampo } from './estilos'
 
 export interface TextFieldProps extends ComponentProps<'input'> {
   label: string
@@ -21,15 +21,11 @@ export function TextField({ label, error, className, id, ...props }: TextFieldPr
         id={campoId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={cn(
-          'min-h-12 w-full rounded-xl border-2 bg-white px-4 text-lg',
-          error ? 'border-peligro' : 'border-borde',
-          className,
-        )}
+        className={clasesCampo(Boolean(error), className)}
         {...props}
       />
       {error && (
-        <p id={errorId} className="text-peligro text-base font-bold">
+        <p id={errorId} className="text-alerta text-base font-bold">
           {error}
         </p>
       )}

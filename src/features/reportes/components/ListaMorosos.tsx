@@ -61,8 +61,7 @@ export function ListaMorosos({ prestamos }: { prestamos: PrestamoHistorico[] }) 
             </Select>
           </div>
         )}
-        <Button onClick={() => window.print()}>
-          <Printer aria-hidden size={20} />
+        <Button icono={Printer} onClick={() => window.print()}>
           Imprimir lista
         </Button>
       </div>
@@ -118,7 +117,7 @@ export function ListaMorosos({ prestamos }: { prestamos: PrestamoHistorico[] }) 
                   <span className="text-tinta-suave block">{prestamo.codigo}</span>
                 </td>
                 <td>{formatearFecha(prestamo.fechaLimite)}</td>
-                <td className="text-peligro font-bold">
+                <td className="text-alerta font-bold">
                   {prestamo.diasAtraso} {prestamo.diasAtraso === 1 ? 'día' : 'días'}
                 </td>
               </tr>

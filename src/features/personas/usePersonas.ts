@@ -13,6 +13,16 @@ import {
 import type { FiltrosPersonas } from './api'
 import type { DatosActualizarPersona } from './types'
 
+const sinFiltros: FiltrosPersonas = {
+  buscar: '',
+  tipo: '',
+  estado: '',
+  correo: '',
+  grado: '',
+  seccion: '',
+  pagina: 0,
+}
+
 export function usePersonas(filtros: FiltrosPersonas, activa = true) {
   return useQuery({
     queryKey: ['personas', 'lista', filtros],
@@ -89,6 +99,16 @@ export function useCrearTipoPersona() {
     mutationFn: crearTipoPersona,
     onSuccess: () =>
       cliente.invalidateQueries({ queryKey: ['catalogos', 'tipos-persona'] }),
+  })
+}
+
+// Quien olvidó su credencial se atiende con el DNI: devuelve su código, o null si no está.
+export function useBuscarPorDni() {
+  return useMutation({
+    mutationFn: async (dni: string) => {
+      const { personas } = await obtenerPersonas({ ...sinFiltros, buscar: dni })
+      return personas.find((persona) => persona.dni === dni)?.codigo ?? null
+    },
   })
 }
 

@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -108,7 +109,7 @@ export function EditarUsuarioDialog({
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={isSubmitting}>
+          <Button icono={Check} type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Guardando…' : 'Guardar cambios'}
           </Button>
           <Button

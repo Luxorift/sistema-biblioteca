@@ -1,7 +1,7 @@
-import { BookPlus, Search } from 'lucide-react'
+import { BookPlus, FileSpreadsheet, Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { EncabezadoPagina } from '@/components/ui/EncabezadoPagina'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Pestanas, type Pestana } from '@/components/ui/Pestanas'
 import { BuscarMaterialPage } from '@/features/buscar-materiales'
 import { irAlPaso } from '@/lib/guiarNavegacion'
@@ -39,7 +39,11 @@ export function MaterialesPage({ tabInicial }: Props) {
       <EncabezadoPagina
         titulo="Materiales y libros"
         descripcion="Catálogo general: busca libros en el inventario o registra obras nuevas."
-      />
+      >
+        <BotonEnlace icono={FileSpreadsheet} to="/datos">
+          Importar o exportar Excel
+        </BotonEnlace>
+      </EncabezadoPagina>
       <Pestanas
         etiqueta="Pestañas de gestión de materiales"
         pestanas={pestanas}
@@ -47,7 +51,6 @@ export function MaterialesPage({ tabInicial }: Props) {
         onCambiar={cambiarTab}
       />
 
-      <Enlace to="/datos">Importar inventario o exportar Excel</Enlace>
       <section
         ref={contenidoRef}
         tabIndex={-1}

@@ -1,5 +1,5 @@
 import { useId, type ComponentProps } from 'react'
-import { cn } from '@/lib/cn'
+import { clasesCampo } from './estilos'
 
 export interface SelectProps extends ComponentProps<'select'> {
   label: string
@@ -21,17 +21,13 @@ export function Select({ label, error, className, id, children, ...props }: Sele
         id={campoId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={cn(
-          'min-h-12 w-full rounded-xl border-2 bg-white px-4 text-lg',
-          error ? 'border-peligro' : 'border-borde',
-          className,
-        )}
+        className={clasesCampo(Boolean(error), className)}
         {...props}
       >
         {children}
       </select>
       {error && (
-        <p id={errorId} className="text-peligro text-base font-bold">
+        <p id={errorId} className="text-alerta text-base font-bold">
           {error}
         </p>
       )}

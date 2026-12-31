@@ -1,3 +1,4 @@
+import { Eye, ListChecks, Printer } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { IndicadorCarga } from '@/components/feedback'
@@ -16,6 +17,7 @@ import { EtiquetaImprimible } from './components/EtiquetaImprimible'
 import { FiltrosEtiquetas } from './components/FiltrosEtiquetas'
 import type { FormatoEtiqueta } from './types'
 import { useCopiasParaEtiquetas } from './useEtiquetas'
+import { useImprimiendo } from './useImprimiendo'
 
 export function EtiquetasPage() {
   const [parametros] = useSearchParams()
@@ -27,6 +29,7 @@ export function EtiquetasPage() {
   const [busqueda, setBusqueda] = useState('')
   const [formato, setFormato] = useState<FormatoEtiqueta>('ambos')
   const [vistaPrevia, setVistaPrevia] = useState(false)
+  const imprimiendo = useImprimiendo()
 
   // Inicializar selección según query params si existen
   const [seleccionados, setSeleccionados] = useState<Set<number>>(() => new Set())
@@ -111,6 +114,10 @@ export function EtiquetasPage() {
     [copias, seleccionados],
   )
 
+  const vista = usePaginas(copiasParaImprimir)
+  // En pantalla se dibuja una página; en el papel, todas las elegidas.
+  const etiquetas = imprimiendo ? copiasParaImprimir : vista.visibles
+
   const imprimir = () => {
     window.print()
   }
@@ -156,10 +163,11 @@ export function EtiquetasPage() {
           <Pestanas
             etiqueta="Lista o vista previa"
             pestanas={[
-              { id: 'lista', titulo: 'Lista de ejemplares' },
+              { id: 'lista', titulo: 'Lista de ejemplares', icono: ListChecks },
               {
                 id: 'vista-previa',
                 titulo: `Vista previa de etiquetas (${seleccionados.size})`,
+                icono: Eye,
                 deshabilitada: seleccionados.size === 0,
               },
             ]}
@@ -232,33 +240,41 @@ export function EtiquetasPage() {
             </section>
           )}
 
-          {/* Vista 2: Cuadrícula de etiquetas (visible en pantalla si está en vista previa, y SIEMPRE visible al imprimir) */}
-          <section
-            className={`${vistaPrevia ? 'block' : 'hidden print:block'} space-y-4`}
-          >
-            <div className="flex items-center justify-between print:hidden">
-              <h2 className="text-xl font-bold">
-                Hojas de impresión ({copiasParaImprimir.length} etiquetas listas)
-              </h2>
-              <Button type="button" onClick={imprimir}>
-                Mandar a imprimir
-              </Button>
-            </div>
+          {/* Vista 2: cuadrícula de etiquetas, en la vista previa y al imprimir */}
+          {(vistaPrevia || imprimiendo) && (
+            <section className="space-y-4">
+              <div className="flex items-center justify-between print:hidden">
+                <h2 className="text-xl font-bold">
+                  Hojas de impresión ({copiasParaImprimir.length} etiquetas listas)
+                </h2>
+                <Button icono={Printer} type="button" onClick={imprimir}>
+                  Mandar a imprimir
+                </Button>
+              </div>
 
-            {copiasParaImprimir.length === 0 ? (
+              {copiasParaImprimir.length === 0 ? (
+                <div className="print:hidden">
+                  <SinResultados titulo="Todavía no elegiste etiquetas">
+                    Selecciona al menos un ejemplar en la lista para ver sus etiquetas.
+                  </SinResultados>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-3 print:p-0">
+                  {etiquetas.map((copia) => (
+                    <EtiquetaImprimible key={copia.id} copia={copia} formato={formato} />
+                  ))}
+                </div>
+              )}
               <div className="print:hidden">
-                <SinResultados titulo="Todavía no elegiste etiquetas">
-                  Selecciona al menos un ejemplar en la lista para ver sus etiquetas.
-                </SinResultados>
+                <Paginacion
+                  pagina={vista.pagina}
+                  paginas={vista.paginas}
+                  onCambiar={vista.setPagina}
+                  etiqueta="Páginas de la vista previa"
+                />
               </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-3 print:p-0">
-                {copiasParaImprimir.map((copia) => (
-                  <EtiquetaImprimible key={copia.id} copia={copia} formato={formato} />
-                ))}
-              </div>
-            )}
-          </section>
+            </section>
+          )}
         </>
       )}
     </div>

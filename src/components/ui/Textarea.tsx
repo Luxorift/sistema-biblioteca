@@ -1,5 +1,6 @@
 import { useId, type ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
+import { clasesCampo } from './estilos'
 
 export interface TextareaProps extends ComponentProps<'textarea'> {
   label: string
@@ -19,15 +20,11 @@ export function Textarea({ label, error, className, id, ...props }: TextareaProp
         id={campoId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={cn(
-          'min-h-28 w-full rounded-xl border-2 bg-white px-4 py-3 text-lg',
-          error ? 'border-peligro' : 'border-borde',
-          className,
-        )}
+        className={clasesCampo(Boolean(error), cn('min-h-28 py-3', className))}
         {...props}
       />
       {error && (
-        <p id={errorId} className="text-peligro text-base font-bold">
+        <p id={errorId} className="text-alerta text-base font-bold">
           {error}
         </p>
       )}

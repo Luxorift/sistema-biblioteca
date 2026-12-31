@@ -29,7 +29,7 @@ export const esquemaPrestamo = z
       contexto.addIssue({
         code: 'custom',
         path: ['fechaLimite'],
-        message: 'Indica la fecha límite o marca préstamo indefinido.',
+        message: 'Elige la fecha límite, o quita la marca si no la necesita.',
       })
     if (datos.tieneFechaLimite && datos.fechaLimite < datos.fechaPrestamo)
       contexto.addIssue({

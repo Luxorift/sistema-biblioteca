@@ -28,8 +28,11 @@ export function MasPrestados({ prestamos }: { prestamos: PrestamoHistorico[] }) 
           min={desde || undefined}
           max={hoy}
         />
-        <Button disabled={!resumen.prestamos} onClick={() => window.print()}>
-          <Printer aria-hidden size={20} />
+        <Button
+          icono={Printer}
+          disabled={!resumen.prestamos}
+          onClick={() => window.print()}
+        >
           Imprimir reporte
         </Button>
       </div>

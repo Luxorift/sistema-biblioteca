@@ -1,7 +1,8 @@
+import { BookDown, BookUp, Printer } from 'lucide-react'
 import { BotonWhatsApp } from '@/components/ui/BotonWhatsApp'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { formatearFecha } from '@/lib/fechas'
 import { nombrePersona } from '@/lib/nombrePersona'
 import { nombreSalon } from '@/lib/salon'
@@ -48,7 +49,11 @@ export function FichaPersona({ credencial, textoPrestar, onPrestar }: FichaPerso
         </Alert>
       )}
       <div className="flex flex-wrap gap-3">
-        <Button disabled={!persona.activo} onClick={() => onPrestar(persona)}>
+        <Button
+          icono={BookUp}
+          disabled={!persona.activo}
+          onClick={() => onPrestar(persona)}
+        >
           {textoPrestar}
         </Button>
         {persona.celular && atrasados > 0 && (
@@ -67,7 +72,7 @@ export function FichaPersona({ credencial, textoPrestar, onPrestar }: FichaPerso
           {prestamos.map((prestamo) => (
             <li
               key={prestamo.id}
-              className="border-borde flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 p-4"
+              className="border-borde flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
             >
               <div>
                 <p className="font-bold">
@@ -80,18 +85,21 @@ export function FichaPersona({ credencial, textoPrestar, onPrestar }: FichaPerso
                     : 'Sin atraso.'}
                 </p>
               </div>
-              <Enlace to={`/prestamos?tab=devolver&prestamoId=${prestamo.id}`}>
+              <BotonEnlace
+                icono={BookDown}
+                to={`/prestamos?tab=devolver&prestamoId=${prestamo.id}`}
+              >
                 Devolver {prestamo.codigo}
-              </Enlace>
+              </BotonEnlace>
             </li>
           ))}
         </ul>
       ) : (
         <div>
           <p>No tiene libros pendientes de devolución.</p>
-          <Enlace to={`/constancia?codigo=${persona.codigo}`}>
+          <BotonEnlace icono={Printer} to={`/constancia?codigo=${persona.codigo}`}>
             Imprimir constancia de no adeudo
-          </Enlace>
+          </BotonEnlace>
         </div>
       )}
     </div>

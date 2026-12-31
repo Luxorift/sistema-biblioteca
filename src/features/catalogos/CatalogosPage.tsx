@@ -146,8 +146,7 @@ export function CatalogosPage() {
         titulo="Catálogos de la biblioteca"
         descripcion="Gestiona los tipos de libros, categorías temáticas, editoriales, autores y estantes."
       >
-        <Button onClick={abrirCreacion}>
-          <Plus aria-hidden size={20} />
+        <Button icono={Plus} onClick={abrirCreacion}>
           Agregar nuevo {metaActual.singular}
         </Button>
       </EncabezadoPagina>

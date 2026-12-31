@@ -1,3 +1,4 @@
+import { CalendarPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -60,7 +61,11 @@ export function RenovarPrestamoDialog({
         />
         {error && <Alert>{error}</Alert>}
         <div className="flex flex-wrap gap-3">
-          <Button disabled={!fecha || renovar.isPending} onClick={() => void guardar()}>
+          <Button
+            icono={CalendarPlus}
+            disabled={!fecha || renovar.isPending}
+            onClick={() => void guardar()}
+          >
             {renovar.isPending ? 'Guardando…' : 'Sí, renovar'}
           </Button>
           <Button variante="secundario" onClick={onCerrar}>

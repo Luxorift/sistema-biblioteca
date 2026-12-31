@@ -1,3 +1,13 @@
+import {
+  Building2,
+  Feather,
+  MapPin,
+  Shapes,
+  Tags,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
+
 export interface OpcionCatalogo {
   id: number
   nombre: string
@@ -25,11 +35,13 @@ export interface MetaCatalogo {
   singular: string
   descripcion: string
   placeholder: string
+  icono: LucideIcon
 }
 
 export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
   {
     id: 'tipos_material',
+    icono: Shapes,
     titulo: 'Tipos de material',
     singular: 'tipo de material',
     descripcion:
@@ -38,6 +50,7 @@ export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
   },
   {
     id: 'categorias',
+    icono: Tags,
     titulo: 'Categorías temáticas',
     singular: 'categoría',
     descripcion:
@@ -46,6 +59,7 @@ export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
   },
   {
     id: 'editoriales',
+    icono: Building2,
     titulo: 'Editoriales',
     singular: 'editorial',
     descripcion: 'Casas editoras de las obras registradas en el inventario.',
@@ -53,6 +67,7 @@ export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
   },
   {
     id: 'autores',
+    icono: Feather,
     titulo: 'Autores',
     singular: 'autor',
     descripcion: 'Escritores, creadores o entidades autoras de los libros y materiales.',
@@ -60,6 +75,7 @@ export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
   },
   {
     id: 'ubicaciones',
+    icono: MapPin,
     titulo: 'Ubicaciones físicas',
     singular: 'ubicación',
     descripcion:
@@ -68,6 +84,7 @@ export const CATALOGOS_DISPONIBLES: MetaCatalogo[] = [
   },
   {
     id: 'tipos_persona',
+    icono: UsersRound,
     titulo: 'Tipos de persona',
     singular: 'tipo de persona',
     descripcion:

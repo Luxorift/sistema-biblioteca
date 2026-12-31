@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, LogIn } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { IndicadorCarga } from '@/components/feedback'
 import { Alert } from '@/components/ui/Alert'
 import { BotonLimpiarFiltros } from '@/components/ui/BotonLimpiarFiltros'
 import { BotonTema } from '@/components/ui/BotonTema'
 import { Casilla } from '@/components/ui/Casilla'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { Insignia } from '@/components/ui/Insignia'
 import { Paginacion } from '@/components/ui/Paginacion'
 import { Select } from '@/components/ui/Select'
@@ -25,10 +25,10 @@ export function CatalogoPublicoPage() {
   })
   return (
     <div className="bg-papel text-tinta min-h-dvh">
-      <header className="border-borde border-b-2 bg-white">
+      <header className="bg-lomo-verde">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div className="flex items-center gap-3">
-            <BookOpen aria-hidden size={36} className="text-primario" />
+          <div className="flex items-center gap-3 text-white">
+            <BookOpen aria-hidden size={36} />
             <h1 className="text-2xl font-bold sm:text-3xl">Libros de la biblioteca</h1>
           </div>
           <BotonTema />
@@ -47,8 +47,15 @@ export function CatalogoPublicoPage() {
             Pregunta por los libros en la biblioteca.
           </SinResultados>
         )}
-        {catalogo.data && <ListaLibros libros={catalogo.data} />}
-        <Enlace to="/login">Soy de la biblioteca: iniciar sesión</Enlace>
+        {catalogo.data?.length === 0 && (
+          <SinResultados icono={BookOpen} titulo="Todavía no hay libros registrados">
+            Pronto podrás buscarlos aquí. Mientras tanto, pregunta en la biblioteca.
+          </SinResultados>
+        )}
+        {Boolean(catalogo.data?.length) && <ListaLibros libros={catalogo.data ?? []} />}
+        <BotonEnlace icono={LogIn} to="/login">
+          Soy de la biblioteca: iniciar sesión
+        </BotonEnlace>
       </main>
     </div>
   )

@@ -10,8 +10,7 @@ interface BotonEscanearProps {
 export function BotonEscanear({ texto = 'Escanear', className }: BotonEscanearProps) {
   const { abrirCamara } = useLector()
   return (
-    <Button className={className} onClick={abrirCamara}>
-      <ScanLine aria-hidden size={22} />
+    <Button icono={ScanLine} className={className} onClick={abrirCamara}>
       {texto}
     </Button>
   )

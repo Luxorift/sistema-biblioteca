@@ -1,3 +1,4 @@
+import { ArrowLeft, House } from 'lucide-react'
 import { PaginaCentrada } from '@/components/layout/PaginaCentrada'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -14,8 +15,14 @@ export function ErrorPage() {
         Los datos ya guardados no se pierden. Pulsa el botón para volver a cargarla.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => window.location.reload()}>Volver a cargar</Button>
-        <Button variante="secundario" onClick={() => window.location.assign('/')}>
+        <Button icono={ArrowLeft} onClick={() => window.location.reload()}>
+          Volver a cargar
+        </Button>
+        <Button
+          icono={House}
+          variante="secundario"
+          onClick={() => window.location.assign('/')}
+        >
           Ir al inicio
         </Button>
       </div>

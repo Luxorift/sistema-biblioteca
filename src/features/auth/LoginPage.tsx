@@ -1,14 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, KeyRound, LogIn, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation } from 'react-router-dom'
 import { z } from 'zod'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { Enlace } from '@/components/ui/Enlace'
+import { BotonEnlace } from '@/components/ui/BotonEnlace'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
+import { EstanteLibros } from './components/EstanteLibros'
 import { iniciarSesion } from './api'
 import { mensajeErrorLogin } from './mensajesError'
 import { useAuth } from './useAuth'
@@ -47,13 +48,16 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="bg-primario flex flex-col justify-center gap-4 p-8 text-white lg:p-16">
-        <BookOpen aria-hidden size={56} />
-        <p className="text-4xl font-bold">Biblioteca</p>
-        <p className="max-w-sm text-xl">Control de materiales y préstamos.</p>
+      <aside className="bg-lomo-verde flex flex-col justify-between gap-6 overflow-hidden px-6 py-8 text-white lg:px-16 lg:pt-20 lg:pb-0">
+        <div className="space-y-3">
+          <BookOpen aria-hidden size={52} />
+          <p className="font-titulo text-4xl font-bold lg:text-6xl">Biblioteca</p>
+          <p className="max-w-sm text-xl">Control de materiales y préstamos.</p>
+        </div>
+        <EstanteLibros />
       </aside>
 
-      <main className="grid place-items-center p-6 lg:p-16">
+      <main className="grid place-items-center px-6 py-10 lg:p-16">
         <form
           onSubmit={handleSubmit(enviar)}
           noValidate
@@ -78,15 +82,20 @@ export function LoginPage() {
           />
 
           <Button
+            icono={LogIn}
             type="submit"
             disabled={isSubmitting}
             className="min-h-14 w-full text-xl"
           >
             {isSubmitting ? 'Entrando…' : 'Entrar'}
           </Button>
-          <div className="grid">
-            <Enlace to="/recuperar">¿Olvidaste tu contraseña?</Enlace>
-            <Enlace to="/catalogo">Buscar un libro sin iniciar sesión</Enlace>
+          <div className="border-borde grid gap-3 border-t pt-6">
+            <BotonEnlace icono={KeyRound} to="/recuperar">
+              ¿Olvidaste tu contraseña?
+            </BotonEnlace>
+            <BotonEnlace icono={Search} to="/catalogo">
+              Buscar un libro sin iniciar sesión
+            </BotonEnlace>
           </div>
         </form>
       </main>

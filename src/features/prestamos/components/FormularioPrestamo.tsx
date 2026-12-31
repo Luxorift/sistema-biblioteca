@@ -1,3 +1,4 @@
+import { ArrowRight, Circle, CircleCheck, X } from 'lucide-react'
 import type { RefObject } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
@@ -73,7 +74,7 @@ export function FormularioPrestamo({
             Disponibles: {copias.length}. Seleccionadas: {copiasSeleccionadas.length} de{' '}
             {cantidad}.
           </p>
-          <Button variante="peligro" onClick={onQuitarMaterial}>
+          <Button icono={X} variante="peligro-suave" onClick={onQuitarMaterial}>
             Quitar material y copias
           </Button>
         </div>
@@ -82,6 +83,8 @@ export function FormularioPrestamo({
             <Button
               key={copia.id}
               variante={seleccionados.has(copia.id) ? 'primario' : 'secundario'}
+              icono={seleccionados.has(copia.id) ? CircleCheck : Circle}
+              aria-pressed={seleccionados.has(copia.id)}
               className="justify-start text-left"
               onClick={() => onAlternarCopia(copia)}
             >
@@ -92,10 +95,10 @@ export function FormularioPrestamo({
           ))}
         </div>
         {errors.ejemplarIds && (
-          <p className="text-peligro font-bold">{errors.ejemplarIds.message}</p>
+          <p className="text-alerta font-bold">{errors.ejemplarIds.message}</p>
         )}
       </section>
-      <section className="border-borde space-y-3 border-t-2 pt-5">
+      <section className="border-borde space-y-3 border-t pt-5">
         <h2 className="text-xl font-bold">Persona del préstamo</h2>
         {personaSeleccionada ? (
           <div className="bg-papel flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
@@ -103,7 +106,7 @@ export function FormularioPrestamo({
               <strong>{personaSeleccionada.nombreCompleto}</strong> · DNI{' '}
               {personaSeleccionada.dni}
             </p>
-            <Button variante="peligro" onClick={onQuitarPersona}>
+            <Button icono={X} variante="peligro-suave" onClick={onQuitarPersona}>
               Quitar selección
             </Button>
           </div>
@@ -111,13 +114,13 @@ export function FormularioPrestamo({
           <p className="text-tinta-suave">Elige una persona desde la tabla de arriba.</p>
         )}
         {errors.personaId && (
-          <p className="text-peligro font-bold">{errors.personaId.message}</p>
+          <p className="text-alerta font-bold">{errors.personaId.message}</p>
         )}
       </section>
       <section
         ref={referenciaFechas}
         tabIndex={-1}
-        className="destino-flujo border-borde space-y-4 border-t-2 pt-5"
+        className="destino-flujo border-borde space-y-4 border-t pt-5"
         aria-label="Fechas y revisión"
       >
         <h2 className="text-xl font-bold">4. Fechas y revisión</h2>
@@ -149,7 +152,7 @@ export function FormularioPrestamo({
           </p>
         )}
       </section>
-      <Button type="submit" disabled={guardando}>
+      <Button type="submit" icono={ArrowRight} disabled={guardando}>
         {guardando ? 'Registrando…' : 'Revisar préstamo'}
       </Button>
     </form>

@@ -86,7 +86,7 @@ export function RevisionFilas({
               }
             >
               {errores.length > 0 && (
-                <ul className="text-peligro list-inside list-disc font-bold">
+                <ul className="text-alerta list-inside list-disc font-bold">
                   {errores.map((e) => (
                     <li key={e}>{e}</li>
                   ))}
