@@ -61,6 +61,15 @@ beforeEach(() => {
   vi.mocked(obtenerPersonas).mockReset()
 })
 
+// La pantalla lleva el foco al resultado un instante después de mostrarlo.
+// Hay que esperarlo antes de volver a escribir, como hace quien atiende.
+const esperarFocoEnResultado = () =>
+  waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole('region', { name: 'Resultado de la credencial' }),
+    ),
+  )
+
 describe('atención por credencial', () => {
   it('enfoca el resultado del escaneo, pero no roba el foco al actualizar datos en segundo plano', async () => {
     vi.mocked(consultarCredencial).mockResolvedValue(credencial)
@@ -68,11 +77,7 @@ describe('atención por credencial', () => {
     const usuario = userEvent.setup()
     const campo = screen.getByLabelText('Código de credencial')
     await usuario.type(campo, 'PER-000001{Enter}')
-    await waitFor(() =>
-      expect(document.activeElement).toBe(
-        screen.getByRole('region', { name: 'Resultado de la credencial' }),
-      ),
-    )
+    await esperarFocoEnResultado()
     await usuario.click(campo)
     await act(async () => {
       await cliente.invalidateQueries({ queryKey: ['credenciales'] })
@@ -104,6 +109,7 @@ describe('atención por credencial', () => {
     const campo = screen.getByLabelText('Código de credencial')
     await usuario.type(campo, 'PER-999999{Enter}')
     await screen.findByText('No existe una persona con ese código. Revisa la credencial.')
+    await esperarFocoEnResultado()
     await usuario.clear(campo)
     await usuario.type(campo, 'PER-000001{Enter}')
     await screen.findByText(/Esta persona está inactiva/)
@@ -124,6 +130,7 @@ describe('atención por credencial', () => {
     const campo = screen.getByLabelText('Código de credencial')
     await usuario.type(campo, 'PER-000001{Enter}')
     await screen.findByText('El principito · BIB-000001')
+    await esperarFocoEnResultado()
     await usuario.clear(campo)
     await usuario.type(campo, 'BIB-000001{Enter}')
     expect(screen.getByText(/Escanea una credencial de persona/)).toBeTruthy()

@@ -92,6 +92,12 @@ it('revisa el archivo y exige la confirmación final antes de escribir en la bas
   montar(<ImportarInventario />)
   const usuario = userEvent.setup()
   await cargar(usuario)
+  // Cada paso lleva el foco a su inicio: hay que esperarlo antes de escribir.
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole('region', { name: 'Paso de importación' }),
+    ),
+  )
   await usuario.type(
     await screen.findByLabelText('Tipo para las filas que no lo indican'),
     'Libro',
